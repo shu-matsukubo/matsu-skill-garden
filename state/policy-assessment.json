@@ -1,103 +1,109 @@
 {
   "schemaVersion": 1,
   "policyDigest": "0583b5a83ab6d5ed347298771a5059794fa813dcc67054d4bb3a369500242278",
-  "scopeDigest": "05564bd03ed708a65b16b08d138ac4018f84ada2ba064ff176bb107f52657215",
+  "scopeDigest": "501dbeb885a8136e754a08ee5f120c35072487424820864d630bfa1299eb0142",
   "evaluations": [
     {
       "path": ".agents/skills/maintain-skill-garden",
       "digest": "3b956c930613d402c83b59e7cf05345bc3d79489983c77fd5dd63b4eaae11ede",
       "outcome": "unchanged",
-      "reason": "既存の設計・日本語方針と保守・公開文書への入口を確認した。追加Skillも同じ全件評価と設定済みジャンクション同期の範囲で扱えるため、制御Skillの変更は不要。"
+      "reason": "現行の概要・制約・フローと条件別の参照を再評価した。方針Skill、保守・意味レビュー・公開の正本へ案内し、承認済み日次運用と同期範囲を保つため変更不要。"
     },
     {
       "path": "@maintenance",
       "digest": "62b4192d305ac71cb1edbf02d85e051ef1e65d6365b5e12eddaf9955899d71d5",
       "outcome": "unchanged",
-      "reason": "対象一覧の追加をpoliciesのscopeDigestで検知し、形式・参照・状態・receiptを既存CLIとCIで検査できる。syncは設定済み登録先へ同名ジャンクションを差分適用し、forceReloadで認識を検証する。新しい通知Skillは同じ仕組みで扱え、公開・外部保存の責務は保守文書にある。"
+      "reason": "保守・公開・レビュー・方針評価・ローカル同期の責務と既存の機械検証を再評価した。planとjournal、全差分一括、現行principle、独立read-onlyレビュー、最新headのCIと固定SHAのmergeを既存手順が支える。取得は既存関数の検証を保持して公開プラグインの固定treeとraw本文を一時adapterから渡す。adapterは非公開cache内だけで保守機構を変更せず、取得失敗を成功へ置き換えない。"
     },
     {
       "path": "skills/choose-app-notifications",
       "digest": "f7c40b04c4f2861bce4372365b30a90e67dc1f5c4b5704782c02facf2c42b16c",
-      "outcome": "updated",
-      "reason": "アプリの通知先選定を起動条件とし、Discord/LINEの導入準備を比較する小さな判断を独立させた。入口を概要・制約・フローにし、詳細と出典を必要時に参照する。送信や接続の実行手順を持たず、以前のLINE準備の評価を現在の一律な難易度へ変えない。"
+      "outcome": "unchanged",
+      "reason": "通知先選定という起動条件とDiscord・LINEの準備比較へ限定した参照を再評価した。概要・制約・フロー、共通日本語方針と固定出典への導線が揃い、通知送信を自動実行しないため変更不要。"
     },
     {
       "path": "skills/choose-web-hosting",
       "digest": "2761d324b6d03b85282adc1f21c65970bfbe5a57e2e42138b574424c944fcd64",
       "outcome": "unchanged",
-      "reason": "無料枠超過時の挙動、費用と保守負担の比較を確認した。通知先選定とは起動条件が明確に異なり、入口と詳細・出典の参照、外部公開の境界を維持できる。"
+      "reason": "無料枠超過と費用・管理負担の比較、採用前の現在条件確認を再評価した。現在の要求を優先し、外部公開の実行手順を含まず、方針と出典を辿れるため変更不要。"
     },
     {
       "path": "skills/communicate-oss-releases",
       "digest": "70d035725ea1f0496e036a62d9b67bc8c202b63522abf9f380d41fbd547c7a2c",
       "outcome": "unchanged",
-      "reason": "v0.1.0の起点と利用者への影響説明を、詳細と出典から参照する構造を確認した。通知Skillの追加による本文の影響はなく、公開の操作はワークスペースの手順にある。"
+      "reason": "リリース説明の準備と利用者影響の整理へ限定した入口・本文を再評価した。版と変更履歴の説明、共通日本語方針、固定出典の役割を保ち、公開の実行境界も維持するため変更不要。"
     },
     {
       "path": "skills/design-agent-workflows",
-      "digest": "e8acc00b1d422879d585faa8dfff1834c3926693959b38b9520b7e8eede4d0bc",
+      "digest": "6957118b30dc8b6032693e196b5b48051b0128c81636bc873c266f44b6331c80",
       "outcome": "updated",
-      "reason": "仕様具体化から実装へ渡す条件、冪等かつ軽量な処理での頻度選択、具体的Git戦略を普遍化しない共通保証、基準モデルの効果検証と他モデルの互換性を既存構成へ統合した。処理休止はその冪等・軽量な構成で未処理入力も再開待ちもない場合に限定する。条件付きリンクで必要時に参照し、日次一括の現在要求、上位の権限、既存の承認・保存・公開境界を維持する。"
+      "reason": "相談を必要時に全工程から使える能力として追加し、上位Agentを助言とレビューに限定して元Agentの作業責任を維持する。Cloud/Localの実行場所は責務と最小権限から比較し、入口の条件付き参照を追加した。共通Skillから相談の実起動を指示せず、既存の承認・再開・外部操作・日次頻度の境界を保つ。"
     },
     {
       "path": "skills/design-knowledge-collection",
       "digest": "252a031a5dde29af193df173d3ee35bad021066c00ad31d7934c6922cf42266e",
+      "outcome": "unchanged",
+      "reason": "収集要件、取得漏れを許容する場合の比較、入力と正本の分離、本人発言の確度を再評価した。情報不足の手動補完を求めず、外部保存手順を対象ワークスペースへ分け、方針・固定出典を辿れるため変更不要。"
+    },
+    {
+      "path": "skills/design-neovim-keymaps",
+      "digest": "707d29b4c2e46682998a2d56d79e9df439040e15ba7379d2da1de9a0867c9729",
       "outcome": "updated",
-      "reason": "不備が確認された入力を対応不要などにして整理対象から外し、本人に出典の手動補完を求めない構成を追加した。未確認の入力へ適用を広げず、保存操作は対象ワークスペースの手順で扱う。"
+      "reason": "機能カテゴリのプレフィックスとQuickfixの操作群を、Neovimのキー配置・操作習得という具体的な起動条件へ統合した。一般学習・ツール選定の責務へ固有キーを混ぜず独立Skillとする。例示のleader配置と本人のQuickfix用x指定を区別し、衝突確認、条件付き参照、共通日本語方針、二件の現行principleの固定出典を備える。"
     },
     {
       "path": "skills/evaluate-development-tooling",
       "digest": "0a14192d2535941125b1aa4ad6f620791f0fda1020a0270664260ea846e10624",
-      "outcome": "updated",
-      "reason": "試用と継続採用を区別し、現在のボトルネックと効果、利用頻度、設定・更新・障害切り分け・代替手段を比較する判断を追加した。起動条件と条件付き参照を対応させ、会社側Skillの持ち込み禁止、外部保存の実行境界、固定出典を維持する。"
+      "outcome": "unchanged",
+      "reason": "試用・継続採用、grep、GUI/CLI、Skill、自動化の判断と条件別参照を再評価した。会社側Skillの持ち込み禁止と現在のボトルネック・継続コストを保ち、Neovim固有配置を混ぜず、外部保存を実行しないため変更不要。"
     },
     {
       "path": "skills/interpret-web-traffic",
       "digest": "1cc9474123ca18ffac55c083fc4236c3687bf3ad308e5643839792f08d2c2100",
       "outcome": "unchanged",
-      "reason": "指標の集計単位と計測範囲を確かめてから数値を解釈する順序を確認した。起動条件と詳細・出典の参照が明確で、新規Skillからの責務重複はない。"
+      "reason": "指標の集計単位とBot・キャッシュ・WAFの計測範囲、未確認事項の示し方を再評価した。概要・制約・フローから必要な判断と固定出典へ進め、実データの不明点を断定しないため変更不要。"
     },
     {
       "path": "skills/japanese-output-policy",
       "digest": "f54c6a0e9aff453992119e408e24b2bcb48075935123e3308b0fd732246d2f75",
       "outcome": "unchanged",
-      "reason": "見出し、文の役割、詳細の単位と表現一覧、設計方針への単一参照を確認した。新規通知Skillにも同じ方針を適用でき、方針本文の追加は不要。"
+      "reason": "構造・文の役割と表現一覧、設計方針と再評価への相互参照を再評価した。現在要求・意味・条件・不確実性と外部操作の境界を保ち、方針の正本が一つのため変更不要。"
     },
     {
       "path": "skills/learn-through-practice",
       "digest": "71829e258751f32317587093b4f6a4b4ded1ba9b78530d6acb2e087c15f00d6b",
       "outcome": "unchanged",
-      "reason": "全体像と調べる場所から実践へ進み、理解・暗記・体系学習を区別する内容を確認した。入口と詳細・出典の構造、外部操作の境界を維持できる。"
+      "reason": "全体像と調べる場所の地図、実践課題から詳細を深める判断を再評価した。資格・暗記・理解の役割を保つ。Neovim固有の操作配置は専用Skillに置き、一般の学習計画へ混ぜないため変更不要。"
     },
     {
       "path": "skills/maintain-document-meaning",
       "digest": "96b4f5d29f0483ec249fe6b0ea694413865fa26484c84386667699bf3746c1f3",
       "outcome": "unchanged",
-      "reason": "意味と条件を保つ文書保守、現在の成果物の説明、共通の設計・日本語方針への参照を確認した。新規Skillにも適用でき、重複した規約を増やす必要はない。"
+      "reason": "仕様更新と推敲の条件保持、AI向け指示書の正本・責務・読む時点を再評価した。設計・日本語の共通方針は参照にし、外部保存や公開を実行しないため変更不要。"
     },
     {
       "path": "skills/review-by-risk",
-      "digest": "c2b7e461b09ea3227d96e7c226d73f221469309affe34500636ace21045d208f",
+      "digest": "5adce955d521a4b92e00a47d46993abd6ff6e41b279848ae529c9ca36d2aeeff",
       "outcome": "updated",
-      "reason": "TaskとRequirement、局所から統合・全体への検証移行、Upstream Issueの補助的調査を既存の品質判断へ統合した。入口を検証場面ごとの節へ分け、自己・独立レビューの異なる検出対象と品質保証の入口判断を保つ。実際のGit戦略・公開は対象ワークスペースで扱い、Issue探索の網羅性を主張しない。"
+      "reason": "守る対象・信頼境界・入力経路・侵害範囲・既存対策から、安全策の実効性を判断する節と起動条件を追加した。リスク・増分検出価値と機械・AI・人の分担、条件別の参照構造、独立レビューと外部公開の責務を維持する。"
     },
     {
       "path": "skills/share-task-policies",
       "digest": "7dd1053049f78c856b4da70f76bd19819a48bf2715713e0c4afc34ffc52edc70",
       "outcome": "unchanged",
-      "reason": "作業対象ごとの方針とリビジョンの共有、一件の登録方針の範囲、保存競合時の条件を確認した。共通Skillの参照数との区別と、外部保存の実行境界を維持できる。"
+      "reason": "対象別方針の正本・revisionを生成とレビューで共有する判断と、方針登録一件の適用範囲を再評価した。共通方針の数制限へ広げず、保存と競合の条件を設計し、外部保存の実行を分離するため変更不要。"
     },
     {
       "path": "skills/simplify-design",
       "digest": "0ddeabd2ed54d62e7e721cd2ffa9b5f71b99258e5105c3facc7e74abfcdb03d8",
-      "outcome": "updated",
-      "reason": "派生値の不具合を起動条件と直接参照へ追加し、重複計算・再計算・並列性・データ量と責務・依存方向を整理する。重要な設計原則を将来の変更で検証する判断を追加し、記録・検査・公開の実行手順は対象ワークスペースに置く。既存の必要保証と総コストによる設計判断、条件別の参照、固定出典を維持する。"
+      "outcome": "unchanged",
+      "reason": "必要保証・総コスト・状態管理・Core/Client・標準境界・暫定投資・計算経路・将来の原則検証を再評価した。各利用場面から詳細へ進む参照を維持し、安全策の脅威評価はreview-by-riskで担うため変更不要。"
     },
     {
       "path": "skills/skill-design-policy",
       "digest": "3407a291f8ebb962cb3126945e956df41ade18e8a13197ad8f5bf6e7ab302547",
       "outcome": "unchanged",
-      "reason": "概要・制約・フローの入口、詳細と出典の参照、参照動詞、機械保証と自己再評価を確認した。追加Skillによる全件評価と外部操作の制約を既存方針で扱える。"
+      "reason": "入口の三見出し、条件別の詳細参照、動詞の正本、機械保証と意味判断の分担、再評価の契機を再評価した。今回の新規Skillも対象とする現行方針が十分で、外部操作の境界も保持するため変更不要。"
     }
   ]
 }
