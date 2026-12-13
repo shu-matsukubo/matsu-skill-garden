@@ -1,6 +1,6 @@
 ---
 name: design-agent-workflows
-description: AIワークフローや定期処理、IssueからTaskへの設計、AIへの設計依頼・相談・作業記録・再開・チャット切替を構成するとき、前提、役割、実行場所と境界を整理する。
+description: AIワークフローや定期処理、IssueからTaskへの設計、実装案比較でのworktreeの要否、AIへの設計依頼・相談・作業記録・再開・チャット切替を検討するとき、前提、役割、実行場所と境界を整理する。
 ---
 
 ## 概要
@@ -20,7 +20,7 @@ description: AIワークフローや定期処理、IssueからTaskへの設計�
 3. AIへの設計依頼を準備するときは[依頼の前提の方針](references/guidance.md#設計依頼の前提)に従う。
 4. 依頼と実装結果の記録を構成するときは[作業記録の方針](references/guidance.md#作業記録の構成)に従う。
 5. 実装の委譲を設計するときは[実装の役割の方針](references/guidance.md#実装の役割)と[実行主体の選択の方針](references/guidance.md#実行主体の選択)に従う。
-6. 並列度を決めるときは[並列度の方針](references/guidance.md#並列度の選択)に従う。
+6. 並列度を決めるときは[並列度の方針](references/guidance.md#並列度の選択)に従う。実装案を比較するときやworktreeの要否を決めるときは[作業領域の方針](references/guidance.md#作業領域の分離)に従う。
 7. モデルを選ぶときは[モデル選択の方針](references/guidance.md#モデルの選択)に従う。上位Agentへの相談を設計するときは[相談の方針](references/guidance.md#上位agentへの相談)に従う。CloudとLocalへの配置を決めるときは[実行場所の方針](references/guidance.md#実行場所の選択)に従う。
 8. 作業再開の状態を設計するときは[再開構成の方針](references/guidance.md#再開の構成)に従う。
 9. チャットを切り替えるときは[チャット切替の方針](references/guidance.md#チャットの切替)に従う。
