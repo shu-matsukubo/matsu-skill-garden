@@ -1,36 +1,31 @@
 {
   "schemaVersion": 1,
-  "digest": "1c2b7311d5133630290d8ed1f1155987dc2f5a456bbac05a7126d36b87ff69a1",
+  "digest": "30daa27f7d897c917cd811bc43726bc9abeb48d445ce9f9275053a99b0743bb5",
   "result": "pass",
   "independent": true,
-  "reviewer": "isolated-codex:01a26d61-af7c-7ec1-ab31-bd7005b2aa69",
-  "reviewedAt": "2026-12-13T03:11:44.067Z",
-  "evidence": "Independent full review 01a26d5f-a195-7b61-bf9b-4a6bc75ff2e6 covered 75 publishable files and 74 verified current principle bodies, plus the three changed idea bodies. Re-review 01a26d61-af7c-7ec1-ab31-bd7005b2aa69 resolved prior-byte-evidence using exact untrimmed Git blob bytes, terminal-LF checks and SHA-256; the reviewed repository digest was unchanged. All four fixed-snapshot changes, exact 144-entry manifest, three refreshed provenance records and one assessment were checked. The other 16 policy assessments retain exact hashes and records. Skill instructions and reports are unchanged; ideas were not promoted to rules.",
+  "reviewer": "isolated-codex:01a271a6-e7c5-7c01-a7ba-62351104c9a0",
+  "reviewedAt": "2026-12-13T23:06:16.180Z",
+  "evidence": "Independent full review 01a271a6-e7c5-7c01-a7ba-62351104c9a0 covered 75 publishable files, 76 verified current principle bodies, and the three changed idea bodies. All five fixed-snapshot differences, exact 144-entry manifest, six updated files across two existing Skills, provenance, and two refreshed policy assessments were checked. Other 15 assessments retain exact hashes and records. Reports and reviewedTree were preserved, and ideas were not promoted to rules.",
   "reviewIds": [
-    "01a26d5f-a195-7b61-bf9b-4a6bc75ff2e6",
-    "01a26d61-af7c-7ec1-ab31-bd7005b2aa69"
+    "01a271a6-e7c5-7c01-a7ba-62351104c9a0"
   ],
-  "resolvedFindings": [
-    "prior-byte-evidence"
-  ],
+  "resolvedFindings": [],
   "model": "gpt-6.2-sol",
   "reasoning": "high",
-  "modelSelectionReason": "Selected an available high-performance model with high reasoning for current source semantics, idea/principle boundaries, and provenance/assessment integrity.",
+  "modelSelectionReason": "Selected an available high-performance model with high reasoning for security causality, input/authority boundaries, conditional worktree use, source fidelity and idea/principle separation.",
   "sandbox": "read-only",
   "approvalPolicy": "never",
-  "evaluatedKnowledgeChanges": 4,
-  "sourceCommit": "394f4b7d73c648fc75f7d0dc5bcec576c867e908",
+  "evaluatedKnowledgeChanges": 5,
+  "sourceCommit": "6e07dc3579018b0335bd62cef07bfd8eee2405a9",
   "reviewSummary": [
-    "Reviewed the supplied 75-file final inventory and 74 current principle bodies against the design, Japanese output, maintenance, review, and publication policies.",
-    "Reviewed all four changed sources. Hono on Lambda remains a candidate without a selected app or requirements. The Scheduler proposal has no selected workload or schedule. Cache grouping remains a service-dependent hypothesis awaiting measurement. The supplied Skills preserve those distinctions and the existing daily schedule.",
-    "The Neovim guidance preserves category reuse, common prefixes, action suffixes, illustrative leader mappings, and checks for excess categories, conflicts, and consistency. All three managed files record the current provenance, and both source links point to the fixed commit.",
-    "Reviewed the snapshot, provenance, report state, and assessment records. The open report remains open and reviewedTree is null. Apart from the byte-comparison discrepancy below, the supplied evidence supports the Neovim reassessment, carry-forward of the other 16 evaluations, and existing Skill scope and authority.",
-    "Resolved prior-byte-evidence. The supplied prior and current text matches for both design-neovim-keymaps/SKILL.md and references/guidance.md, including the terminal LF. The reported byte lengths match at 1,104 and 1,207 respectively, and each file’s SHA-256 agrees across the prior Git blob, current disk, captured bundle, managed record, and final inventory.",
-    "The correction explains the discrepancy caused by trimming the prior comparison text and reveals no material issue. The supplied Git diff assertion corroborates that the changes are confined to skills/design-neovim-keymaps/references/sources.md, state/garden.json, and state/policy-assessment.json.",
-    "Carried forward the initial review of the 75-file inventory, all 74 current principle bodies, all four source items, all current rules, and all three idea bodies under the design, Japanese output, maintenance, review, and publication policies. This includes the Neovim guidance and reassessment, source provenance, the existing daily schedule, the open report with reviewedTree set to null, and the carry-forward of the other 16 evaluations."
+    "Reviewed the supplied 75-file inventory, 76 current principle bodies, three changed idea bodies, and six prior Skill files. Compared all six changed files across the two existing Skills.",
+    "review-by-risk routes AI safety design and incident analysis directly to the new guidance. It evaluates input content, who can submit it and from where, how the AI treats it, and what its Git and API permissions let it affect. The guidance limits propagation beyond input filters, distinguishes triggers and amplifiers from root causes, and examines information visibility, available operations, and spread of impact. It calls for least privilege, information boundaries, and limits on impact. The machine, AI, and human judgment responsibilities are preserved.",
+    "design-agent-workflows exposes the worktree decision in its description and conditional flow. The guidance calls for separate worktrees from the same starting point when parallel comparison is worthwhile, keeps comparison state in the work environment, and defaults to the existing workspace for ordinary development. Creation and operation remain subject to the current request, workspace procedures, and existing permissions.",
+    "Both changed principles have matching fixed-commit citations and provenance across their three target files. All three changed ideas remain proposals. The two updated assessment reasons describe the actual routing, decisions, and authority boundaries. The unchanged policy and scope and the 15 carried-forward assessments support reevaluating only those two targets.",
+    "The final state keeps reviewedTree null and preserves the existing reports. The maintenance and publishing flow still batches all upstream differences, requires independent review for the final digest, and requires successful CI on the latest PR head before squash merge at the verified SHA. Common Skills leave external operations, installation, and workspace creation to the applicable authorized procedures."
   ],
   "limitations": [
-    "This independent re-review used the supplied evidence in read-only mode. Hash recomputation, the fixed-tree manifest comparison, the 60 passing tests, the policy, state, Markdown, and diff checks, and discovery of 15 shared Skills are operator-supplied results for the unchanged digest.",
-    "The initial review assessed the excluded one-run adapter from its description and the existing API code. The independent receipt, publication, and PR-head CI remain pending."
+    "This was a tool-free review of the supplied evidence. Digest recomputation, the 144-entry upstream tree reconciliation, plan and report preservation checks, the 60 passing tests, and live discovery of 15 shared Skills are supported by the operator’s evidence. The excluded one-run adapter was assessed from its described use of the existing verification functions.",
+    "Publication and CI on the latest PR head are pending."
   ]
 }
