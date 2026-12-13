@@ -47,9 +47,9 @@
     },
     {
       "path": "skills/design-neovim-keymaps",
-      "digest": "707d29b4c2e46682998a2d56d79e9df439040e15ba7379d2da1de9a0867c9729",
+      "digest": "a1af3daf2db8b1c5fef5f6624671f91dd4d159efa1fba5663b2dc863f8060082",
       "outcome": "updated",
-      "reason": "機能カテゴリのプレフィックスとQuickfixの操作群を、Neovimのキー配置・操作習得という具体的な起動条件へ統合した。一般学習・ツール選定の責務へ固有キーを混ぜず独立Skillとする。例示のleader配置と本人のQuickfix用x指定を区別し、衝突確認、条件付き参照、共通日本語方針、二件の現行principleの固定出典を備える。"
+      "reason": "現行の機能別プレフィックスprincipleを読み、既存カテゴリへの配置、段階的な操作想起、例示のleader配置、過分割・衝突・一貫性の確認が現Skillに保たれることを再評価した。本文とQuickfixのx指定は変更不要で、固定出典と三ファイルのprovenanceだけ更新する。概要・制約・フローと条件付き参照、共通日本語方針、外部操作の実行境界を維持する。三件のideaは思想Skillの確定規則へ昇格しない。"
     },
     {
       "path": "skills/evaluate-development-tooling",
