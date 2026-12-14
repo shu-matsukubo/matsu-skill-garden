@@ -2867,6 +2867,57 @@
           "digest": "a361fc6b26e9bb7f0b15a1052b73ec9e8d2898e4f03feb695f03d7350bc706c3"
         }
       ]
+    },
+    "skills/design-typed-boundaries/SKILL.md": {
+      "digest": "b0fc30c721f7c84a3ad747359a1c4723048005a9de5aed5fffdc707a5bedb791",
+      "sources": [
+        {
+          "id": "k-81352241ac9ca39f",
+          "path": "knowledge/principles/app-development/k-81352241ac9ca39f.md",
+          "blob": "f2e9a11d780a5a233aedce4436c219305ae5efdc",
+          "digest": "361642003fb5aafeb0f5411fda6b4501cc43c88207945ec7f2ac5ee0b7b76e46"
+        },
+        {
+          "id": "k-a25b1a83b8aa3cea",
+          "path": "knowledge/principles/app-development/k-a25b1a83b8aa3cea.md",
+          "blob": "319986e1ffbe11f5bab189b38d7ded337432ade0",
+          "digest": "4b78d679d8c093b632a00fbbe659c8a6a08925749d163f45e389fc4157a74532"
+        }
+      ]
+    },
+    "skills/design-typed-boundaries/references/guidance.md": {
+      "digest": "749bfe384f7e235c39d2b39296d8733697e778d27cf1e5b51fc028f729cae8a6",
+      "sources": [
+        {
+          "id": "k-81352241ac9ca39f",
+          "path": "knowledge/principles/app-development/k-81352241ac9ca39f.md",
+          "blob": "f2e9a11d780a5a233aedce4436c219305ae5efdc",
+          "digest": "361642003fb5aafeb0f5411fda6b4501cc43c88207945ec7f2ac5ee0b7b76e46"
+        },
+        {
+          "id": "k-a25b1a83b8aa3cea",
+          "path": "knowledge/principles/app-development/k-a25b1a83b8aa3cea.md",
+          "blob": "319986e1ffbe11f5bab189b38d7ded337432ade0",
+          "digest": "4b78d679d8c093b632a00fbbe659c8a6a08925749d163f45e389fc4157a74532"
+        }
+      ]
+    },
+    "skills/design-typed-boundaries/references/sources.md": {
+      "digest": "dd70da8df05b3530cb8d9968f9198187194c7095f33b5158c806f9d4242a23a9",
+      "sources": [
+        {
+          "id": "k-81352241ac9ca39f",
+          "path": "knowledge/principles/app-development/k-81352241ac9ca39f.md",
+          "blob": "f2e9a11d780a5a233aedce4436c219305ae5efdc",
+          "digest": "361642003fb5aafeb0f5411fda6b4501cc43c88207945ec7f2ac5ee0b7b76e46"
+        },
+        {
+          "id": "k-a25b1a83b8aa3cea",
+          "path": "knowledge/principles/app-development/k-a25b1a83b8aa3cea.md",
+          "blob": "319986e1ffbe11f5bab189b38d7ded337432ade0",
+          "digest": "4b78d679d8c093b632a00fbbe659c8a6a08925749d163f45e389fc4157a74532"
+        }
+      ]
     }
   },
   "reports": [
@@ -2892,14 +2943,15 @@
       "scope": "skills/",
       "prevention": {
         "kind": "review",
-        "reference": "docs/review-perspectives.md#growth-candidates",
-        "reason": "言語別の条件と抽象化の妥当性を意味で評価する必要があるため。"
+        "reference": "docs/review-perspectives.md#type-boundaries",
+        "reason": "境界検証と内部型、安全性と仕様表現力、対象言語・APIでの保証範囲は意味判断が必要。既存CIで構造・参照・根拠・状態・方針評価を検査し、型だけで全仕様を保証する過剰な一般化は専用レビュー観点で確認する。このrepoに対象アプリの型実装はないため、文言一致テストで保証を代替しない。"
       },
       "fingerprint": "02e595558b5ddb5a2f5a11f0035a465ac7a1711a857a98dca0f136b771290b1a",
-      "status": "open",
-      "outcome": null,
+      "status": "resolved",
+      "outcome": "現在の二件のprincipleを読み、既存Skillsと照合した。simplify-designは構成と投資、review-by-riskは検証強度・担当の設計を担い、外部入力から内部型への変換と型による仕様表現を直接案内する手順は未実装だった。新しいdesign-typed-boundariesへ二件を統合し、外部入力境界の設計・レビュー、言語・APIの型の保証評価という具体的な入口を用意した。境界での検証、検証済み値の内部型への変換、不確実性の伝播制限、チームの推測負担削減と、安全性・仕様表現力の区別、全仕様を型だけで保証しない条件を保った。特定言語・ライブラリの採用を指示せず、固定commitの根拠に対応付けた。構造と根拠は既存CIで検証し、言語/APIごとの範囲と意味の再発防止はdocs/review-perspectives.md#type-boundariesへ追加した。",
       "observedTree": "53052ff40024788f0111b5921d52798b5c422f6d",
-      "history": []
+      "history": [],
+      "resolvedTree": "c903edfce2888705bdcf875ec24f1eb2d2e11374"
     }
   ],
   "reviewedTree": null,
@@ -2921,6 +2973,7 @@
     "92d39f7c110f84d852ea68d8394d31b038e33e1a1f497290e285aac1e4d3aa8b",
     "f32289384429dcbe31c3512ae9a0a66b85fe890fbc289e1d6832ec301d7e7855",
     "2b260432f57b230517450c04fc6febb721edd8793144da5d2ca953a41b130d1a",
-    "cc22962d85df16aede544fc6b404eceeb6cf3a58f431abdaeeb5fd06b21c2d6f"
+    "cc22962d85df16aede544fc6b404eceeb6cf3a58f431abdaeeb5fd06b21c2d6f",
+    "de3af6f96c4d7b5b1e4d1ec73c9eb4f903c4474fb5260d0375c2738fbd61c351"
   ]
 }
