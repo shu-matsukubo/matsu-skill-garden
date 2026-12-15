@@ -2952,6 +2952,291 @@
       "observedTree": "53052ff40024788f0111b5921d52798b5c422f6d",
       "history": [],
       "resolvedTree": "c903edfce2888705bdcf875ec24f1eb2d2e11374"
+    },
+    {
+      "title": "Windowsで方針Skillの保護を大文字小文字の違いで通過できる",
+      "detail": "観測: 操作同士の重複は小文字化して比較する一方、手書き方針Skillの除外には大文字小文字を区別するstartsWithを使っている。Windowsでは表記だけ異なる方針ディレクトリが同じ実体を指す。さらに既存ファイルの更新時に管理済みであることを要求しないため、実物のdigestが一致すれば、方針ファイルを思想Skillの操作対象として扱える。\n\n確認範囲: 除外cache内の独立fixtureで再現した。実運用のファイルや登録先は変更していない。\n\n対応時の評価・受け入れ: 方針ディレクトリと操作対象の比較に一貫したパス判定を使う。既存ファイルの更新は管理済みの正規パスとdigestの一致を要求し、新規作成と区別する。状態検証でも方針Skillが思想由来の管理対象へ混入していないことを確認する。\n\n予防策: 下記の回帰テストは提案段階で未実装。現在の検査が本件を保証したとは扱わない。対応時に実装または採否を記録する。\n\n固定commitの根拠:\nk-c7312886320ad33f: https://github.com/shu-matsukubo/matsu-second-brain/blob/6e07dc3579018b0335bd62cef07bfd8eee2405a9/knowledge/principles/development-process/k-c7312886320ad33f.md\nk-35c3f7d87330d06e: https://github.com/shu-matsukubo/matsu-second-brain/blob/6e07dc3579018b0335bd62cef07bfd8eee2405a9/knowledge/principles/development-process/k-35c3f7d87330d06e.md",
+      "scope": "scripts/lib/garden.mjs",
+      "prevention": {
+        "kind": "test",
+        "reference": "tests/policies.test.mjs",
+        "reason": "現行テストは正しい表記の方針パスと操作同士の別名を検査している。方針ディレクトリの表記違いと、digestが一致する管理外ファイルの更新を追加し、journal作成前に拒否することを確認する。"
+      },
+      "fingerprint": "0d6d561cd07d91db64d576ae8da3f3c1b1b9401632280fd6058c8a3e478f20f6",
+      "status": "open",
+      "outcome": null,
+      "observedTree": "c903edfce2888705bdcf875ec24f1eb2d2e11374",
+      "history": []
+    },
+    {
+      "title": "空の上流メタデータを次の行の内容で補ってしまう",
+      "detail": "観測: YAML形式の必須項目を抽出する正規表現で、コロン直後の空白に改行も含む表現を使っている。例えば値のないid行の直後にtype行があると、その行をidの値として取得できる。個別に抽出したtypeとtitleも成立すると、不正なIDがsnapshotへ入り、元のIDの削除と新規追加として扱われ得る。\n\n確認範囲: 除外cache内の独立fixtureで再現した。実運用のファイルや登録先は変更していない。\n\n対応時の評価・受け入れ: 対応する単行形式で値を同じ行に限定する。空値、コメントのみの値、対応外の表現は明示的に失敗させる。JSON形式の既存対応と元バイトの照合を保つ。\n\n予防策: 下記の回帰テストは提案段階で未実装。現在の検査が本件を保証したとは扱わない。対応時に実装または採否を記録する。\n\n固定commitの根拠:\nk-35c3f7d87330d06e: https://github.com/shu-matsukubo/matsu-second-brain/blob/6e07dc3579018b0335bd62cef07bfd8eee2405a9/knowledge/principles/development-process/k-35c3f7d87330d06e.md\nk-81352241ac9ca39f: https://github.com/shu-matsukubo/matsu-second-brain/blob/6e07dc3579018b0335bd62cef07bfd8eee2405a9/knowledge/principles/app-development/k-81352241ac9ca39f.md",
+      "scope": "scripts/lib/garden.mjs",
+      "prevention": {
+        "kind": "test",
+        "reference": "tests/garden.test.mjs",
+        "reason": "id・type・titleの空値を別の必須項目の直前に置いた入力と、LF・CRLFの正常入力を追加する。snapshot取得とレビュー用本文取得で同じ解析結果になることを確認する。"
+      },
+      "fingerprint": "49dec41f28a2600330c5f0814d531ee2a0fe70e51295e2a986c81bf1303ca3f7",
+      "status": "open",
+      "outcome": null,
+      "observedTree": "c903edfce2888705bdcf875ec24f1eb2d2e11374",
+      "history": []
+    },
+    {
+      "title": "古いsnapshotを使った取り込みで新しい管理状態を巻き戻せる",
+      "detail": "観測: 取り込み先のtreeが現在のtreeと異なれば、nextAction は差分の方向を問わずingestを返す。planには判断を開始した時点の基準状態がなく、journalのbaseStateDigestは適用時に初めて作られる。例えば二つの処理が同じ状態から異なるsnapshotを取得し、新しい方が先に完了した場合、管理ファイルへ影響しない古い差分のplanも後から適用できる。CLI単位のロックとファイルdigestだけでは、この競合を検出できない。 現行手順はCLI呼出しごとのロックと最新状態の再確認を要求しており、手順が競合を許可しているという意味ではない。ここではその確認漏れを適用境界で機械的に防ぐ課題として扱う。\n\n確認範囲: 除外cache内の独立fixtureで再現した。実運用のファイルや登録先は変更していない。\n\n対応時の評価・受け入れ: 仕事を選択した時点の基準状態を識別できるdigestをplanへ渡し、新規適用前に現在状態と照合する。競合時は最新状態から差分を再評価する。適用済みplanの再試行と保存済みjournalの復旧は維持する。\n\n予防策: 下記の回帰テストは提案段階で未実装。現在の検査が本件を保証したとは扱わない。対応時に実装または採否を記録する。\n\n固定commitの根拠:\nk-0befd2ddf54d4781: https://github.com/shu-matsukubo/matsu-second-brain/blob/6e07dc3579018b0335bd62cef07bfd8eee2405a9/knowledge/principles/development-process/k-0befd2ddf54d4781.md\nk-ed9431132a1300be: https://github.com/shu-matsukubo/matsu-second-brain/blob/6e07dc3579018b0335bd62cef07bfd8eee2405a9/knowledge/principles/development-process/k-ed9431132a1300be.md\nk-d24184b6e646329f: https://github.com/shu-matsukubo/matsu-second-brain/blob/6e07dc3579018b0335bd62cef07bfd8eee2405a9/knowledge/principles/development-process/k-d24184b6e646329f.md",
+      "scope": "scripts/lib/garden.mjs",
+      "prevention": {
+        "kind": "test",
+        "reference": "tests/garden.test.mjs",
+        "reason": "同じ基準から作った二つの取り込みplanを新しい方から適用し、後続の古いplanが状態を変更できないことを検査する。現行の復旧・冪等性テストも併用する。"
+      },
+      "fingerprint": "3a6a6e24e52c98fd75323e90d6e062c16bc344145b897ffb079ffece1d769ab4",
+      "status": "open",
+      "outcome": null,
+      "observedTree": "c903edfce2888705bdcf875ec24f1eb2d2e11374",
+      "history": []
+    },
+    {
+      "title": "全体評価planがSkillの改修と待機認定を同時に実行できる",
+      "detail": "観測: preparePlanはkindがreviewでも生成ファイルのoperationsとprovenance変更を処理し、その後reviewCompleteからreviewedTreeを設定できる。tests/policies.test.mjsの「restoring assessed bytes cannot invalidate recovery of an interrupted policy journal」は、review planでSkillを変更しreviewComplete:trueを同時に指定する経路を実際に使っている。手順は全体評価でreportを作成し、改善後に再評価する責務を分けているが、その境界が機械検査で保証されていない。今回の全体評価plan自身はoperations/provenanceを空にしており、この経路で変更していない。\n\n確認範囲: 最終独立レビューの追加指摘を受け、preparePlanと上記の既存実行テストを照合した。\n\n対応時の評価・受け入れ: 日次review planの生成ファイル変更とprovenance変更をjournal作成前に拒否する保証を設ける。ingest・report・policyで許される変更と、保存済みjournalの復旧・適用済みplanの冪等再試行を維持する。既存のpolicy復旧テストは正規の変更経路で同じ復旧条件を再現する。課題を登録した評価では待機認定しない。\n\n予防策: 回帰テストは提案段階で未実装。operationsを持つreview、provenanceだけを変更するreview、および空のreviewの正常系を検査し、拒否時にstate・実物・journalが変わらないことを保証する。\n\n手順の根拠: docs/maintenance.md（次の仕事を決める、変更planと状態）。固定principle: https://github.com/shu-matsukubo/matsu-second-brain/blob/6e07dc3579018b0335bd62cef07bfd8eee2405a9/knowledge/principles/development-process/k-cfb0bb408a84ca5f.md",
+      "scope": "scripts/lib/garden.mjs",
+      "prevention": {
+        "kind": "test",
+        "reference": "tests/policies.test.mjs",
+        "reason": "既存のpolicy復旧テストを正規の変更経路で維持し、reviewによる生成ファイル変更・provenance変更をjournal作成前に拒否する回帰検査を追加する。日次の評価と改善の分担を機械的に保証する。"
+      },
+      "fingerprint": "ad643925dee68d7f921a12733b553998714fa7cf6b46ac4591a46b19105c6fe5",
+      "status": "open",
+      "outcome": null,
+      "observedTree": "c903edfce2888705bdcf875ec24f1eb2d2e11374",
+      "history": []
+    },
+    {
+      "title": "管理中のSkillの欠落を廃止と誤認して登録を解除できる",
+      "detail": "観測: 同期対象と認識確認の期待一覧を、どちらも現在のディレクトリ内にあるSKILL.mdから作っている。正本ディレクトリが存在していても、管理状態に残るSkillの入口が欠落すると、対応するジャンクションを廃止扱いにできる。認識確認でも欠落したSkillは期待一覧から外れる。garden next は方針評価より先に同期するため、後続の検査で欠落に気付いても登録は既に変更され得る。\n\n確認範囲: 同期処理と期待一覧の生成元を静的に追跡した。実登録先での破損や解除は観測しておらず、Windows fixtureでの再現・保護確認は対応時に行う。\n\n対応時の評価・受け入れ: 設定済みWindows環境でリンクを変更する前に、管理状態と方針設定が要求する現行の入口を確認する。管理状態から正式に削除されたSkillの解除、改名、管理外リンクの保護は維持する。\n\n予防策: 下記の回帰テストは提案段階で未実装。現在の検査が本件を保証したとは扱わない。対応時に実装または採否を記録する。\n\n固定commitの根拠:\nk-c7312886320ad33f: https://github.com/shu-matsukubo/matsu-second-brain/blob/6e07dc3579018b0335bd62cef07bfd8eee2405a9/knowledge/principles/development-process/k-c7312886320ad33f.md\nk-d24184b6e646329f: https://github.com/shu-matsukubo/matsu-second-brain/blob/6e07dc3579018b0335bd62cef07bfd8eee2405a9/knowledge/principles/development-process/k-d24184b6e646329f.md\nk-35c3f7d87330d06e: https://github.com/shu-matsukubo/matsu-second-brain/blob/6e07dc3579018b0335bd62cef07bfd8eee2405a9/knowledge/principles/development-process/k-35c3f7d87330d06e.md",
+      "scope": "scripts/sync-local-skills.mjs",
+      "prevention": {
+        "kind": "test",
+        "reference": "tests/local-skills.test.mjs",
+        "reason": "現在は正本ルートの欠落とリンク衝突を検査している。正本ルートが残り、管理中の入口だけが欠落した場合と、正式な廃止後の正常な解除を区別するWindowsテストを追加する。"
+      },
+      "fingerprint": "5de0ff87744a2f8232d078dd4213523e171287ebcd336354568240412ab74f2d",
+      "status": "open",
+      "outcome": null,
+      "observedTree": "c903edfce2888705bdcf875ec24f1eb2d2e11374",
+      "history": []
+    },
+    {
+      "title": "保存済みの方針評価に重複や対象外の記録があっても検査を通過する",
+      "detail": "観測: recordAssessment は全対象を一回ずつ評価する条件を検査するが、policyStatus は各対象について一致する記録が一つでもあれば有効とする。保存済みJSONに矛盾する重複評価や対象外の評価が追加されても、正しい記録が残っていればcheckとvalidateで検出できない。現在の18件に重複があるという指摘ではない。\n\n確認範囲: 除外cache内の独立fixtureで再現した。実運用のファイルや登録先は変更していない。\n\n対応時の評価・受け入れ: 評価記録の件数、対象集合、一意性、digest、理由について、保存時と読戻し時で同じ検証を使う。部分的な失効を示す現在のpending判定は維持する。\n\n予防策: 下記の回帰テストは提案段階で未実装。現在の検査が本件を保証したとは扱わない。対応時に実装または採否を記録する。\n\n固定commitの根拠:\nk-35c3f7d87330d06e: https://github.com/shu-matsukubo/matsu-second-brain/blob/6e07dc3579018b0335bd62cef07bfd8eee2405a9/knowledge/principles/development-process/k-35c3f7d87330d06e.md\nk-d24184b6e646329f: https://github.com/shu-matsukubo/matsu-second-brain/blob/6e07dc3579018b0335bd62cef07bfd8eee2405a9/knowledge/principles/development-process/k-d24184b6e646329f.md",
+      "scope": "scripts/policies.mjs",
+      "prevention": {
+        "kind": "test",
+        "reference": "tests/policies.test.mjs",
+        "reason": "正しく保存した評価へ重複・余分な対象・矛盾する記録を追加し、policyStatusとrequireAssessmentが検出することを確認する。既存テストは主にrecordAssessmentへの入力を検査している。"
+      },
+      "fingerprint": "b191e6daff701d84b51d7dbbece4a7bd0134009c07822575317345f9288a1022",
+      "status": "open",
+      "outcome": null,
+      "observedTree": "c903edfce2888705bdcf875ec24f1eb2d2e11374",
+      "history": []
+    },
+    {
+      "title": "管理状態ファイルの欠落を初期状態として受け入れてしまう",
+      "detail": "観測: 管理状態だけが欠落するとloadGardenは空状態を返し、validateGardenは生成ファイルが残っていてもmanagedFiles:0、reports:0を正常と判定する。checkSkillsのprovenance照合も状態ファイルがなければ省略される。現行READMEのstate/garden.jsonへのリンクによりnpm run checkはリンク切れで失敗するため、全CIが成功するという指摘ではない。READMEへの偶然の参照に依存せず、初期構築と既存状態の消失を直接区別する必要がある。reviewBundleの引用集合も失われた状態から組み立てられる。\n\n確認範囲: 公開対象の正確な複製fixtureからstate/garden.jsonだけを除き、validateGardenの正常0件とcheckSkillsのリンク切れを確認した。reviewBundleの空集合への影響は静的照合。\n\n対応時の評価・受け入れ: 初期構築が必要な経路と、既存の管理対象を検証する経路を区別する。思想Skillが存在する構成で管理状態が欠落した場合は、検証、レビュー入力生成、通常の保守開始を失敗させる。\n\n予防策: 下記の回帰テストは提案段階で未実装。現在の検査が本件を保証したとは扱わない。対応時に実装または採否を記録する。\n\n固定commitの根拠:\nk-35c3f7d87330d06e: https://github.com/shu-matsukubo/matsu-second-brain/blob/6e07dc3579018b0335bd62cef07bfd8eee2405a9/knowledge/principles/development-process/k-35c3f7d87330d06e.md\nk-d24184b6e646329f: https://github.com/shu-matsukubo/matsu-second-brain/blob/6e07dc3579018b0335bd62cef07bfd8eee2405a9/knowledge/principles/development-process/k-d24184b6e646329f.md",
+      "scope": "scripts/lib/garden.mjs",
+      "prevention": {
+        "kind": "test",
+        "reference": "tests/garden.test.mjs",
+        "reason": "有効な管理状態を作成してから状態ファイルだけを取り除き、生成ファイルが残る場合に検査とレビュー入力生成が失敗する回帰テストを追加する。現行テストの初期構築と全Skill廃止の正常系も維持する。"
+      },
+      "fingerprint": "311c141aba0a38bfc34fa1e9f840f503f49105ef2cb1ebf63bd05502c64b8bc8",
+      "status": "open",
+      "outcome": null,
+      "observedTree": "c903edfce2888705bdcf875ec24f1eb2d2e11374",
+      "history": []
+    },
+    {
+      "title": "使われていないリンク定義やコード例を実際の参照として数える",
+      "detail": "観測: 参照形式リンクの定義を、本文中で参照されているかにかかわらず到達グラフへ追加している。SKILL.mdに定義だけが残った資材も到達可能と判定される。また、HTMLのidはコードフェンスを取り除く前の本文から収集するため、コード例にしかないアンカーでリンク検査やreport予防策の参照検査が成立する。\n\n確認範囲: 除外cache内の独立fixtureで再現した。実運用のファイルや登録先は変更していない。\n\n対応時の評価・受け入れ: リンク先の存在検査と、読者が実際に辿れる参照関係の検査を分ける。参照形式の利用箇所から到達グラフを作り、コード例内のHTML識別子を実アンカーから除外する。\n\n予防策: 下記の回帰テストは提案段階で未実装。現在の検査が本件を保証したとは扱わない。対応時に実装または採否を記録する。\n\n固定commitの根拠:\nk-838e51960661c08f: https://github.com/shu-matsukubo/matsu-second-brain/blob/6e07dc3579018b0335bd62cef07bfd8eee2405a9/knowledge/principles/development-process/k-838e51960661c08f.md\nk-35c3f7d87330d06e: https://github.com/shu-matsukubo/matsu-second-brain/blob/6e07dc3579018b0335bd62cef07bfd8eee2405a9/knowledge/principles/development-process/k-35c3f7d87330d06e.md",
+      "scope": "scripts/check-skills.mjs",
+      "prevention": {
+        "kind": "test",
+        "reference": "tests/skills.test.mjs",
+        "reason": "未使用の定義しかない資材と、コード例にしか存在しないHTMLアンカーを失敗例に追加する。既存の参照形式リンク、重複見出し、実アンカーの正常例を残す。"
+      },
+      "fingerprint": "06e4783ebc11be6bf73df48fd0b90e03d7ff8e69cb5079111c7cc89df6e5c10b",
+      "status": "open",
+      "outcome": null,
+      "observedTree": "c903edfce2888705bdcf875ec24f1eb2d2e11374",
+      "history": []
+    },
+    {
+      "title": "重要なAgentの振る舞いとSkill定義の読込を確かめる判断基準が不足している",
+      "detail": "観測: 現行の検証分担とWorkflow比較には、実モデルで委譲、責務分担、失敗時の判断、意図しない操作を確認する条件がない。Skillについても、名前の指定、登録・認識、明示的な選択経路、実際の定義読込を区別する受け入れ判断がない。現在のforceReload確認は登録・認識の検証として適切で、解決済み学習reportのモデル試行も説明と本文を渡した2例に範囲を限定している。これらから実環境での定義読込や失敗時の振る舞いまでは判断できない。 全ての文言変更で実モデル試験を必須にする提案ではなく、重要な実行動作を保証するときの検証範囲を明確にする候補である。\n\n確認範囲: 現行実装と原文の静的照合による指摘。\n\n対応時の評価・受け入れ: 重要なAgent動作やSkill起動の受け入れ試験を設計するときに参照する節をreview-by-riskへ統合する。対象条件が実際に成立した証拠を確認し、成功・失敗・未検証を分ける。暗黙起動を禁止する場合は利用可能な明示経路も確認する。実モデル試験は費用を考慮して通常CIから分け、Workflow比較では同一条件での反復と失敗も評価する。\n\n予防策: 下記のレビュー観点の具体化は提案段階で未実装。現在の検査が本件を保証したとは扱わない。対応時に実装または採否を記録する。\n\n固定commitの根拠:\nk-0070fb65c2253dd0: https://github.com/shu-matsukubo/matsu-second-brain/blob/6e07dc3579018b0335bd62cef07bfd8eee2405a9/knowledge/principles/development-process/k-0070fb65c2253dd0.md\nk-94a9e4979e28732a: https://github.com/shu-matsukubo/matsu-second-brain/blob/6e07dc3579018b0335bd62cef07bfd8eee2405a9/knowledge/principles/development-process/k-94a9e4979e28732a.md\nk-cb4b907775bc93a7: https://github.com/shu-matsukubo/matsu-second-brain/blob/6e07dc3579018b0335bd62cef07bfd8eee2405a9/knowledge/principles/development-process/k-cb4b907775bc93a7.md\nk-18cd4b4f19159d05: https://github.com/shu-matsukubo/matsu-second-brain/blob/6e07dc3579018b0335bd62cef07bfd8eee2405a9/knowledge/principles/development-process/k-18cd4b4f19159d05.md",
+      "scope": "skills/review-by-risk/SKILL.md",
+      "prevention": {
+        "kind": "review",
+        "reference": "docs/review-perspectives.md#execution-boundary",
+        "reason": "既存の認識確認と独立レビューの保証範囲を維持し、重要な振る舞いを評価する場合に限り、実行条件・実際の読込・観測結果を区別できるかをレビューする観点を追加する。文章変更ごとの実モデル試験は求めない。"
+      },
+      "fingerprint": "9bda6a3ab7fdf743666a8167444e3607f614c42d4a635c809302517b2d27a70d",
+      "status": "open",
+      "outcome": null,
+      "observedTree": "c903edfce2888705bdcf875ec24f1eb2d2e11374",
+      "history": []
+    },
+    {
+      "title": "実行環境の互換性を実際のインストール・起動経路で判定する手順がない",
+      "detail": "観測: 現在は公式情報、Upstream Issue、全試験とフロー試験を扱うが、設定上の対応と実際の利用経路の動作を切り分ける基準がない。インストールには成功しても、展開後のパスやプロセス起動APIの制約で失敗するケースを判断する手順が不足している。\n\n確認範囲: 現行実装と原文の静的照合による指摘。\n\n対応時の評価・受け入れ: 実行環境の互換性確認・障害切り分けを起動条件に加える。OS設定、ファイルシステム、ランタイム、起動API、実際の配置先を分け、同じ成果物で環境条件だけを変えて失敗境界を確認する。パス依存の問題では展開後の実パスも扱う。\n\n予防策: 下記のレビュー観点の具体化は提案段階で未実装。現在の検査が本件を保証したとは扱わない。対応時に実装または採否を記録する。\n\n固定commitの根拠:\nk-cffd059337441ed6: https://github.com/shu-matsukubo/matsu-second-brain/blob/6e07dc3579018b0335bd62cef07bfd8eee2405a9/knowledge/principles/app-development/k-cffd059337441ed6.md\nk-5973b8ad9e490c7f: https://github.com/shu-matsukubo/matsu-second-brain/blob/6e07dc3579018b0335bd62cef07bfd8eee2405a9/knowledge/principles/development-process/k-5973b8ad9e490c7f.md\nk-7c01507f86f46660: https://github.com/shu-matsukubo/matsu-second-brain/blob/6e07dc3579018b0335bd62cef07bfd8eee2405a9/knowledge/principles/development-process/k-7c01507f86f46660.md",
+      "scope": "skills/review-by-risk/SKILL.md",
+      "prevention": {
+        "kind": "review",
+        "reference": "docs/review-perspectives.md#source-meaning",
+        "reason": "仕様確認だけで互換性を断定しないこと、同一成果物と実際の利用経路を維持することを具体例でレビューする。対象アプリの試験実装は利用先の責務とする。"
+      },
+      "fingerprint": "ee70d63458718e5f896371c8e16c1568f2028649d1c108f182f37d3d796a788c",
+      "status": "open",
+      "outcome": null,
+      "observedTree": "c903edfce2888705bdcf875ec24f1eb2d2e11374",
+      "history": []
+    },
+    {
+      "title": "AIによる実装を前提とした技術選定で標準機能の発見しやすさを評価できない",
+      "detail": "観測: 現在の比較はボトルネック、導入・維持負担、代替手段を扱う。AIが標準機能を発見できるか、推奨実装へ進めるか、既存機能を見落とした独自実装を減らせるかは比較対象にない。simplify-designの標準規格に関する判断は相互運用性を扱っており、この選定判断とは用途が異なる。\n\n確認範囲: 現行実装と原文の静的照合による指摘。\n\n対応時の評価・受け入れ: AI実装を前提にフレームワークや開発技術を選ぶ場合の条件付き参照を設ける。必要機能の有無、発見しやすさ、推奨方法の明確さ、独自実装を避ける仕組み、導入コストを比較する。採用後も実際に生じた課題から選定を見直す。\n\n予防策: 下記のレビュー観点の具体化は提案段階で未実装。現在の検査が本件を保証したとは扱わない。対応時に実装または採否を記録する。\n\n固定commitの根拠:\nk-b984fc96e28cd8c7: https://github.com/shu-matsukubo/matsu-second-brain/blob/6e07dc3579018b0335bd62cef07bfd8eee2405a9/knowledge/principles/app-development/k-b984fc96e28cd8c7.md\nk-1c9d5e44b0d5304d: https://github.com/shu-matsukubo/matsu-second-brain/blob/6e07dc3579018b0335bd62cef07bfd8eee2405a9/knowledge/principles/development-process/k-1c9d5e44b0d5304d.md\nk-53b874d26fbc1ddd: https://github.com/shu-matsukubo/matsu-second-brain/blob/6e07dc3579018b0335bd62cef07bfd8eee2405a9/knowledge/principles/development-process/k-53b874d26fbc1ddd.md",
+      "scope": "skills/evaluate-development-tooling/SKILL.md",
+      "prevention": {
+        "kind": "review",
+        "reference": "docs/review-perspectives.md#growth-candidates",
+        "reason": "標準機能を備える候補同士でも、AIが適切な実装へ到達できる条件によって選択が変わるかを確認する。フレームワーク採用自体を品質保証にしない。"
+      },
+      "fingerprint": "7295fc5f334e7fc458a91f1de30c6d6873c0ccc45966e255b82993e25159c143",
+      "status": "open",
+      "outcome": null,
+      "observedTree": "c903edfce2888705bdcf875ec24f1eb2d2e11374",
+      "history": []
+    },
+    {
+      "title": "開発支援環境で製品本体の責務を重複実装する判断を防げない",
+      "detail": "観測: 既存ツールの利用と複雑さの移動は評価しているが、開発支援ツールを作る環境に製品本体と同等の機能を別途追加する場合の判断がない。開発環境固有のルールを文章で扱えるか、実行コードが必要かを確認する契機も不足している。\n\n確認範囲: 現行実装と原文の静的照合による指摘。\n\n対応時の評価・受け入れ: 開発環境へ独自機能を追加するときに、製品との責務重複、既存ツールによる代替、保守価値、コード化の必要性を確認する。環境固有の手順・判断基準は原則Markdownで扱い、単純な検証や決定的な検査にはスクリプトを使える条件を残す。\n\n予防策: 下記のレビュー観点の具体化は提案段階で未実装。現在の検査が本件を保証したとは扱わない。対応時に実装または採否を記録する。\n\n固定commitの根拠:\nk-b3e6e58729bb7709: https://github.com/shu-matsukubo/matsu-second-brain/blob/6e07dc3579018b0335bd62cef07bfd8eee2405a9/knowledge/principles/development-process/k-b3e6e58729bb7709.md\nk-094d1e9c150747ec: https://github.com/shu-matsukubo/matsu-second-brain/blob/6e07dc3579018b0335bd62cef07bfd8eee2405a9/knowledge/principles/development-process/k-094d1e9c150747ec.md\nk-35c3f7d87330d06e: https://github.com/shu-matsukubo/matsu-second-brain/blob/6e07dc3579018b0335bd62cef07bfd8eee2405a9/knowledge/principles/development-process/k-35c3f7d87330d06e.md",
+      "scope": "skills/simplify-design/SKILL.md",
+      "prevention": {
+        "kind": "review",
+        "reference": "docs/review-perspectives.md#skill-scope",
+        "reason": "製品機能の重複実装と、必要な機械検証の追加を区別する。既存の保守スクリプトを一律に削減する判断へ広げないことを確認する。"
+      },
+      "fingerprint": "67810627f84a5e296d6d470bf650f8a3ab0aeda729efb1e9d3ee4cb018c422fe",
+      "status": "open",
+      "outcome": null,
+      "observedTree": "c903edfce2888705bdcf875ec24f1eb2d2e11374",
+      "history": []
+    },
+    {
+      "title": "学習計画で技術領域の広さと専門性の深さの配分を判断できない",
+      "detail": "観測: 現行Skillは全体像から実践へ進む手順、理解と暗記の区別、体系学習の価値を十分に扱っている。一方、複数領域を広げるか一領域を深めるかという依頼では、到達水準、専門性の維持費用、他の学習機会を失う影響を比較できない。解決済み学習reportが対象にした学び方とは別の判断である。\n\n確認範囲: 現行実装と原文の静的照合による指摘。\n\n対応時の評価・受け入れ: 学習対象や時間配分を決める場合だけ、利用できる水準、設計判断ができる水準、複雑な問題を解決できる水準を分ける。学習・実践に使える時間、維持・更新コスト、深掘りの機会費用を比較する。既存の実践手順は維持する。\n\n予防策: 下記のレビュー観点の具体化は提案段階で未実装。現在の検査が本件を保証したとは扱わない。対応時に実装または採否を記録する。\n\n固定commitの根拠:\nk-1473d6f6b0390549: https://github.com/shu-matsukubo/matsu-second-brain/blob/6e07dc3579018b0335bd62cef07bfd8eee2405a9/knowledge/principles/development-process/k-1473d6f6b0390549.md\nk-ea486b2c30bdf5ec: https://github.com/shu-matsukubo/matsu-second-brain/blob/6e07dc3579018b0335bd62cef07bfd8eee2405a9/knowledge/principles/learning/k-ea486b2c30bdf5ec.md",
+      "scope": "skills/learn-through-practice/SKILL.md",
+      "prevention": {
+        "kind": "review",
+        "reference": "docs/review-perspectives.md#growth-candidates",
+        "reason": "複数分野の学習計画で選択が改善するかを確認する。担当範囲だけで能力を評価したり、広さと深さの一方を常に優先したりしない。"
+      },
+      "fingerprint": "a6d6a51ef3cb93a8a19f97563bc20000f7d80dcd69657a4d9a7b07fbaa2050a5",
+      "status": "open",
+      "outcome": null,
+      "observedTree": "c903edfce2888705bdcf875ec24f1eb2d2e11374",
+      "history": []
+    },
+    {
+      "title": "他チームへの実装依頼で要件と方式決定の責任を分ける入口がない",
+      "detail": "観測: 現行の依頼・委譲手順は主にAIと親Agent・Workerの関係を扱う。別チームが管理する環境への実装依頼で、必要な振る舞い、実行条件、制約、品質保証を明確にし、方式の選択を担当者に委ねながら要件適合を確認する判断は提供されていない。親Agentの設計判断をWorkerへ渡す手順をそのまま使うと、依頼側が相手の担当領域まで決めるおそれがある。 未引用のprincipleがあること自体を不備とはしない。この依頼場面で判断が改善するかを評価し、既存への統合や見送りを選べる候補として扱う。\n\n確認範囲: 現行実装と原文の静的照合による指摘。\n\n対応時の評価・受け入れ: 他チーム向け依頼文や受け入れ条件の作成・レビューを具体的な利用場面として評価する。既存の文書支援への条件付き統合と小さな独立Skillを比較し、方式指定が必要な制約と担当者が選べる範囲を分ける。送信手順は含めない。\n\n予防策: 下記のレビュー観点の具体化は提案段階で未実装。現在の検査が本件を保証したとは扱わない。対応時に実装または採否を記録する。\n\n固定commitの根拠:\nk-25dd9353a7f5df2c: https://github.com/shu-matsukubo/matsu-second-brain/blob/6e07dc3579018b0335bd62cef07bfd8eee2405a9/knowledge/principles/development-process/k-25dd9353a7f5df2c.md\nk-18612ffa4bd0558c: https://github.com/shu-matsukubo/matsu-second-brain/blob/6e07dc3579018b0335bd62cef07bfd8eee2405a9/knowledge/principles/development-process/k-18612ffa4bd0558c.md\nk-8d290466ad5dbafa: https://github.com/shu-matsukubo/matsu-second-brain/blob/6e07dc3579018b0335bd62cef07bfd8eee2405a9/knowledge/principles/development-process/k-8d290466ad5dbafa.md",
+      "scope": "skills/",
+      "prevention": {
+        "kind": "review",
+        "reference": "docs/review-perspectives.md#skill-scope",
+        "reason": "依頼先が方式を選べる情報、要件の明確さ、選択した方式が要件を満たすことの確認を同時に保てるかをレビューする。AIへの委譲と他チームの所有責任を混同しない。"
+      },
+      "fingerprint": "6392a1284acb986ee98bbf42a113ef41592a10bd032a04c00e467ae9f2233e33",
+      "status": "open",
+      "outcome": null,
+      "observedTree": "c903edfce2888705bdcf875ec24f1eb2d2e11374",
+      "history": []
+    },
+    {
+      "title": "取得漏れを許容しない収集でも必要な保全条件が比較対象から外れる",
+      "detail": "観測: 「取得漏れを許容する用途では」という条件の下に、価値ある情報の抽出、安全な保存、既存データの保全、後続フローへの接続、取得範囲と失敗状況の把握をまとめている。原文ではこれらは自動収集全般の判断材料であり、取得漏れの許容条件は全情報取得を必須とするかどうかに関係する。完全性が必要な用途でも共通の比較条件が抜けないようにする。\n\n確認範囲: 現行実装と原文の静的照合による指摘。\n\n対応時の評価・受け入れ: 価値ある情報の抽出、安全な保存、既存データの保全、後続フローへの接続、取得範囲と失敗状況の把握を、取得漏れを許容する用途と許容しない用途の共通条件にする。新しいサービスやサーバーを含む継続的な管理・保守コストの評価も両方に維持する。全情報取得を必須としないという完全性要件の緩和だけを、取得漏れを許容する用途に限定する。\n\n予防策: 下記のレビュー観点の具体化は提案段階で未実装。現在の検査が本件を保証したとは扱わない。対応時に実装または採否を記録する。\n\n固定commitの根拠:\nk-49427121c3d37c04: https://github.com/shu-matsukubo/matsu-second-brain/blob/6e07dc3579018b0335bd62cef07bfd8eee2405a9/knowledge/principles/development-process/k-49427121c3d37c04.md",
+      "scope": "skills/design-knowledge-collection/references/guidance.md",
+      "prevention": {
+        "kind": "review",
+        "reference": "docs/review-perspectives.md#source-meaning",
+        "reason": "取得漏れを許容する用途と許容しない用途の両方で、共通条件と条件付きの判断が正しく適用されるかを確認する。"
+      },
+      "fingerprint": "71ed5c27840384879bbf8422442d14ee98dfb0868a17ff7f246c165afd2ec0da",
+      "status": "open",
+      "outcome": null,
+      "observedTree": "c903edfce2888705bdcf875ec24f1eb2d2e11374",
+      "history": []
+    },
+    {
+      "title": "文書の正確性と読みやすさを分ける条件が変更規模に置き換わっている",
+      "detail": "観測: 現行の「改善が大きい場合は保守サイクルを分ける」は、分離の条件に変更規模を加えている。原文は通常開発で仕様との整合性と最新性を維持し、読みやすさを独立した定期メンテナンスで改善する方針である。小さな改善でも二つの目的を区別する判断が必要になる。\n\n確認範囲: 現行実装と原文の静的照合による指摘。\n\n対応時の評価・受け入れ: 通常の仕様更新と読みやすさの保守を、目的と時点で区別する。推敲では意味や仕様を維持する。利用者が両方を依頼した場合は依頼範囲で実施できるようにし、定期処理の登録は共通Skillに含めない。\n\n予防策: 下記のレビュー観点の具体化は提案段階で未実装。現在の検査が本件を保証したとは扱わない。対応時に実装または採否を記録する。\n\n固定commitの根拠:\nk-59ebcac46c07180e: https://github.com/shu-matsukubo/matsu-second-brain/blob/6e07dc3579018b0335bd62cef07bfd8eee2405a9/knowledge/principles/development-process/k-59ebcac46c07180e.md\nk-07618a05f9e8e96b: https://github.com/shu-matsukubo/matsu-second-brain/blob/6e07dc3579018b0335bd62cef07bfd8eee2405a9/knowledge/principles/development-process/k-07618a05f9e8e96b.md",
+      "scope": "skills/maintain-document-meaning/references/guidance.md",
+      "prevention": {
+        "kind": "review",
+        "reference": "docs/review-perspectives.md#source-meaning",
+        "reason": "変更の大小にかかわらず、仕様更新と表現改善の目的が明示されるかを確認する。原文にない規模条件を再導入しない。"
+      },
+      "fingerprint": "c9029b1963e0e093bd72efd196d4c0447c7f6400a3e4417f04c3779964624ba4",
+      "status": "open",
+      "outcome": null,
+      "observedTree": "c903edfce2888705bdcf875ec24f1eb2d2e11374",
+      "history": []
+    },
+    {
+      "title": "使われなくなった自動化の終了判断が整理候補の提示に留まっている",
+      "detail": "観測: 原文は利用しなくなった自動化について、共通Workflowを維持したまま不要な起動方法だけを取り除く方針を示す。現行Skillは「整理候補にし」としており、継続利用がないと確認した後も、何を終了するかの判断が確定しない。 採用・終了の判断を扱う範囲を対象とし、承認されていないスケジュール変更や外部操作を共通Skillへ加えない。\n\n確認範囲: 現行実装と原文の静的照合による指摘。\n\n対応時の評価・受け入れ: 利用実績と必要性から継続・終了を判断し、利用しなくなった場合は不要な起動方法だけを廃止する方針を示す。実際の解除操作は対象環境の権限と手順に委ねる。\n\n予防策: 下記のレビュー観点の具体化は提案段階で未実装。現在の検査が本件を保証したとは扱わない。対応時に実装または採否を記録する。\n\n固定commitの根拠:\nk-392e524a7ce400e8: https://github.com/shu-matsukubo/matsu-second-brain/blob/6e07dc3579018b0335bd62cef07bfd8eee2405a9/knowledge/principles/development-process/k-392e524a7ce400e8.md\nk-cfb0bb408a84ca5f: https://github.com/shu-matsukubo/matsu-second-brain/blob/6e07dc3579018b0335bd62cef07bfd8eee2405a9/knowledge/principles/development-process/k-cfb0bb408a84ca5f.md",
+      "scope": "skills/evaluate-development-tooling/references/guidance.md",
+      "prevention": {
+        "kind": "review",
+        "reference": "docs/review-perspectives.md#execution-boundary",
+        "reason": "廃止の判断を明確にしつつ、共通Workflowの削除や未承認のスケジュール変更を促さないことを確認する。"
+      },
+      "fingerprint": "168f5119721612c0f455b0826f11e65bf2714a6e2f07d2596c45d76fac77a18a",
+      "status": "open",
+      "outcome": null,
+      "observedTree": "c903edfce2888705bdcf875ec24f1eb2d2e11374",
+      "history": []
+    },
+    {
+      "title": "全体評価で未引用の候補を調べる入力経路が明確でない",
+      "detail": "観測: 通常のreviewBundleは仕様どおり引用済みprincipleだけを取得する。全体評価の手順には、そこに含まれない候補を現行本文で比較する経路が示されていない。growth-candidatesの具体例は既に解決済みの学習と型境界である。今回の追加9件は別途検証して供給されたため評価できたが、通常のbundleだけでは同じ判断材料が揃わない。 全体評価向けの補足取得の課題であり、通常の公開レビューで引用済みだけを取得する現仕様を不具合とはしない。未引用件数を達成目標にせず、評価した候補の統合価値や見送り理由を残す。\n\n確認範囲: 現行実装と原文の静的照合による指摘。\n\n対応時の評価・受け入れ: 全体評価時にsnapshotのprincipleと管理対象の引用集合を比較し、評価する候補の現行本文を同じ固定commitから検証して補う手順を定める。必要なら既存の本文取得処理を再利用する全体評価用の選択肢を設ける。通常の公開レビューとskip時の取得範囲は維持する。\n\n予防策: 下記のレビュー観点の具体化は提案段階で未実装。現在の検査が本件を保証したとは扱わない。対応時に実装または採否を記録する。\n\n固定commitの根拠:\nk-5c5789a9053c209a: https://github.com/shu-matsukubo/matsu-second-brain/blob/6e07dc3579018b0335bd62cef07bfd8eee2405a9/knowledge/principles/development-process/k-5c5789a9053c209a.md\nk-a9b0faffeeed8800: https://github.com/shu-matsukubo/matsu-second-brain/blob/6e07dc3579018b0335bd62cef07bfd8eee2405a9/knowledge/principles/development-process/k-a9b0faffeeed8800.md\nk-35c3f7d87330d06e: https://github.com/shu-matsukubo/matsu-second-brain/blob/6e07dc3579018b0335bd62cef07bfd8eee2405a9/knowledge/principles/development-process/k-35c3f7d87330d06e.md",
+      "scope": "docs/maintenance.md",
+      "prevention": {
+        "kind": "review",
+        "reference": "docs/review-perspectives.md#growth-candidates",
+        "reason": "解決済みの初期候補を繰り返し評価する負担を減らし、既存Skillで不足する判断、統合価値、見送り理由を現行本文から確認できるようにする。未引用件数自体を品質指標にしない。"
+      },
+      "fingerprint": "b447d1664fde027feb135bcfd44c8a8635eeec9296a1840bca644d26e216c308",
+      "status": "open",
+      "outcome": null,
+      "observedTree": "c903edfce2888705bdcf875ec24f1eb2d2e11374",
+      "history": []
+    },
+    {
+      "title": "snapshotとレビュー入力で原文本文の保存範囲の説明が一致しない",
+      "detail": "観測: 保守手順は「cacheにも原文本文は残さない」と説明する。一方、公開手順と実装は、固定commitの現行本文をcurrentBodyとして.garden-cache内のレビュー入力へ保存する。snapshotのメタデータ再利用と、レビュー用の本文保存が区別されていないため、利用者がローカルに残る情報を正しく判断できない。 snapshotの説明が本文を含まないsnapshot cacheだけを指す読み方もできる。実際の漏えいや公開を観測した指摘ではなく、レビュー入力との適用範囲を明確にする文書上の課題である。\n\n確認範囲: 現行実装と原文の静的照合による指摘。\n\n対応時の評価・受け入れ: snapshotには本文を保存しないことと、レビュー入力には検証済みの現行本文を含めることを明記する。レビュー入力の所在、公開対象からの除外、利用後の取り扱いを一箇所から辿れるようにする。\n\n予防策: 下記のレビュー観点の具体化は提案段階で未実装。現在の検査が本件を保証したとは扱わない。対応時に実装または採否を記録する。\n\n固定commitの根拠:\nk-59ebcac46c07180e: https://github.com/shu-matsukubo/matsu-second-brain/blob/6e07dc3579018b0335bd62cef07bfd8eee2405a9/knowledge/principles/development-process/k-59ebcac46c07180e.md\nk-838e51960661c08f: https://github.com/shu-matsukubo/matsu-second-brain/blob/6e07dc3579018b0335bd62cef07bfd8eee2405a9/knowledge/principles/development-process/k-838e51960661c08f.md",
+      "scope": "docs/maintenance.md",
+      "prevention": {
+        "kind": "review",
+        "reference": "docs/review-perspectives.md#policy-application",
+        "reason": "本文を含むレビュー入力とメタデータだけのsnapshotを区別して説明できているかを確認する。既存のbundle内容・除外対象のテストは維持する。"
+      },
+      "fingerprint": "547d05b79663a03b831637a2ba519bc27478c48075b049224e8ecfb674297ace",
+      "status": "open",
+      "outcome": null,
+      "observedTree": "c903edfce2888705bdcf875ec24f1eb2d2e11374",
+      "history": []
     }
   ],
   "reviewedTree": null,
@@ -2974,6 +3259,7 @@
     "f32289384429dcbe31c3512ae9a0a66b85fe890fbc289e1d6832ec301d7e7855",
     "2b260432f57b230517450c04fc6febb721edd8793144da5d2ca953a41b130d1a",
     "cc22962d85df16aede544fc6b404eceeb6cf3a58f431abdaeeb5fd06b21c2d6f",
-    "de3af6f96c4d7b5b1e4d1ec73c9eb4f903c4474fb5260d0375c2738fbd61c351"
+    "de3af6f96c4d7b5b1e4d1ec73c9eb4f903c4474fb5260d0375c2738fbd61c351",
+    "a406e06616c67422eec352db3eb2dca05a8af2301125962f9a2070d3876d5d6c"
   ]
 }
