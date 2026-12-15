@@ -1,31 +1,85 @@
 {
   "schemaVersion": 1,
-  "digest": "f188a0ea2a6bc80adffe5af213cfaaaf49dc4f3508876a18b156467d6b6a4a16",
+  "digest": "8c1f20c839727bfe70595d0983422e84f9beef7312c10a488a762a1a5768845e",
   "result": "pass",
   "independent": true,
-  "reviewer": "isolated-codex:01a276ce-59ff-7592-8cd9-fe7529656f55",
-  "reviewedAt": "2026-12-14T23:08:52.350Z",
-  "evidence": "Independent full review 01a276ce-59ff-7592-8cd9-fe7529656f55 covered 78 publishable files and 78 verified current principle bodies. The existing type-boundary report was resolved through a new coherent Skill, fixed sources/provenance, dedicated prevention criteria and all 18 policy reevaluations. The upstream snapshot, prior managed files and unrelated reports are unchanged; reviewedTree remains null for a later global review.",
-  "reviewIds": [
-    "01a276ce-59ff-7592-8cd9-fe7529656f55"
-  ],
-  "resolvedFindings": [],
-  "model": "gpt-6.2-sol",
+  "reviewer": "isolated-codex:01a27c03-6c45-7af0-9b31-4f7305a7bba5",
+  "evidence": "全78ファイル・87件の現行principleを独立診断し、全体レビューの必須指摘F01/F02を反映した。全体レビューから変わったstateのみを正確なinventory比較・完全な最終state・関連コードと原文で再レビューしpass。結果は.garden-cache/dec16-audit-result.json、dec16-final-review-v1-result.json、dec16-final-review-result.json。既知の未解決課題を解消済みとは扱わない。",
+  "reviewedAt": "2026-12-15T23:23:05.228Z",
+  "model": "gpt-6.3-astra",
   "reasoning": "high",
-  "modelSelectionReason": "Selected a currently available high-performance model with high reasoning for type-boundary source semantics, language/API guarantee limits, report prevention value and Skill scope/integration.",
   "sandbox": "read-only",
   "approvalPolicy": "never",
-  "resolvedReport": "02e595558b5ddb5a2f5a11f0035a465ac7a1711a857a98dca0f136b771290b1a",
-  "sourceCommit": "6e07dc3579018b0335bd62cef07bfd8eee2405a9",
-  "reviewSummary": [
-    "Reviewed the supplied 78-file inventory and 78 current principle bodies for the 2026-12-15 JST report resolution. The final state records the target report as resolved, has zero open reports, and leaves reviewedTree null. A repository-wide issue-free review remains a separate run.",
-    "Compared the three design-typed-boundaries files with both cited principles and with the actual simplify-design and review-by-risk guidance. The two principles support one focused Skill with clear entry points for boundary design and language or API evaluation. The existing Skills cover architecture and investment decisions, and verification strength and ownership, respectively.",
-    "Checked both sources against the new guidance. It preserves boundary validation before conversion to internal types, limits the spread of uncertainty, uses static types internally, and retains the team benefit of reducing guesswork about values and return types. It evaluates type-error detection separately from how well types express invariants, valid states, invalid states, and allowed operations. It also preserves the limits of the chosen language or API and the reduced reliance on implementation and comments. The guidance adds no language or library mandate, migration requirement, blanket approval gate, or authority to operate externally or install Skills.",
-    "Checked the report's prevention link and the dedicated type-boundaries section alongside the existing source-meaning and skill-scope criteria. Together they catch missing boundary validation, loss of the distinction between type safety and expressiveness, and unsupported generalizations. Existing CI covers structure, links, provenance, state, and policy assessments. Source fidelity and language-specific guarantees require semantic review.",
-    "Reviewed the content and integration of all 18 policy targets, including both owner-authored policy Skills, the maintenance Skill, and the maintenance mechanism. The assessment records two updated targets and gives specific reasons for the 16 unchanged targets. The final integration retains the existing policy gate, scheduled workflow, independent review, current-head CI, and expected-SHA squash merge requirements."
+  "reviewIds": [
+    "01a27bf4-1299-7463-990d-c995eeaaa9eb",
+    "01a27c00-0ed0-7a11-b59a-5babfd7f7393",
+    "01a27c03-6c45-7af0-9b31-4f7305a7bba5"
+  ],
+  "reviewChain": [
+    {
+      "id": "01a27bf4-1299-7463-990d-c995eeaaa9eb",
+      "role": "whole-diagnostic",
+      "digest": "f188a0ea2a6bc80adffe5af213cfaaaf49dc4f3508876a18b156467d6b6a4a16",
+      "result": "actionable_issues"
+    },
+    {
+      "id": "01a27c00-0ed0-7a11-b59a-5babfd7f7393",
+      "role": "whole-publication-review",
+      "digest": "b9d8b8c72bf5114bf8ec552b677b3585d4bdc32248b7072af42a62088cb13c9f",
+      "result": "changes_required",
+      "requiredFindings": [
+        "F01",
+        "F02"
+      ]
+    },
+    {
+      "id": "01a27c03-6c45-7af0-9b31-4f7305a7bba5",
+      "role": "focused-re-review",
+      "digest": "8c1f20c839727bfe70595d0983422e84f9beef7312c10a488a762a1a5768845e",
+      "result": "pass",
+      "resolvedFindings": [
+        "F01",
+        "F02"
+      ]
+    }
+  ],
+  "coverage": [
+    "Reviewed the supplied inventories, exact delta, complete final state, plan summary, relevant implementation, tests, maintenance and publication documents, and four current principles. The prior whole-deliverable review supplies coverage for unchanged material.",
+    "F01 is addressed. The new open report accurately describes preparePlan and the existing policy recovery test. Its proposed regression coverage includes rejection before journal creation, unchanged state and files on rejection, valid empty reviews, legitimate change plans, journal recovery and idempotent retries.",
+    "F02 is addressed. Revised R15 retains all five common collection criteria and ongoing management and maintenance costs across both omission-tolerance cases. Only relaxation of completeness requirements is conditional. The proposed semantic review is appropriate.",
+    "Confirmed consistency of the 19 open and two resolved reports, preservation of the Windows policy-protection priority, replacement of the unpublished plan digest, empty operations and provenance, and null reviewedTree. Both corrected reports remain open and explicitly identify prevention as unimplemented.",
+    "No remaining publication blocker was identified in the focused delta. The assessment is suitable for the authorized publication workflow, subject to digest verification and successful current-head CI."
   ],
   "limitations": [
-    "The review used the supplied bundle without tools. Exact-byte hashes, upstream retrieval and blob verification, baseline comparisons, policy-gate execution order, the 60 passing tests, and forceReload discovery of 16 shared Skills rely on the operator's evidence.",
-    "Publication and current-head CI are pending."
-  ]
+    "This was an independent, tool-free, read-only review of supplied evidence. Repository hashes, report fingerprints, unchanged-record equivalence, test results, validation and local recognition were not independently recomputed or executed.",
+    "Unchanged material relies on the prior whole review at digest b9d8b8c72bf5114bf8ec552b677b3585d4bdc32248b7072af42a62088cb13c9f and the supplied inventory comparison.",
+    "The pass covers assessment capture. The reported defects and proposed prevention remain for subsequent maintenance.",
+    "No receipt was written, and no publication, merge, synchronization or external operation was performed."
+  ],
+  "assessment": {
+    "kind": "review",
+    "principles": 87,
+    "sharedSkills": 16,
+    "managedFiles": 42,
+    "newOpenReports": 19,
+    "preservedResolvedReports": 2,
+    "reviewedTree": null,
+    "diagnosticCandidatesDeferred": [
+      "R05",
+      "R18"
+    ],
+    "deferredReasons": "R05は解決済み重複と明示的な課題なし評価の現行契約から新規不具合と断定できない。R18は既存の未成功CI停止・再開規定で扱え、上限不足による障害の観測がなく一律の上限追加の価値が不明。Viewer固有の余白・公開時期は共通規則に広げない。",
+    "prevention": "決定的な不具合は回帰テスト、意味判断は既存レビュー観点へ対応付け。提案段階の保証は未実装と明記し、後続の日次保守で対応する。"
+  },
+  "verification": {
+    "tests": {
+      "pass": 60,
+      "fail": 0,
+      "skip": 0
+    },
+    "structure": "pass:17 Skills,57 Markdown",
+    "state": "pass:42 managed files,21 reports",
+    "policy": "valid:18 targets",
+    "localDiscovery": "16 shared Skills actually recognized"
+  }
 }
