@@ -2,6 +2,7 @@
   "schemaVersion": 1,
   "policyDigest": "0583b5a83ab6d5ed347298771a5059794fa813dcc67054d4bb3a369500242278",
   "scopeDigest": "3677de7cf5aad31cf06ced998ad685bdbb4b66003465c06184eef14aa1fc7278",
+  "evaluatedAt": "2026-12-16T23:14:15.269Z",
   "evaluations": [
     {
       "path": ".agents/skills/maintain-skill-garden",
@@ -11,9 +12,9 @@
     },
     {
       "path": "@maintenance",
-      "digest": "b292d98daae784bc7b3d8562af1347dce931be005ba3dfac9e3e268e061878b8",
+      "digest": "9929fe97d0c0d18b72c34212386cf2b1b66bd17385c315b19d9e3dbc3a9f7801",
       "outcome": "updated",
-      "reason": "型境界reportの再発防止をtype-boundariesに追加し、境界検証・内部型・安全性と仕様表現力・対象言語/APIの保証範囲を具体的なレビュー観点にした。既存CIが構造・参照・根拠・状態・評価を検査し、対象アプリ実装がない意味判断は文言テストへ置き換えない。plan/journalとreport単位、上流snapshotの維持、承認済み公開・同期の境界を再評価し、他の機構を変更しない。"
+      "reason": "方針Skillの保護を共通の大文字小文字非依存の判定へ統一し、Skill名の既存規約を操作・状態検証にも適用してWindowsの短縮名形式を排除した。既存ファイル更新をstateの正規パスとdigestに限定した。生成状態に方針Skillが混入する場合も検証・レビュー入力で拒否する。失敗時にjournal・実物・stateを変更しないことを回帰テストで保証し、正規の新規追加、更新、復旧、冪等性を維持した。既存の13方針テストで確認済み。操作は既存のワークスペースCLIに限定し、共通Skillの本文・権限・外部操作境界を変更していない。説明は変更planの責務へ一箇所に追加し、通常の全体評価と他レポートは混ぜていない。"
     },
     {
       "path": "skills/choose-app-notifications",

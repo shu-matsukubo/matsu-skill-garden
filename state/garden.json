@@ -2960,13 +2960,14 @@
       "prevention": {
         "kind": "test",
         "reference": "tests/policies.test.mjs",
-        "reason": "現行テストは正しい表記の方針パスと操作同士の別名を検査している。方針ディレクトリの表記違いと、digestが一致する管理外ファイルの更新を追加し、journal作成前に拒否することを確認する。"
+        "reason": "追加した5回帰テストが、方針Skillの表記違いと新規資材、管理外・非正規パスと短縮名形式の更新、digest不一致、方針ファイルの生成状態への混入を検査する。拒否前にjournal・state・実物を変えないこと、正規の追加と中断復旧・再試行を維持することをCIのnpm testで保証する。"
       },
       "fingerprint": "0d6d561cd07d91db64d576ae8da3f3c1b1b9401632280fd6058c8a3e478f20f6",
-      "status": "open",
-      "outcome": null,
+      "status": "resolved",
+      "outcome": "方針Skill配下の操作と生成状態の混入を、大文字小文字に依存しない共通判定で拒否した。Skillディレクトリに既存の小文字ASCII英数字・ハイフンの正規名を要求し、短縮名形式の混入も実行前に拒否する。既存ファイルの更新・削除にはstateと同じ管理パスおよびdigestを要求する。方針パスの更新・削除・新規資材、管理外更新、別表記の管理パス、誤った基準digest、不正な生成状態をjournal作成前に拒否し、stateと実物が変わらない回帰テストを追加した。同じ接頭辞を持つ別Skillの新規追加、正規の更新、中断からの復旧と適用済みplanの冪等性も検査する。管理中の42ファイルと出典は維持。",
       "observedTree": "c903edfce2888705bdcf875ec24f1eb2d2e11374",
-      "history": []
+      "history": [],
+      "resolvedTree": "c903edfce2888705bdcf875ec24f1eb2d2e11374"
     },
     {
       "title": "空の上流メタデータを次の行の内容で補ってしまう",
@@ -3260,6 +3261,7 @@
     "2b260432f57b230517450c04fc6febb721edd8793144da5d2ca953a41b130d1a",
     "cc22962d85df16aede544fc6b404eceeb6cf3a58f431abdaeeb5fd06b21c2d6f",
     "de3af6f96c4d7b5b1e4d1ec73c9eb4f903c4474fb5260d0375c2738fbd61c351",
-    "a406e06616c67422eec352db3eb2dca05a8af2301125962f9a2070d3876d5d6c"
+    "a406e06616c67422eec352db3eb2dca05a8af2301125962f9a2070d3876d5d6c",
+    "761968c37f574ceb8025b91b220e343b0c168499ef2767cf9a2b1201fcd807c2"
   ]
 }
