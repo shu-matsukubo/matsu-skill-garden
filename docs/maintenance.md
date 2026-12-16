@@ -67,7 +67,7 @@ ingestでは変更したprinciple本文を固定commitで取得し、現行の�
 
 `snapshot` は実snapshot全体を入れる。新しい操作では `crypto.randomUUID()` 等で新しいrunIdを作り、中断・同じ操作の再試行では保存済みplanとrunIdを再利用する。CLIはplan全文digestで冪等判定するため、後日同じtreeで同じ結論の全体評価を行うときも、新しい操作を過去の適用済みplanと区別する必要がある。
 
-変更しないファイルもsourceが変化したら新しいprovenanceが必要。CLIは全管理ファイルの根拠が現在のprincipleと一致すること、既存digestと優先順を検証する。operationsは `skills/` 内だけ。docs、制御Skill、テストは通常のrepo変更で管理する。
+変更しないファイルもsourceが変化したら新しいprovenanceが必要。CLIは全管理ファイルの根拠が現在のprincipleと一致すること、既存digestと優先順を検証する。operationsは `skills/` 内だけ。Skillのディレクトリ名は小文字ASCII英数字をハイフンで区切る正規名とし、Windowsの短縮名を使わない。既存ファイルの更新には、stateと同じ表記の管理パスとdigestを使う。方針Skillのディレクトリは、大文字小文字を変えてもoperationsと思想由来の管理対象に含めない。docs、制御Skill、テストは通常のrepo変更で管理する。
 
 report用planは `kind: "report"`、`reportId`、`resolution: {outcome, prevention}` を加える。対応不要という解決も現在の実物と理由をoutcomeへ残す。全体評価は `kind: "review"` として課題をreportsへ入れる。課題がないことを確認できたときだけ `reviewComplete: true` を付ける。CLIは意味評価の十分性を判断しないため、未実施の全体評価を完了として記録しない。
 

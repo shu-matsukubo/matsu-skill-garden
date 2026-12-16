@@ -116,9 +116,11 @@ export function loadGarden(root) {
 }
 
 const fileDigest = filename => fs.existsSync(filename) ? (check(fs.statSync(filename).isFile(), 'Expected regular file'), sha256(fs.readFileSync(filename))) : null;
+const checkSkillName = p => check(/^skills\/[a-z0-9]+(?:-[a-z0-9]+)*\//.test(p), `Path must use a canonical lowercase Skill name: ${p}`);
 function checkManaged(root, state) {
   for (const [p, item] of Object.entries(state.managed)) {
     check(p.startsWith('skills/') && p.split('/').length >= 3, 'Managed path must be inside a skill');
+    checkSkillName(p);
     check(fileDigest(safePath(root, p)) === item.digest, `Managed file conflict: ${p}`);
   }
 }
@@ -127,7 +129,7 @@ export function validateGarden(root) {
   const { config, state, journal } = loadGarden(root);
   check(!journal, 'Unfinished journal; resume before validation');
   checkManaged(root, state);
-  validateProvenance(state.managed, state.snapshot);
+  validateProvenance(state.managed, state.snapshot, policyConfig(root)?.policySkills ?? []);
   const fingerprints = new Set();
   for (const report of state.reports) {
     check(report.fingerprint === reportFingerprint(report) && !fingerprints.has(report.fingerprint) && ['open', 'resolved'].includes(report.status) && Array.isArray(report.history), 'Invalid report or duplicate fingerprint');
@@ -138,10 +140,14 @@ export function validateGarden(root) {
   return { valid: true, managedFiles: Object.keys(state.managed).length, reports: state.reports.length, repository: config.repository };
 }
 
-function validateProvenance(managed, snapshot) {
+const isPolicyPath = (p, authored) => authored.some(prefix => p.toLowerCase().startsWith(`${prefix.toLowerCase()}/`));
+
+function validateProvenance(managed, snapshot, authored) {
   const entries = new Map((snapshot?.entries ?? []).map(e => [e.id, e]));
   const paths = new Set();
   for (const [p, item] of Object.entries(managed)) {
+    check(!isPolicyPath(p, authored), 'Policy skills use Git history, not principle provenance');
+    checkSkillName(p);
     check(!paths.has(p.toLowerCase()), `Managed paths collide by case: ${p}`);
     paths.add(p.toLowerCase());
     check(hash(item.digest, 64) && Array.isArray(item.sources) && item.sources.length > 0, `Missing principle provenance: ${p}`);
@@ -210,10 +216,12 @@ export function preparePlan(root, plan, recovery = null) {
   for (const operation of plan.operations) {
     const p = operation.path;
     check(typeof p === 'string' && p.startsWith('skills/') && p.split('/').length >= 3 && !seen.has(p.toLowerCase()), 'Operations must name unique skills files');
-    check(!authored.some(prefix => p.startsWith(`${prefix}/`)), 'Policy skills use Git history, not principle provenance');
+    check(!isPolicyPath(p, authored), 'Policy skills use Git history, not principle provenance');
+    checkSkillName(p);
     const absolute = safePath(root, p);
     check(operation.expectedDigest === null || hash(operation.expectedDigest, 64), 'Invalid expectedDigest');
     check(operation.content === null || typeof operation.content === 'string', 'Content must be a string or null for deletion');
+    if (operation.expectedDigest !== null) check(Object.hasOwn(state.managed, p) && state.managed[p].digest === operation.expectedDigest, `Update requires the exact managed path and digest: ${p}`);
     if (!recovery) check(fileDigest(absolute) === operation.expectedDigest, `Expected digest conflict: ${p}`);
     if (operation.content === null) check(state.managed[p], `Cannot delete unmanaged file: ${p}`);
     seen.add(p.toLowerCase());
@@ -230,7 +238,7 @@ export function preparePlan(root, plan, recovery = null) {
   }
   // Every previously generated file must still have live principle evidence after a deletion or demotion.
   target.snapshot = plan.snapshot;
-  validateProvenance(target.managed, plan.snapshot);
+  validateProvenance(target.managed, plan.snapshot, authored);
   check(Array.isArray(plan.reports ?? []), 'reports must be an array');
   for (const report of plan.reports ?? []) addReport(target, report);
   if (plan.kind === 'report') {
