@@ -301,6 +301,147 @@ test('invalid JSON or nonstring JSON metadata fails explicitly', () => {
   }
 });
 
+function metadataBody(field, value, eol = '\n') {
+  const values = { id: 'k-one', type: 'principle', title: 'Use fewer rules' };
+  const lines = [`${field}: ${value}`, ...Object.entries(values).filter(([name]) => name !== field).map(([name, content]) => `${name}: ${content}`)];
+  return ['---', ...lines, '---', 'Body', ''].join(eol);
+}
+
+test('empty or comment-only required metadata never consumes the following field', () => {
+  for (const eol of ['\n', '\r\n']) for (const field of ['id', 'type', 'title']) {
+    for (const value of ['', '  \t', '# comment', ' \t # comment', '""', "''", '"   "']) {
+      const { api } = apiFixture(metadataBody(field, value, eol));
+      assert.throws(() => collectSnapshot(config, null, api), /Empty|Unsupported/);
+    }
+  }
+});
+
+test('unsupported and duplicate single-line metadata fails explicitly', () => {
+  for (const field of ['id', 'type', 'title']) {
+    for (const value of ['|', '>', '[value]', '{value}', '&anchor', '*alias', '!tag', "'unterminated", "'bad'quote'"]) {
+      const { api } = apiFixture(metadataBody(field, value));
+      assert.throws(() => collectSnapshot(config, null, api), /Unsupported|quoting/);
+    }
+    const body = metadataBody(field, '').replace('\n---\nBody', `\n${field}: duplicate\n---\nBody`);
+    assert.throws(() => collectSnapshot(config, null, apiFixture(body).api), /duplicate/);
+  }
+});
+
+test('single-line metadata preserves supported scalars and exact source bytes for LF and CRLF', t => {
+  for (const eol of ['\n', '\r\n']) for (const bom of ['', '\uFEFF']) {
+    for (const [title, expected] of [
+      ['Useful rules # trailing comment', 'Useful rules'],
+      ['"Useful # rules"', 'Useful # rules'],
+      ["'Owner''s rules'", "Owner's rules"]
+    ]) {
+      const body = bom + ['---', 'id:\tk-one', 'type: principle', `title: ${title}`, '---', 'Body', ''].join(eol);
+      const { api } = apiFixture(body);
+      const s = collectSnapshot(config, null, api);
+      assert.equal(s.entries[0].id, 'k-one'); assert.equal(s.entries[0].title, expected);
+      assert.equal(s.entries[0].digest, sha256(body));
+      assert.equal(s.entries[0].blob, crypto.createHash('sha1').update(`blob ${Buffer.byteLength(body)}\0`).update(body).digest('hex'));
+      const root = fixture(t); applyPlan(root, plan(s));
+      const result = reviewBundle(root, '.garden-cache/review-input.json', api);
+      const source = JSON.parse(fs.readFileSync(result.output)).sources[0];
+      assert.equal(source.title, expected); assert.equal(source.digest, sha256(body)); assert.equal(source.currentBody, 'Body');
+    }
+  }
+});
+
+test('review input rejects malformed required metadata after original blob and digest verification', t => {
+  for (const eol of ['\n', '\r\n']) for (const field of ['id', 'type', 'title']) for (const value of ['', '# comment', '|']) {
+    const root = fixture(t), s = collectSnapshot(config, null, apiFixture().api);
+    const body = metadataBody(field, value, eol), bytes = Buffer.from(body);
+    s.entries[0].blob = crypto.createHash('sha1').update(`blob ${bytes.length}\0`).update(bytes).digest('hex');
+    s.entries[0].digest = sha256(bytes);
+    applyPlan(root, plan(s));
+    const before = repositoryDigest(root);
+    assert.throws(() => reviewBundle(root, '.garden-cache/review-input.json', apiFixture(body).api), /Empty|Unsupported/);
+    assert.equal(fs.existsSync(path.join(root, '.garden-cache/review-input.json')), false);
+    assert.deepEqual(repositoryDigest(root), before);
+  }
+});
+
+function rejectsMetadataInBothReaders(t, body, error) {
+  assert.throws(() => collectSnapshot(config, null, apiFixture(body).api), error);
+  const root = fixture(t), s = collectSnapshot(config, null, apiFixture().api), bytes = Buffer.from(body);
+  s.entries[0].blob = crypto.createHash('sha1').update(`blob ${bytes.length}\0`).update(bytes).digest('hex');
+  s.entries[0].digest = sha256(bytes);
+  applyPlan(root, plan(s));
+  const before = repositoryDigest(root);
+  assert.throws(() => reviewBundle(root, '.garden-cache/review-input.json', apiFixture(body).api), error);
+  assert.equal(fs.existsSync(path.join(root, '.garden-cache/review-input.json')), false);
+  assert.deepEqual(repositoryDigest(root), before);
+}
+
+test('required metadata rejects indented continuations without rejecting unrelated nested metadata', t => {
+  const values = { id: 'k-one', type: 'principle', title: 'Use fewer rules' };
+  for (const eol of ['\n', '\r\n']) for (const field of Object.keys(values)) {
+    for (const gap of ['', `${eol}# comment${eol}`]) {
+      const body = metadataBody(field, values[field], eol).replace(`${field}: ${values[field]}${eol}`, `${field}: ${values[field]}${eol}${gap}  suffix${eol}`);
+      rejectsMetadataInBothReaders(t, body, /Unsupported.*multiline/);
+    }
+  }
+  const body = '---\nid: k-one\n# comment\n\ntags:\n  - keep\ntype: principle\ntitle: Example\n---\nBody\n';
+  assert.equal(collectSnapshot(config, null, apiFixture(body).api).entries[0].title, 'Example');
+});
+
+test('required metadata recognizes horizontal spacing before colons when rejecting duplicates', t => {
+  const values = { id: 'k-one', type: 'principle', title: 'Use fewer rules' };
+  for (const eol of ['\n', '\r\n']) for (const field of Object.keys(values)) for (const gap of [' ', '\t']) {
+    const body = metadataBody(field, values[field], eol).replace(`${field}: ${values[field]}${eol}`, `${field}: ${values[field]}${eol}${field}${gap}: duplicate${eol}`);
+    rejectsMetadataInBothReaders(t, body, /duplicate/);
+  }
+  const body = '---\nid : k-one\ntype\t: principle\ntitle : Example\n---\nBody\n';
+  assert.equal(collectSnapshot(config, null, apiFixture(body).api).entries[0].title, 'Example');
+});
+
+test('an empty first frontmatter block cannot borrow required metadata from the body', t => {
+  for (const eol of ['\n', '\r\n']) {
+    const body = ['---', '---', 'id: k-one', 'type: principle', 'title: "Use fewer rules"', '---', 'Body', ''].join(eol);
+    rejectsMetadataInBothReaders(t, body, /Missing.*id/);
+  }
+});
+
+test('metadata rejects quoted or complex root keys instead of ignoring duplicate spellings', t => {
+  const values = { id: 'k-one', type: 'principle', title: 'Use fewer rules' };
+  for (const eol of ['\n', '\r\n']) for (const field of Object.keys(values)) {
+    for (const key of [`"${field}"`, `'${field}'`, `? ${field}`, `&key ${field}`, `!str ${field}`]) {
+      const body = metadataBody(field, values[field], eol).replace(`${field}: ${values[field]}${eol}`, `${field}: ${values[field]}${eol}${key}: duplicate${eol}`);
+      rejectsMetadataInBothReaders(t, body, /Unsupported YAML root key/);
+    }
+  }
+  rejectsMetadataInBothReaders(t, '---\nid: k-one\n"i\\u0064": duplicate\ntype: principle\ntitle: "Use fewer rules"\n---\nBody\n', /Unsupported YAML root key/);
+  const body = '---\nid: k-one\nextra:\n  "id": nested\ntype: principle\ntitle: Example\n---\nBody\n';
+  assert.equal(collectSnapshot(config, null, apiFixture(body).api).entries[0].title, 'Example');
+});
+
+test('metadata key detection and comments handle Unicode separators without changing source line boundaries', t => {
+  const values = { id: 'k-one', type: 'principle', title: 'Use fewer rules' };
+  for (const eol of ['\n', '\r\n']) for (const separator of ['\u2028', '\u2029']) for (const field of Object.keys(values)) {
+    const duplicate = metadataBody(field, values[field], eol).replace(`${field}: ${values[field]}${eol}`, `${field}: ${values[field]}${eol}${field} : duplicate # a${separator}b${eol}`);
+    rejectsMetadataInBothReaders(t, duplicate, /duplicate/);
+    for (const suffix of [`  ${separator}#suffix`, `  ${separator}`]) {
+      const continued = metadataBody(field, values[field], eol).replace(`${field}: ${values[field]}${eol}`, `${field}: ${values[field]}${eol}${suffix}${eol}`);
+      rejectsMetadataInBothReaders(t, continued, /Unsupported.*multiline/);
+    }
+    const body = metadataBody(field, `${values[field]} # a${separator}---`, eol);
+    const { api } = apiFixture(body), s = collectSnapshot(config, null, api);
+    assert.equal(s.entries[0][field], values[field]);
+    assert.equal(s.entries[0].digest, sha256(body));
+    const root = fixture(t); applyPlan(root, plan(s));
+    const result = reviewBundle(root, '.garden-cache/review-input.json', api);
+    const source = JSON.parse(fs.readFileSync(result.output)).sources[0];
+    assert.equal(source[field], values[field]); assert.equal(source.currentBody, 'Body');
+  }
+  for (const field of ['id', 'title']) for (const separator of ['\u2028', '\u2029']) {
+    const value = `${separator}${values[field]} ${separator}`;
+    assert.equal(collectSnapshot(config, null, apiFixture(metadataBody(field, value)).api).entries[0][field], value);
+  }
+  rejectsMetadataInBothReaders(t, '---\nid: k-one\n\u2028#suffix\ntype: principle\ntitle: Use fewer rules\n---\nBody\n', /Unsupported YAML root key/);
+  for (const separator of ['\u2028', '\u2029']) rejectsMetadataInBothReaders(t, metadataBody('title', `'Use fewer rules'${separator}`), /quoting/);
+});
+
 test('network errors, truncated trees, missing knowledge and corrupt blobs fail instead of becoming empty snapshots', () => {
   assert.throws(() => collectSnapshot(config, null, () => { throw new Error('HTTP 503'); }), /503/);
   const { api } = apiFixture();
