@@ -23,6 +23,8 @@ node scripts/garden.mjs next --snapshot .garden-cache/snapshot.json
 
 snapshotは上流mainを一つのcommitへ固定し、knowledge treeと全knowledgeのID/type/title/path/blob/SHA-256/URLを保存する。既存snapshotとpath/blobが同じ本文は再取得しない。Git blob hashを照合し、不完全treeや不明なmetadataは失敗させる。cacheにも原文本文は残さない。
 
+取得本文のfrontmatterは最初の閉じ区切りまでとし、JSONオブジェクト、または同じ行に値を持つ `id`・`type`・`title` を読む。YAML形式のトップレベルキーはASCII英字かアンダースコアで始め、以降はASCII英数字・ハイフン・アンダースコアを使う。引用・タグ・アンカー・別名・明示的な複雑キーは使わない。キーとコロンの間のスペース・タブも同じキーとして扱い、値の内容によらず出現回数を数える。必須項目の空値、コメントだけの値、重複、複数行の値、ブロック形式・コレクション・不正な引用は失敗させる。LF・CRLFを行区切りとし、空白行・コメント行と値の前後の空白はスペース・タブだけで判定する。UTF-8 BOMに対応し、Unicode文字を行区切りやスペースへ置き換えない。hashは解析前の元バイトで照合する。snapshotとレビュー入力は同じ解析を使う。
+
 `next` の結果に従う。
 
 | kind | 処理 |

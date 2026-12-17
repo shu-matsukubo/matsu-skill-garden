@@ -2976,13 +2976,14 @@
       "prevention": {
         "kind": "test",
         "reference": "tests/garden.test.mjs",
-        "reason": "id・type・titleの空値を別の必須項目の直前に置いた入力と、LF・CRLFの正常入力を追加する。snapshot取得とレビュー用本文取得で同じ解析結果になることを確認する。"
+        "reason": "追加した回帰テストで、id/type/titleの次行直前の空値とコメント、非対応表現・複数行継続・空白を含む重複キーと引用・複雑なトップレベルキーを拒否し、最初の空frontmatterと本文を区別する。LF/CRLF・BOMと対応する引用形式の正常系を照合する。snapshot取得と、正しいblob/SHA-256の不正本文を使ったレビュー入力の双方を検査し、失敗時に入力ファイル・公開対象が変わらないことをCIのnpm testで保証する。"
       },
       "fingerprint": "49dec41f28a2600330c5f0814d531ee2a0fe70e51295e2a986c81bf1303ca3f7",
-      "status": "open",
-      "outcome": null,
+      "status": "resolved",
+      "outcome": "最初の閉じ区切りでfrontmatterを確定し、空のfrontmatterから本文のキーを取り込まない。必須id/type/titleの抽出で改行を空白として消費せず、値を同じ行に限定し、インデント継続行も拒否する。コロン前の空白・タブがあるキーも同じキーとして重複検出し、値の内容によらずキーの出現を数える。コメント中のUnicode区切り文字でキー検出・コメント処理・frontmatter境界が変わらないようにし、継続行の空白・コメント判定と値前後の除去はスペース・タブだけに限定する。YAMLのトップレベルキーは単純なASCII形式だけを受け付け、対応外の行を無視しない。YAMLの引用付き・タグ・アンカー・別名・明示的な複雑なトップレベルキーを明示的に拒否し、別表記による重複の見落としを防ぐ。空値・空の引用文字列・コメントだけの値・重複と対応外のブロック/コレクション・不正な単引用符を明示的に拒否する。snapshot取得とレビュー入力の両方で同じ解析を使い、失敗したレビュー入力はファイルを作成せず公開対象digestも変更しない。LF・CRLF・BOM、プレーン文字列の行末コメント、二重引用文字列と単引用符のエスケープ、既存JSON形式、元バイトのGit blob/SHA-256照合を維持する9件の回帰テストを追加した。生成Skillと固定snapshotは変更していない。",
       "observedTree": "c903edfce2888705bdcf875ec24f1eb2d2e11374",
-      "history": []
+      "history": [],
+      "resolvedTree": "c903edfce2888705bdcf875ec24f1eb2d2e11374"
     },
     {
       "title": "古いsnapshotを使った取り込みで新しい管理状態を巻き戻せる",
@@ -3262,6 +3263,7 @@
     "cc22962d85df16aede544fc6b404eceeb6cf3a58f431abdaeeb5fd06b21c2d6f",
     "de3af6f96c4d7b5b1e4d1ec73c9eb4f903c4474fb5260d0375c2738fbd61c351",
     "a406e06616c67422eec352db3eb2dca05a8af2301125962f9a2070d3876d5d6c",
-    "761968c37f574ceb8025b91b220e343b0c168499ef2767cf9a2b1201fcd807c2"
+    "761968c37f574ceb8025b91b220e343b0c168499ef2767cf9a2b1201fcd807c2",
+    "a269e95f62603fc3de07b2247c1d8f4ea31806cf1ccdb2e62da601d86cd282da"
   ]
 }

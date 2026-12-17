@@ -316,30 +316,45 @@ function knowledgeContent(bytes, sourcePath) {
   const decoded = bytes.toString('utf8');
   check(Buffer.from(decoded).equals(bytes), `Source is not UTF-8: ${sourcePath}`);
   const text = decoded.replace(/^\uFEFF/, '');
-  const block = /^---\r?\n([\s\S]*?)\r?\n---(?:\r?\n|$)/.exec(text);
-  check(block, `Missing frontmatter: ${sourcePath}`);
-  const frontmatter = block[1];
+  const opening = /^---\r?\n/.exec(text);
+  check(opening, `Missing frontmatter: ${sourcePath}`);
+  const remainder = text.slice(opening[0].length);
+  const closing = /(?:^|\r?\n)---(?:\r?\n|(?![\s\S]))/.exec(remainder);
+  check(closing, `Missing frontmatter closing delimiter: ${sourcePath}`);
+  const frontmatter = remainder.slice(0, closing.index);
+  const lines = frontmatter.split(/\r?\n/);
   let jsonMetadata = null;
   if (frontmatter.trim().startsWith('{')) {
     try { jsonMetadata = JSON.parse(frontmatter); }
     catch { fail(`Invalid JSON frontmatter: ${sourcePath}`); }
     check(jsonMetadata && typeof jsonMetadata === 'object' && !Array.isArray(jsonMetadata), `Invalid JSON frontmatter object: ${sourcePath}`);
   }
+  if (!jsonMetadata) for (const line of lines) {
+    if (/^[ \t]*(?:#|(?![\s\S]))/.test(line) || /^[ \t]/.test(line)) continue;
+    check(/^[A-Za-z_][A-Za-z0-9_-]*[ \t]*:/.test(line), `Unsupported YAML root key syntax: ${sourcePath}`);
+  }
+  const trimHorizontal = value => value.replace(/^[ \t]+|[ \t]+(?![\s\S])/g, '');
   const field = name => {
     if (jsonMetadata) {
       check(nonempty(jsonMetadata[name]), `Missing or invalid ${name}: ${sourcePath}`);
       return jsonMetadata[name];
     }
-    const matches = [...frontmatter.matchAll(new RegExp(`^${name}:\\s*(.*?)\\s*$`, 'gm'))];
+    const pattern = new RegExp(`^${name}[ \\t]*:[ \\t]*`);
+    const matches = lines.flatMap((line, index) => { const match = pattern.exec(line); return match ? [{ value: line.slice(match[0].length), index }] : []; });
     check(matches.length === 1, `Missing or duplicate ${name}: ${sourcePath}`);
-    let value = matches[0][1].trim();
+    for (const line of lines.slice(matches[0].index + 1)) {
+      if (/^[ \t]*(?:#|(?![\s\S]))/.test(line)) continue;
+      check(!/^[ \t]/.test(line), `Unsupported ${name} multiline YAML: ${sourcePath}`);
+      break;
+    }
+    let value = trimHorizontal(matches[0].value);
     if (value.startsWith('"')) { try { value = JSON.parse(value); } catch { fail(`Unsupported ${name} quoting: ${sourcePath}`); } }
-    else if (value.startsWith("'")) { check(value.endsWith("'"), 'Invalid YAML quoting'); value = value.slice(1, -1).replace(/''/g, "'"); }
-    else { check(!/^[>|\[{&*!]/.test(value), `Unsupported ${name} YAML: ${sourcePath}`); value = value.replace(/\s+#.*$/, '').trim(); }
+    else if (value.startsWith("'")) { check(/^'(?:[^']|'')*'(?![\s\S])/.test(value), 'Invalid YAML quoting'); value = value.slice(1, -1).replace(/''/g, "'"); }
+    else { check(!/^[>|\[\]{}&*!#]/.test(value), `Unsupported ${name} YAML: ${sourcePath}`); value = trimHorizontal(value.replace(/[ \t]+#[\s\S]*$/, '')); }
     check(nonempty(value), `Empty ${name}: ${sourcePath}`);
     return value;
   };
-  return { id: field('id'), type: field('type'), title: field('title'), body: text.slice(block[0].length) };
+  return { id: field('id'), type: field('type'), title: field('title'), body: remainder.slice(closing.index + closing[0].length) };
 }
 
 export function collectSnapshot(config, previous = null, api = githubApi) {
