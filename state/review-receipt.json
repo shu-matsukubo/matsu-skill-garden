@@ -1,108 +1,47 @@
 {
   "schemaVersion": 1,
-  "digest": "e9b27d9a378ef44b073e0b6e5772451386b85e07789202e22047ee36877c3e79",
+  "digest": "19f8e967044a9d9911122feb6c152da8a9b1eeb49dead61de0cb41b9833ed380",
   "result": "pass",
   "independent": true,
-  "reviewer": "isolated-codex:01a2864d-da3b-7843-9c5d-ccb9a24c87f0",
-  "evidence": "公開対象78ファイルと引用中の現行principle78件を独立プロセスで全体レビューし、複数行・空白/引用/Unicodeを含む重複キー・空frontmatterの指摘を修正した。各修正後は不変inventoryの照合と関連5ファイル全体に基づく再レビューを行い、最終digestがpass。出典は最終解析で固定commitから取得しGit blob/SHA-256/metadataを照合。結果は.garden-cache/dec18-review-v1-result.json、v2/v3の同名結果とdec18-review-result.json、実行記録は対応するevents.jsonl。全プロセスがホストread-only・approval never。",
-  "reviewedAt": "2026-12-17T23:20:42.018Z",
+  "reviewer": "isolated-codex:01a28b6d-abb1-72e1-a22f-1911448e2192",
+  "evidence": "公開対象78ファイルと引用する現行principle78件を独立したホストread-only・approval neverプロセスでレビューした。新規planの選択時基準、適用前の状態照合、旧journal復旧と同一plan再試行、回帰テスト・CLI・状態記録を確認して最終digestがpass。結果は.garden-cache/dec19-review-result.json、実行記録はdec19-review-events.jsonl。固定出典はGit blob/SHA-256/metadata照合済み。",
+  "reviewedAt": "2026-12-18T23:14:24.535Z",
   "model": "gpt-6.3-astra",
   "reasoning": "high",
   "sandbox": "read-only",
   "approvalPolicy": "never",
-  "reviewIds": [
-    "01a2863c-adf2-7490-a89a-0567c51ee797",
-    "01a28641-6956-7503-a3d4-a6c7daa5b75f",
-    "01a28645-43b4-7cd1-90a2-9ac199ebbaa8",
-    "01a28649-12d2-7843-8919-af8f5dd04347",
-    "01a2864d-da3b-7843-9c5d-ccb9a24c87f0"
-  ],
-  "reviewChain": [
-    {
-      "id": "01a2863c-adf2-7490-a89a-0567c51ee797",
-      "role": "whole-review",
-      "digest": "e106ad2299618775d345d225a1dc0f7c07d89ee484602f0631b65e24d0e34bd8",
-      "result": "changes_required",
-      "requiredFindings": [
-        "META-01",
-        "META-02",
-        "META-03"
-      ]
-    },
-    {
-      "id": "01a28641-6956-7503-a3d4-a6c7daa5b75f",
-      "role": "focused-re-review",
-      "digest": "a276d0222ff00391da0a9400c9bda1d3cada6beaa4d53bfcb0502d9ab18995c2",
-      "result": "changes_required",
-      "requiredFindings": [
-        "META-02"
-      ]
-    },
-    {
-      "id": "01a28645-43b4-7cd1-90a2-9ac199ebbaa8",
-      "role": "focused-re-review",
-      "digest": "19c61b4e377d6c1d4c92f46222cb2bc154662e1b71bc2f54382b57c5ef8a28f1",
-      "result": "changes_required",
-      "requiredFindings": [
-        "META-02"
-      ]
-    },
-    {
-      "id": "01a28649-12d2-7843-8919-af8f5dd04347",
-      "role": "focused-re-review",
-      "digest": "7533eac374ecfd9b49ae522d33da6f9b7cce4b8f09fdf3831b3cb7ff1a09778d",
-      "result": "changes_required",
-      "requiredFindings": [
-        "META-01"
-      ]
-    },
-    {
-      "id": "01a2864d-da3b-7843-9c5d-ccb9a24c87f0",
-      "role": "focused-re-review",
-      "digest": "e9b27d9a378ef44b073e0b6e5772451386b85e07789202e22047ee36877c3e79",
-      "result": "pass",
-      "resolvedFindings": [
-        "META-01",
-        "META-02",
-        "META-03",
-        "META-04"
-      ]
-    }
-  ],
   "coverage": [
-    "Reviewed all five complete changed files and compared both inventories, relying on the prior whole review for unchanged material.",
-    "Confirmed META-01 rejects indented continuations containing U+2028 or U+2029, including before a hash, and preserves literal Unicode content in supported values.",
-    "Confirmed META-02 duplicate detection, horizontal spacing, ASCII root-key restrictions, quoted and complex key rejection, and META-03 first-delimiter handling.",
-    "Reviewed all nine regression tests, both acquisition paths, JSON compatibility, original-byte verification and failure-before-output assertions.",
-    "Checked the maintenance documentation, selected report resolution, policy assessment and two supplied current principles. The recorded scope retains 17 open reports, four resolved reports and null reviewedTree."
+    "Reviewed all 78 supplied publishable files and 78 cited current principle bodies against the authorized REPORT scope.",
+    "Verified baseline delivery for ingest, report, review, skip and CLI policy selection. New plans validate the whole garden-state digest before journaling.",
+    "Traced exact applied retries, legacy journal reconstruction, all three recovery phases, competing-state rejection and CLI transaction locking.",
+    "Reviewed the five new regression tests and existing fixture migrations, including preservation of priority, file digest checks, provenance and authored-path protection.",
+    "Confirmed the supplied state and diff show only the selected report resolved, 16 open and 5 resolved reports, reviewedTree remaining null, one appended plan digest and only the maintenance evaluation updated.",
+    "Reviewed conflict reevaluation instructions, migration documentation, shared Skill boundaries and publication safeguards."
   ],
   "limitations": [
-    "This was a tool-free static review. Repository digests, source rereads, test results and environment validation are operator-supplied evidence and were not independently recomputed or executed.",
-    "The assessment covers the selected metadata correction and its affected scope. Unrelated pending reports remain outside scope.",
-    "No receipt recording, publication, CI verification or merge was performed."
+    "Static review of the supplied bundle only. Repository hashes, upstream verification, test execution and Windows discovery results remain operator-provided evidence.",
+    "The concurrency guarantee covers garden-state changes after work selection. It does not establish upstream snapshot ancestry, serialize the entire workflow or authenticate manually modified state and journals.",
+    "Previously recorded unrelated open reports remain pending as authorized. Remote CI and publication were outside this review."
   ],
   "verification": {
     "tests": {
-      "pass": 74,
+      "pass": 79,
       "fail": 0,
       "skip": 0
     },
-    "focusedMetadataAndJsonTests": {
-      "pass": 14
-    },
-    "regressionTestsAdded": 9,
+    "regressionTestsAdded": 5,
     "structure": "pass:17 Skills,57 Markdown",
     "state": "pass:42 managed files,21 reports",
     "policy": "valid:18 targets",
     "localDiscovery": "16 shared Skills actually recognized",
-    "fixedCurrentSources": "78 cited principles retrieved and verified through final parsing"
+    "fixedCurrentSources": "78 cited principles verified at the fixed snapshot"
   },
   "maintenance": {
     "kind": "report",
-    "reportId": "49dec41f28a2600330c5f0814d531ee2a0fe70e51295e2a986c81bf1303ca3f7",
-    "remainingOpenReports": 17,
-    "resolvedReports": 4,
+    "reportId": "3a6a6e24e52c98fd75323e90d6e062c16bc344145b897ffb079ffece1d769ab4",
+    "remainingOpenReports": 16,
+    "resolvedReports": 5,
     "reviewedTree": null,
-    "scope": "必須メタデータの行またぎ・継続行・重複キーの見落とし・空frontmatterの誤読を両取得経路で拒否。引用/複雑キーを明示的に拒否し、Unicodeコメントでもキー検出とLF/CRLF境界を維持。生成Skill本文・上流snapshot・他レポートは維持。"
+    "scope": "garden状態に基づくbaseStateDigestを新規planへ必須化し、古い仕事選択からの適用をjournal前に拒否する。旧journalと適用済みplanの互換性を維持。Skills本文・固定snapshot・他レポートは維持。"
   }
 }

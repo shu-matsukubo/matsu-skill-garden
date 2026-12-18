@@ -5,7 +5,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { spawnSync } from 'node:child_process';
 import { policyStatus, recordAssessment, requireAssessment } from '../scripts/policies.mjs';
-import { applyPlan, loadGarden, resumePlan, reviewBundle, sha256, validateGarden } from '../scripts/lib/garden.mjs';
+import { applyPlan, loadGarden, objectDigest, resumePlan, reviewBundle, sha256, validateGarden } from '../scripts/lib/garden.mjs';
 
 function fixture(t) {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), 'garden-policies-'));
@@ -34,6 +34,7 @@ test('policy edits invalidate every skill, policy itself and maintenance even wh
   const cli = spawnSync(process.execPath, [path.resolve('scripts/garden.mjs'), 'next', '--root', root], {encoding:'utf8'});
   assert.equal(cli.status, 0, cli.stderr);
   assert.equal(JSON.parse(cli.stdout).kind, 'policy');
+  assert.equal(JSON.parse(cli.stdout).baseStateDigest, objectDigest(loadGarden(root).state));
 });
 
 test('individual changes require reevaluation without rewriting unrelated skill bytes', t => {
@@ -87,7 +88,7 @@ test('policy plans preserve source snapshot and reports and recover partial writ
   const original = '# example\n';
   const state = {schemaVersion:1,snapshot,managed:{'skills/example/SKILL.md':{digest:sha256(original),sources:[{id,path:sourcePath,blob,digest}]}},reports:[{status:'open',fingerprint:'keep'}],reviewedTree:snapshot.tree,applied:[]};
   put('state/garden.json', JSON.stringify(state));
-  const plan = {schemaVersion:1,kind:'policy',rationale:'Apply current design policy without unrelated source/report work.',snapshot,operations:[{path:'skills/example/SKILL.md',expectedDigest:sha256(original),content:'# Revised example\n'}],provenance:[],reports:[]};
+  const plan = {schemaVersion:1,baseStateDigest:objectDigest(loadGarden(root).state),kind:'policy',rationale:'Apply current design policy without unrelated source/report work.',snapshot,operations:[{path:'skills/example/SKILL.md',expectedDigest:sha256(original),content:'# Revised example\n'}],provenance:[],reports:[]};
   assert.throws(() => applyPlan(root, {...plan,snapshot:{...snapshot,commit:'e'.repeat(40),entries:[{...source,url:source.url.replace(commit,'e'.repeat(40))}]}}), /preserve/);
   assert.throws(() => applyPlan(root, {...plan,resolution:{outcome:'unrelated'}}), /cannot resolve/);
   assert.throws(() => applyPlan(root, {...plan,operations:[{path:'skills/design-policy/SKILL.md',expectedDigest:sha256('# design-policy\n'),content:'# Changed\n'}]}), /Git history/);
@@ -117,7 +118,7 @@ test('policy paths cannot enter generated operations through casing or new resou
   for(const p of ['skills/design-policy/SKILL.md','skills/Design-Policy/SKILL.md','skills/DESIGN-POLICY/SKILL.md','skills/Writing-Policy/SKILL.md']) {
     const name=p.toLowerCase().includes('writing-policy')?'writing-policy':'design-policy';
     for(const content of ['# Replaced\n',null]) {
-      const plan={schemaVersion:1,kind:'policy',rationale:'Exercise authored path protection.',snapshot,
+      const plan={schemaVersion:1,baseStateDigest:objectDigest(loadGarden(root).state),kind:'policy',rationale:'Exercise authored path protection.',snapshot,
         operations:[{path:p,expectedDigest:sha256(`# ${name}\n`),content}],provenance:content===null?[]:[{path:p,sources:source}]};
       assert.throws(()=>applyPlan(root,plan),/Policy skills use Git history/);
       assert.equal(fs.existsSync(path.join(root,'state/journal.json')),false);
@@ -127,7 +128,7 @@ test('policy paths cannot enter generated operations through casing or new resou
     }
   }
   const p='skills/Design-Policy/references/new.md';
-  assert.throws(()=>applyPlan(root,{schemaVersion:1,kind:'policy',rationale:'Exercise new authored resource protection.',snapshot,
+  assert.throws(()=>applyPlan(root,{schemaVersion:1,baseStateDigest:objectDigest(loadGarden(root).state),kind:'policy',rationale:'Exercise new authored resource protection.',snapshot,
     operations:[{path:p,expectedDigest:null,content:'# New\n'}],provenance:[{path:p,sources:source}]}),/Policy skills use Git history/);
   assert.equal(fs.existsSync(path.join(root,p)),false);
   assert.equal(fs.existsSync(path.join(root,'state/journal.json')),false);
@@ -144,7 +145,7 @@ test('existing updates require the exact managed path and its state digest', t =
     ['skills/Example/SKILL.md',sha256('# example\n')],
     ['skills/example/SKILL.md',sha256('# wrong baseline\n')]
   ]) {
-    const plan={schemaVersion:1,kind:'policy',rationale:'Exercise managed update identity.',snapshot,
+    const plan={schemaVersion:1,baseStateDigest:objectDigest(loadGarden(root).state),kind:'policy',rationale:'Exercise managed update identity.',snapshot,
       operations:[{path:p,expectedDigest,content:'# Replaced\n'}],provenance:[{path:p,sources:source}]};
     assert.throws(()=>applyPlan(root,plan),/managed path and digest|canonical lowercase Skill name/);
     assert.equal(fs.existsSync(path.join(root,'state/journal.json')),false);
@@ -164,7 +165,7 @@ test('validation and review input reject authored paths in generated state', t =
     put('state/garden.json',JSON.stringify(state));
     assert.throws(()=>validateGarden(root),/Policy skills use Git history|canonical lowercase Skill name/);
     assert.throws(()=>reviewBundle(root,'.garden-cache/review.json',()=>assert.fail('No source request before state validation')),/Policy skills use Git history|canonical lowercase Skill name/);
-    assert.throws(()=>applyPlan(root,{schemaVersion:1,kind:'policy',rationale:'Reject authored provenance in current state.',snapshot,operations:[],provenance:[]}),/Policy skills use Git history|canonical lowercase Skill name/);
+    assert.throws(()=>applyPlan(root,{schemaVersion:1,baseStateDigest:objectDigest(loadGarden(root).state),kind:'policy',rationale:'Reject authored provenance in current state.',snapshot,operations:[],provenance:[]}),/Policy skills use Git history|canonical lowercase Skill name/);
     assert.equal(fs.existsSync(path.join(root,'state/journal.json')),false);
     assert.deepEqual(loadGarden(root).state,state);
   }
@@ -174,7 +175,7 @@ test('new generated skills sharing a policy name prefix still apply and recover'
   const {root,snapshot}=seeded(t);
   const p='skills/design-policy-extra/SKILL.md';
   const source=loadGarden(root).state.managed['skills/example/SKILL.md'].sources;
-  const plan={schemaVersion:1,kind:'policy',rationale:'Add a generated sibling outside the authored directory.',snapshot,
+  const plan={schemaVersion:1,baseStateDigest:objectDigest(loadGarden(root).state),kind:'policy',rationale:'Add a generated sibling outside the authored directory.',snapshot,
     operations:[{path:p,expectedDigest:null,content:'# Extra\n'}],provenance:[{path:p,sources:source}]};
   assert.throws(()=>applyPlan(root,plan,{afterOperation:()=>{throw new Error('interrupted new sibling');}}),/interrupted/);
   assert.equal(resumePlan(root).applied,true);
@@ -190,7 +191,7 @@ test('noncanonical Skill names and short-name aliases cannot enter plans or mana
   const source=initial.managed['skills/example/SKILL.md'].sources;
   for(const name of ['DESIGN~1','design~1','with_underscore']) {
     const p=`skills/${name}/SKILL.md`;
-    const create={schemaVersion:1,kind:'policy',rationale:'Reject noncanonical directory identity.',snapshot,
+    const create={schemaVersion:1,baseStateDigest:objectDigest(loadGarden(root).state),kind:'policy',rationale:'Reject noncanonical directory identity.',snapshot,
       operations:[{path:p,expectedDigest:null,content:'# Alias\n'}],provenance:[{path:p,sources:source}]};
     assert.throws(()=>applyPlan(root,create),/canonical lowercase Skill name/);
     assert.deepEqual(loadGarden(root).state,initial);
@@ -204,7 +205,7 @@ test('noncanonical Skill names and short-name aliases cannot enter plans or mana
     assert.throws(()=>validateGarden(root),/canonical lowercase Skill name/);
     assert.throws(()=>reviewBundle(root,'.garden-cache/review.json',()=>assert.fail('No source request for a noncanonical path')),/canonical lowercase Skill name/);
     for(const content of ['# Replaced\n',null]) {
-      const update={...create,operations:[{path:p,expectedDigest:sha256(original),content}]};
+      const update={...create,baseStateDigest:objectDigest(loadGarden(root).state),operations:[{path:p,expectedDigest:sha256(original),content}]};
       assert.throws(()=>applyPlan(root,update),/canonical lowercase Skill name/);
       assert.equal(fs.existsSync(path.join(root,'state/journal.json')),false);
       assert.deepEqual(loadGarden(root).state,contaminated);
@@ -218,10 +219,10 @@ test('noncanonical Skill names and short-name aliases cannot enter plans or mana
 test('restoring assessed bytes cannot invalidate recovery of an interrupted policy journal', t => {
   const {root,assess,snapshot}=seeded(t);
   recordAssessment(root,assess());
-  const change={schemaVersion:1,kind:'review',rationale:'Evaluate source and update a generated skill.',snapshot,operations:[{path:'skills/example/SKILL.md',expectedDigest:sha256('# example\n'),content:'# intermediate\n'}],provenance:[],reviewComplete:true};
+  const change={schemaVersion:1,baseStateDigest:objectDigest(loadGarden(root).state),kind:'review',rationale:'Evaluate source and update a generated skill.',snapshot,operations:[{path:'skills/example/SKILL.md',expectedDigest:sha256('# example\n'),content:'# intermediate\n'}],provenance:[],reviewComplete:true};
   applyPlan(root,change);
   assert.equal(policyStatus(root).valid,false);
-  const restore={...change,kind:'policy',rationale:'Restore content that already satisfied the policy.',reviewComplete:undefined,operations:[{path:'skills/example/SKILL.md',expectedDigest:sha256('# intermediate\n'),content:'# example\n'}]};
+  const restore={...change,baseStateDigest:objectDigest(loadGarden(root).state),kind:'policy',rationale:'Restore content that already satisfied the policy.',reviewComplete:undefined,operations:[{path:'skills/example/SKILL.md',expectedDigest:sha256('# intermediate\n'),content:'# example\n'}]};
   assert.throws(()=>applyPlan(root,restore,{afterOperation:()=>{throw new Error('interrupted after restore');}}),/interrupted/);
   assert.equal(policyStatus(root).valid,true);
   assert.equal(resumePlan(root).applied,true);
@@ -230,7 +231,7 @@ test('restoring assessed bytes cannot invalidate recovery of an interrupted poli
 
 test('new source plans obey policy priority while journal recovery and applied retries remain valid', t => {
   const {root,put,assess,snapshot}=seeded(t);
-  const plan={schemaVersion:1,kind:'review',rationale:'Complete source review.',snapshot,operations:[],provenance:[],reviewComplete:true};
+  const plan={schemaVersion:1,baseStateDigest:objectDigest(loadGarden(root).state),kind:'review',rationale:'Complete source review.',snapshot,operations:[],provenance:[],reviewComplete:true};
   for(const kind of ['ingest','report','review']) assert.throws(()=>applyPlan(root,{...plan,kind}),/policy assessment required/);
   recordAssessment(root,assess());
   assert.throws(()=>applyPlan(root,plan,{afterJournal:()=>{throw new Error('interrupted before writes');}}),/interrupted/);

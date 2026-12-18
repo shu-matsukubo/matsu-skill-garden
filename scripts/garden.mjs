@@ -2,7 +2,7 @@
 import path from 'node:path';
 import { policyStatus, requireAssessment } from './policies.mjs';
 import { syncLocalSkills } from './sync-local-skills.mjs';
-import { applyPlan, atomicJson, collectSnapshot, loadGarden, nextAction, readJson, recordReceipt, recordReport, repositoryDigest, resumePlan, reviewBundle, safePath, validateGarden, validateSnapshot, withLock } from './lib/garden.mjs';
+import { applyPlan, atomicJson, collectSnapshot, loadGarden, nextAction, objectDigest, readJson, recordReceipt, recordReport, repositoryDigest, resumePlan, reviewBundle, safePath, validateGarden, validateSnapshot, withLock } from './lib/garden.mjs';
 
 const [command, ...args] = process.argv.slice(2);
 const options = {};
@@ -35,7 +35,7 @@ try {
         if (journal) return nextAction(state, null, journal);
         const localSkills = syncLocalSkills(root);
         const policy = policyStatus(root);
-        if (!policy.valid) return { kind: 'policy', ...policy, localSkills };
+        if (!policy.valid) return { kind: 'policy', baseStateDigest: objectDigest(state), ...policy, localSkills };
         return { ...nextAction(state, validateSnapshot(input('snapshot'), config)), localSkills };
       }
       case 'apply': return { ...applyPlan(root, input('plan')), localSkills: syncLocalSkills(root) };

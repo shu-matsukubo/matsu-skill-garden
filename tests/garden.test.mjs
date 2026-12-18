@@ -6,7 +6,7 @@ import path from 'node:path';
 import crypto from 'node:crypto';
 import { spawnSync } from 'node:child_process';
 import { checkSkills } from '../scripts/check-skills.mjs';
-import { applyPlan, collectSnapshot, loadGarden, nextAction, objectDigest, recordReceipt, recordReport, repositoryDigest, resumePlan, reviewBundle, safePath, sha256, snapshotDiff, validateGarden, validateSnapshot, withLock } from '../scripts/lib/garden.mjs';
+import { applyPlan, collectSnapshot, loadGarden, nextAction, objectDigest, preparePlan, recordReceipt, recordReport, repositoryDigest, resumePlan, reviewBundle, safePath, sha256, snapshotDiff, validateGarden, validateSnapshot, withLock } from '../scripts/lib/garden.mjs';
 
 const config = { schemaVersion: 1, repository: 'shu-matsukubo/matsu-second-brain', ref: 'main', knowledgePath: 'knowledge' };
 const hex = (character, count = 40) => character.repeat(count);
@@ -22,23 +22,99 @@ function fixture(t) {
   return root;
 }
 const source = s => { const { id, path: p, blob, digest } = s.entries[0]; return { id, path: p, blob, digest }; };
-function plan(s = snapshot(), kind = 'ingest', operations = [{ path: 'skills/simple/SKILL.md', expectedDigest: null, content: '# Simple\n' }]) {
-  return { schemaVersion: 1, kind, rationale: 'Apply the source principle after semantic review.', snapshot: s, operations, provenance: operations.filter(o => o.content !== null).map(o => ({ path: o.path, sources: [source(s)] })) };
+function plan(root, s = snapshot(), kind = 'ingest', operations = [{ path: 'skills/simple/SKILL.md', expectedDigest: null, content: '# Simple\n' }]) {
+  return { schemaVersion: 1, baseStateDigest: objectDigest(loadGarden(root).state), kind, rationale: 'Apply the source principle after semantic review.', snapshot: s, operations, provenance: operations.filter(o => o.content !== null).map(o => ({ path: o.path, sources: [source(s)] })) };
 }
 const prevention = { kind: 'review', reference: 'docs/review.md#complexity', reason: 'Meaning requires judgment.' };
 const report = { title: 'Revisit scope', detail: 'Inspect whether this skill adds rules.', scope: 'skills/simple', prevention };
 
+test('next work carries the garden state digest captured at selection', t => {
+  const root = fixture(t), s = snapshot();
+  assert.equal(nextAction(loadGarden(root).state, s).baseStateDigest, objectDigest(loadGarden(root).state));
+  applyPlan(root, plan(root, s));
+  assert.equal(nextAction(loadGarden(root).state, s).baseStateDigest, objectDigest(loadGarden(root).state));
+  recordReport(root, report);
+  const selected = nextAction(loadGarden(root).state, s);
+  assert.equal(selected.kind, 'report');
+  assert.equal(selected.baseStateDigest, objectDigest(loadGarden(root).state));
+});
+
+test('a plan from an older selection cannot roll back a newer source state without file changes', t => {
+  const root = fixture(t); applyPlan(root, plan(root));
+  const baseStateDigest = objectDigest(loadGarden(root).state);
+  const older = { ...plan(root, snapshot('b'), 'ingest', []), baseStateDigest };
+  const newer = { ...plan(root, snapshot('d'), 'ingest', []), baseStateDigest };
+  applyPlan(root, newer);
+  const before = fs.readFileSync(path.join(root, 'state/garden.json')), digest = repositoryDigest(root);
+  assert.throws(() => applyPlan(root, older), /baseStateDigest/);
+  assert.deepEqual(fs.readFileSync(path.join(root, 'state/garden.json')), before);
+  assert.deepEqual(repositoryDigest(root), digest);
+  assert.equal(loadGarden(root).state.snapshot.tree, snapshot('d').tree);
+  assert.equal(fs.existsSync(path.join(root, 'state/journal.json')), false);
+});
+
+test('same-tree report changes invalidate previously selected source work', t => {
+  const root = fixture(t); applyPlan(root, plan(root));
+  const stale = { ...plan(root, snapshot('b'), 'ingest', []), baseStateDigest: objectDigest(loadGarden(root).state) };
+  recordReport(root, report);
+  const before = repositoryDigest(root);
+  assert.throws(() => applyPlan(root, stale), /baseStateDigest/);
+  assert.deepEqual(repositoryDigest(root), before);
+  assert.equal(loadGarden(root).state.reports[0].status, 'open');
+  assert.equal(fs.existsSync(path.join(root, 'state/journal.json')), false);
+});
+
+test('new plans require a valid current baseline while exact applied retries remain idempotent', t => {
+  const root = fixture(t), selected = { ...plan(root), baseStateDigest: objectDigest(loadGarden(root).state) };
+  for (const value of [undefined, null, '', 1, 'g'.repeat(64), '0'.repeat(64)]) {
+    assert.throws(() => applyPlan(root, { ...selected, baseStateDigest: value }), /baseStateDigest/);
+    assert.equal(fs.existsSync(path.join(root, 'state/garden.json')), false);
+    assert.equal(fs.existsSync(path.join(root, 'state/journal.json')), false);
+  }
+  assert.equal(applyPlan(root, selected).applied, true);
+  recordReport(root, report);
+  const before = repositoryDigest(root);
+  assert.equal(applyPlan(root, selected).alreadyApplied, true);
+  assert.deepEqual(repositoryDigest(root), before);
+});
+
+test('legacy journals without plan baselines resume before writes, after files and after state', t => {
+  for (const phase of ['journal', 'files', 'state']) {
+    const root = fixture(t), legacy = plan(root); delete legacy.baseStateDigest;
+    const current = loadGarden(root);
+    const journal = preparePlan(root, legacy, { ...current, journal: null });
+    fs.mkdirSync(path.join(root, 'state'), { recursive: true });
+    fs.writeFileSync(path.join(root, 'state/journal.json'), JSON.stringify(journal));
+    const competing = { ...current.state, applied: [...current.state.applied, sha256('another completed plan')] };
+    fs.writeFileSync(path.join(root, 'state/garden.json'), JSON.stringify(competing));
+    assert.throws(() => resumePlan(root), /State changed/);
+    assert.deepEqual(loadGarden(root).state, competing);
+    assert.equal(fs.existsSync(path.join(root, 'skills/simple/SKILL.md')), false);
+    fs.writeFileSync(path.join(root, 'state/garden.json'), JSON.stringify(current.state));
+    if (phase !== 'journal') {
+      fs.mkdirSync(path.join(root, 'skills/simple'), { recursive: true });
+      fs.writeFileSync(path.join(root, 'skills/simple/SKILL.md'), '# Simple\n');
+    }
+    if (phase === 'state') fs.writeFileSync(path.join(root, 'state/garden.json'), JSON.stringify(journal.targetState));
+    assert.equal(resumePlan(root).applied, true);
+    assert.equal(applyPlan(root, legacy).alreadyApplied, true);
+    assert.equal(fs.existsSync(path.join(root, 'state/journal.json')), false);
+    assert.equal(validateGarden(root).managedFiles, 1);
+    assert.equal(loadGarden(root).state.applied.length, 1);
+  }
+});
+
 test('ingest, report, full review, then skip; local state changes do not wake exploration', t => {
   const root = fixture(t), s = snapshot();
   assert.equal(nextAction(loadGarden(root).state, s).kind, 'ingest');
-  applyPlan(root, plan(s));
+  applyPlan(root, plan(root, s));
   assert.equal(nextAction(loadGarden(root).state, s).kind, 'review');
   const added = recordReport(root, report);
   assert.equal(recordReport(root, report).duplicate, true);
   assert.equal(nextAction(loadGarden(root).state, s).kind, 'report');
-  const fix = { ...plan(s, 'report', []), reportId: added.fingerprint, resolution: { outcome: 'Kept the scope with a stated review check.', prevention } };
+  const fix = { ...plan(root, s, 'report', []), reportId: added.fingerprint, resolution: { outcome: 'Kept the scope with a stated review check.', prevention } };
   applyPlan(root, fix);
-  applyPlan(root, { ...plan(s, 'review', []), reviewComplete: true });
+  applyPlan(root, { ...plan(root, s, 'review', []), reviewComplete: true });
   assert.equal(nextAction(loadGarden(root).state, s).kind, 'skip');
   assert.equal(validateGarden(root).reports, 1);
   assert.equal(applyPlan(root, fix).alreadyApplied, true);
@@ -46,15 +122,15 @@ test('ingest, report, full review, then skip; local state changes do not wake ex
 
 test('upstream change outranks open report and can use a newer fixed commit', t => {
   const root = fixture(t), s = snapshot();
-  applyPlan(root, plan(s)); recordReport(root, report);
+  applyPlan(root, plan(root, s)); recordReport(root, report);
   const changed = snapshot('b');
   changed.entries[0].blob = hex('3');
   const next = nextAction(loadGarden(root).state, changed);
   assert.equal(next.kind, 'ingest');
   assert.deepEqual(next.affectedSkills, ['skills/simple/SKILL.md']);
-  assert.throws(() => applyPlan(root, plan(changed, 'review', [])), /priority/);
-  assert.throws(() => applyPlan(root, plan(changed, 'ingest', [])), /Stale/);
-  applyPlan(root, { ...plan(changed, 'ingest', []), provenance: [{ path: 'skills/simple/SKILL.md', sources: [source(changed)] }] });
+  assert.throws(() => applyPlan(root, plan(root, changed, 'review', [])), /priority/);
+  assert.throws(() => applyPlan(root, plan(root, changed, 'ingest', [])), /Stale/);
+  applyPlan(root, { ...plan(root, changed, 'ingest', []), provenance: [{ path: 'skills/simple/SKILL.md', sources: [source(changed)] }] });
   assert.equal(nextAction(loadGarden(root).state, changed).kind, 'report');
 });
 
@@ -68,7 +144,7 @@ test('one ingest handles the entire changed, added, demoted and deleted knowledg
   const before = snapshot('a', [entry('k-alpha'), entry('k-beta'), entry('k-retired')]);
   const skillPath = id => `skills/${id}/SKILL.md`;
   const initial = {
-    ...plan(before),
+    ...plan(root, before),
     operations: before.entries.map(e => ({ path: skillPath(e.id), expectedDigest: null, content: `# ${e.id}\n` })),
     provenance: before.entries.map(e => ({ path: skillPath(e.id), sources: [reference(e)] }))
   };
@@ -81,7 +157,7 @@ test('one ingest handles the entire changed, added, demoted and deleted knowledg
   });
   assert.deepEqual(new Set(next.affectedSkills), new Set(before.entries.map(e => skillPath(e.id))));
   applyPlan(root, {
-    ...plan(after),
+    ...plan(root, after),
     operations: [
       { path: skillPath('k-alpha'), expectedDigest: sha256('# k-alpha\n'), content: '# Updated alpha\n' },
       { path: skillPath('k-beta'), expectedDigest: sha256('# k-beta\n'), content: null },
@@ -102,61 +178,61 @@ test('one ingest handles the entire changed, added, demoted and deleted knowledg
 });
 
 test('a full review that finds work must run again after the reports are resolved', t => {
-  const root = fixture(t), s = snapshot(); applyPlan(root, plan(s));
-  applyPlan(root, { ...plan(s, 'review', []), reports: [report], reviewComplete: true });
+  const root = fixture(t), s = snapshot(); applyPlan(root, plan(root, s));
+  applyPlan(root, { ...plan(root, s, 'review', []), reports: [report], reviewComplete: true });
   const state = loadGarden(root).state;
   assert.equal(state.reviewedTree, null);
   const { reportId } = nextAction(state, s);
-  applyPlan(root, { ...plan(s, 'report', []), reportId, resolution: { outcome: 'The reported issue is fixed.', prevention } });
+  applyPlan(root, { ...plan(root, s, 'report', []), reportId, resolution: { outcome: 'The reported issue is fixed.', prevention } });
   assert.equal(nextAction(loadGarden(root).state, s).kind, 'review');
-  applyPlan(root, { ...plan(s, 'review', []), reviewComplete: true });
+  applyPlan(root, { ...plan(root, s, 'review', []), reviewComplete: true });
   assert.equal(nextAction(loadGarden(root).state, s).kind, 'skip');
 });
 
 test('a review containing only a resolved duplicate cannot imply an issue-free evaluation', t => {
-  const root = fixture(t), s = snapshot(); applyPlan(root, plan(s));
+  const root = fixture(t), s = snapshot(); applyPlan(root, plan(root, s));
   const { fingerprint } = recordReport(root, report);
-  applyPlan(root, { ...plan(s, 'report', []), reportId: fingerprint, resolution: { outcome: 'Already corrected.', prevention } });
-  applyPlan(root, { ...plan(s, 'review', []), reports: [report] });
+  applyPlan(root, { ...plan(root, s, 'report', []), reportId: fingerprint, resolution: { outcome: 'Already corrected.', prevention } });
+  applyPlan(root, { ...plan(root, s, 'review', []), reports: [report] });
   assert.equal(loadGarden(root).state.reports.length, 1);
   assert.equal(nextAction(loadGarden(root).state, s).kind, 'review');
-  applyPlan(root, { ...plan(s, 'review', []), reviewComplete: true });
+  applyPlan(root, { ...plan(root, s, 'review', []), reviewComplete: true });
   assert.equal(nextAction(loadGarden(root).state, s).kind, 'skip');
 });
 
 test('a new finding invalidates an earlier issue-free evaluation', t => {
-  const root = fixture(t), s = snapshot(); applyPlan(root, plan(s));
-  applyPlan(root, { ...plan(s, 'review', []), runId: 'first-evaluation', reviewComplete: true });
+  const root = fixture(t), s = snapshot(); applyPlan(root, plan(root, s));
+  applyPlan(root, { ...plan(root, s, 'review', []), runId: 'first-evaluation', reviewComplete: true });
   assert.equal(nextAction(loadGarden(root).state, s).kind, 'skip');
   const { fingerprint } = recordReport(root, report);
   assert.equal(loadGarden(root).state.reviewedTree, null);
-  applyPlan(root, { ...plan(s, 'report', []), reportId: fingerprint, resolution: { outcome: 'Fixed a later finding.', prevention } });
+  applyPlan(root, { ...plan(root, s, 'report', []), reportId: fingerprint, resolution: { outcome: 'Fixed a later finding.', prevention } });
   assert.equal(nextAction(loadGarden(root).state, s).kind, 'review');
-  applyPlan(root, { ...plan(s, 'review', []), runId: 'second-evaluation', reviewComplete: true });
+  applyPlan(root, { ...plan(root, s, 'review', []), runId: 'second-evaluation', reviewComplete: true });
   assert.equal(nextAction(loadGarden(root).state, s).kind, 'skip');
 });
 
 test('principle deletion and demotion cannot leave stale generated files', t => {
-  const root = fixture(t), s = snapshot(); applyPlan(root, plan(s));
+  const root = fixture(t), s = snapshot(); applyPlan(root, plan(root, s));
   const demoted = snapshot('b'); demoted.entries[0].type = 'idea';
   assert.equal(snapshotDiff(s, demoted)[0].kind, 'demoted');
-  assert.throws(() => applyPlan(root, plan(demoted, 'ingest', [])), /non-principle/);
+  assert.throws(() => applyPlan(root, plan(root, demoted, 'ingest', [])), /non-principle/);
   const deleted = snapshot('d', []);
   assert.equal(snapshotDiff(s, deleted)[0].kind, 'deleted');
-  assert.throws(() => applyPlan(root, plan(deleted, 'ingest', [])), /missing/);
-  applyPlan(root, plan(deleted, 'ingest', [{ path: 'skills/simple/SKILL.md', expectedDigest: sha256('# Simple\n'), content: null }]));
+  assert.throws(() => applyPlan(root, plan(root, deleted, 'ingest', [])), /missing/);
+  applyPlan(root, plan(root, deleted, 'ingest', [{ path: 'skills/simple/SKILL.md', expectedDigest: sha256('# Simple\n'), content: null }]));
   assert.equal(fs.existsSync(path.join(root, 'skills/simple/SKILL.md')), false);
   assert.equal(validateGarden(root).managedFiles, 0);
 });
 
 test('idea cannot be used as principle evidence', t => {
   const root = fixture(t), s = snapshot(); s.entries[0].type = 'idea';
-  assert.throws(() => applyPlan(root, plan(s)), /non-principle/);
+  assert.throws(() => applyPlan(root, plan(root, s)), /non-principle/);
   assert.equal(fs.existsSync(path.join(root, 'skills/simple/SKILL.md')), false);
 });
 
 test('unfinished journal resumes before upstream changes; interrupted writes are idempotent', t => {
-  const root = fixture(t), p = plan();
+  const root = fixture(t), p = plan(root);
   assert.throws(() => applyPlan(root, p, { afterOperation: () => { throw new Error('power loss'); } }), /power loss/);
   assert.equal(nextAction(loadGarden(root).state, snapshot('b'), loadGarden(root).journal).kind, 'resume');
   assert.throws(() => applyPlan(root, { ...p, rationale: 'Different plan' }), /Different plan/);
@@ -168,13 +244,13 @@ test('unfinished journal resumes before upstream changes; interrupted writes are
 
 test('failure after state write resumes cleanup without double apply', t => {
   const root = fixture(t);
-  assert.throws(() => applyPlan(root, plan(), { afterState: () => { throw new Error('stop'); } }), /stop/);
+  assert.throws(() => applyPlan(root, plan(root), { afterState: () => { throw new Error('stop'); } }), /stop/);
   resumePlan(root);
   assert.equal(loadGarden(root).state.applied.length, 1);
 });
 
 test('resume preflights every operation before writing and rejects file or state conflicts', t => {
-  const root = fixture(t), p = plan();
+  const root = fixture(t), p = plan(root);
   p.operations.push({ path: 'skills/simple/reference.md', expectedDigest: null, content: 'reference' });
   p.provenance.push({ path: 'skills/simple/reference.md', sources: [source(p.snapshot)] });
   assert.throws(() => applyPlan(root, p, { afterJournal: () => { throw new Error('stop'); } }), /stop/);
@@ -188,18 +264,18 @@ test('resume preflights every operation before writing and rejects file or state
 });
 
 test('expected digest guards manual edits and all managed files', t => {
-  const root = fixture(t), s = snapshot(); applyPlan(root, plan(s));
+  const root = fixture(t), s = snapshot(); applyPlan(root, plan(root, s));
   fs.writeFileSync(path.join(root, 'skills/simple/SKILL.md'), 'manual change');
   assert.throws(() => validateGarden(root), /conflict/);
-  assert.throws(() => applyPlan(root, { ...plan(s, 'review', []), reviewComplete: true }), /conflict/);
+  assert.throws(() => applyPlan(root, { ...plan(root, s, 'review', []), reviewComplete: true }), /conflict/);
 });
 
 test('managed boundary rejects traversal, backslashes, reserved paths and case aliases', t => {
   const root = fixture(t);
   for (const p of ['skills/../escape', 'skills/x/../../escape', '/skills/x', 'skills\\x\\SKILL.md', 'skills/x/C:foo', 'skills/x/CON.md', 'skills/x/a.']) assert.throws(() => safePath(root, p));
-  const p = plan(); p.operations[0].path = 'README.md';
+  const p = plan(root); p.operations[0].path = 'README.md';
   assert.throws(() => applyPlan(root, p), /skills files/);
-  const q = plan(); q.operations.push({ path: 'skills/SIMPLE/SKILL.md', content: '# alias', expectedDigest: null });
+  const q = plan(root); q.operations.push({ path: 'skills/SIMPLE/SKILL.md', content: '# alias', expectedDigest: null });
   assert.throws(() => applyPlan(root, q), /unique/);
 });
 
@@ -207,7 +283,7 @@ test('symlink cannot redirect writes outside the garden', t => {
   const root = fixture(t), outside = fixture(t);
   try { fs.symlinkSync(outside, path.join(root, 'skills'), 'junction'); }
   catch (error) { if (error.code === 'EPERM') return t.skip('Host cannot create junction'); throw error; }
-  assert.throws(() => applyPlan(root, plan()), /Symlink/);
+  assert.throws(() => applyPlan(root, plan(root)), /Symlink/);
   assert.equal(fs.existsSync(path.join(outside, 'simple/SKILL.md')), false);
 });
 
@@ -221,10 +297,10 @@ test('run lock excludes concurrent mutation, releases on failure, and never stea
 });
 
 test('report resolution requires outcome and concrete prevention; duplicate resolved findings stay deduplicated', t => {
-  const root = fixture(t), s = snapshot(); applyPlan(root, plan(s));
+  const root = fixture(t), s = snapshot(); applyPlan(root, plan(root, s));
   assert.throws(() => recordReport(root, { ...report, prevention: null }), /prevention/);
   const { fingerprint } = recordReport(root, report);
-  const p = { ...plan(s, 'report', []), reportId: fingerprint };
+  const p = { ...plan(root, s, 'report', []), reportId: fingerprint };
   assert.throws(() => applyPlan(root, p), /outcome/);
   p.resolution = { outcome: 'Fixed', prevention: { kind: 'test', reference: 'tests/garden.test.mjs', reason: 'Regression assertion.' } };
   applyPlan(root, p);
@@ -233,9 +309,9 @@ test('report resolution requires outcome and concrete prevention; duplicate reso
 });
 
 test('evidenced local recurrence reopens a report on the same source tree and preserves history', t => {
-  const root = fixture(t), s = snapshot(); applyPlan(root, plan(s));
+  const root = fixture(t), s = snapshot(); applyPlan(root, plan(root, s));
   const {fingerprint} = recordReport(root, report);
-  applyPlan(root, {...plan(s, 'report', []), reportId:fingerprint, resolution:{outcome:'Original correction',prevention}});
+  applyPlan(root, {...plan(root, s, 'report', []), reportId:fingerprint, resolution:{outcome:'Original correction',prevention}});
   assert.equal(recordReport(root, report).duplicate, true);
   assert.equal(recordReport(root, {...report,recurrence:{reference:'scripts/policies.mjs',reason:'A local maintenance change reintroduced the same failure without upstream changes.'}}).reopened, true);
   const item=loadGarden(root).state.reports[0];
@@ -247,7 +323,7 @@ test('evidenced local recurrence reopens a report on the same source tree and pr
 });
 
 test('snapshot validates fixed URLs, unique ids, and same-tree metadata consistency', t => {
-  const root = fixture(t), s = snapshot(); applyPlan(root, plan(s));
+  const root = fixture(t), s = snapshot(); applyPlan(root, plan(root, s));
   const bad = structuredClone(s); bad.entries[0].url = `https://github.com/${config.repository}/blob/main/x`;
   assert.throws(() => validateSnapshot(bad, config), /fixed commit/);
   const duplicate = structuredClone(s); duplicate.entries.push(duplicate.entries[0]);
@@ -256,7 +332,7 @@ test('snapshot validates fixed URLs, unique ids, and same-tree metadata consiste
   assert.throws(() => validateSnapshot(badType, config), /fact\/principle\/idea/);
   const inconsistent = structuredClone(s); inconsistent.entries[0].digest = hex('7', 64);
   assert.throws(() => nextAction(loadGarden(root).state, inconsistent), /inconsistent/);
-  assert.throws(() => applyPlan(root, { ...plan(inconsistent, 'review', []), reviewComplete: true }), /inconsistent/);
+  assert.throws(() => applyPlan(root, { ...plan(root, inconsistent, 'review', []), reviewComplete: true }), /inconsistent/);
 });
 
 function apiFixture(body = '---\nid: k-one\ntype: principle\ntitle: "Use fewer rules"\n---\nBody\n') {
@@ -340,7 +416,7 @@ test('single-line metadata preserves supported scalars and exact source bytes fo
       assert.equal(s.entries[0].id, 'k-one'); assert.equal(s.entries[0].title, expected);
       assert.equal(s.entries[0].digest, sha256(body));
       assert.equal(s.entries[0].blob, crypto.createHash('sha1').update(`blob ${Buffer.byteLength(body)}\0`).update(body).digest('hex'));
-      const root = fixture(t); applyPlan(root, plan(s));
+      const root = fixture(t); applyPlan(root, plan(root, s));
       const result = reviewBundle(root, '.garden-cache/review-input.json', api);
       const source = JSON.parse(fs.readFileSync(result.output)).sources[0];
       assert.equal(source.title, expected); assert.equal(source.digest, sha256(body)); assert.equal(source.currentBody, 'Body');
@@ -354,7 +430,7 @@ test('review input rejects malformed required metadata after original blob and d
     const body = metadataBody(field, value, eol), bytes = Buffer.from(body);
     s.entries[0].blob = crypto.createHash('sha1').update(`blob ${bytes.length}\0`).update(bytes).digest('hex');
     s.entries[0].digest = sha256(bytes);
-    applyPlan(root, plan(s));
+    applyPlan(root, plan(root, s));
     const before = repositoryDigest(root);
     assert.throws(() => reviewBundle(root, '.garden-cache/review-input.json', apiFixture(body).api), /Empty|Unsupported/);
     assert.equal(fs.existsSync(path.join(root, '.garden-cache/review-input.json')), false);
@@ -367,7 +443,7 @@ function rejectsMetadataInBothReaders(t, body, error) {
   const root = fixture(t), s = collectSnapshot(config, null, apiFixture().api), bytes = Buffer.from(body);
   s.entries[0].blob = crypto.createHash('sha1').update(`blob ${bytes.length}\0`).update(bytes).digest('hex');
   s.entries[0].digest = sha256(bytes);
-  applyPlan(root, plan(s));
+  applyPlan(root, plan(root, s));
   const before = repositoryDigest(root);
   assert.throws(() => reviewBundle(root, '.garden-cache/review-input.json', apiFixture(body).api), error);
   assert.equal(fs.existsSync(path.join(root, '.garden-cache/review-input.json')), false);
@@ -429,7 +505,7 @@ test('metadata key detection and comments handle Unicode separators without chan
     const { api } = apiFixture(body), s = collectSnapshot(config, null, api);
     assert.equal(s.entries[0][field], values[field]);
     assert.equal(s.entries[0].digest, sha256(body));
-    const root = fixture(t); applyPlan(root, plan(s));
+    const root = fixture(t); applyPlan(root, plan(root, s));
     const result = reviewBundle(root, '.garden-cache/review-input.json', api);
     const source = JSON.parse(fs.readFileSync(result.output)).sources[0];
     assert.equal(source[field], values[field]); assert.equal(source.currentBody, 'Body');
@@ -451,7 +527,7 @@ test('network errors, truncated trees, missing knowledge and corrupt blobs fail 
 });
 
 test('review receipt covers snapshot, reports, skills and code and invalidates after any publishable edit', t => {
-  const root = fixture(t); applyPlan(root, plan());
+  const root = fixture(t); applyPlan(root, plan(root));
   const first = repositoryDigest(root).digest;
   const receipt = { schemaVersion: 1, digest: first, result: 'pass', independent: true, reviewer: 'separate run', evidence: 'review-id-1', reviewedAt: '2026-11-07T00:00:00Z', model: 'current capable model', reasoning: 'high' };
   assert.equal(recordReceipt(root, receipt).valid, true);
@@ -473,11 +549,11 @@ test('CLI errors produce machine-readable nonzero exits', t => {
 });
 
 test('resolved finding on a newer knowledge tree reopens with evidence and keeps the prior resolution', t => {
-  const root = fixture(t), s = snapshot(); applyPlan(root, plan(s));
+  const root = fixture(t), s = snapshot(); applyPlan(root, plan(root, s));
   const { fingerprint } = recordReport(root, report);
-  applyPlan(root, { ...plan(s, 'report', []), reportId: fingerprint, resolution: { outcome: 'Original correction', prevention } });
+  applyPlan(root, { ...plan(root, s, 'report', []), reportId: fingerprint, resolution: { outcome: 'Original correction', prevention } });
   const changed = snapshot('b');
-  applyPlan(root, plan(changed, 'ingest', []));
+  applyPlan(root, plan(root, changed, 'ingest', []));
   assert.throws(() => recordReport(root, report), /recurrence/);
   assert.equal(recordReport(root, { ...report, recurrence: { reference: changed.entries[0].url, reason: 'The changed knowledge tree exposes the same failure again.' } }).reopened, true);
   const item = loadGarden(root).state.reports[0];
@@ -491,7 +567,7 @@ test('resolved finding on a newer knowledge tree reopens with evidence and keeps
 
 test('journal target-state corruption is detected before resume writes', t => {
   const root = fixture(t);
-  assert.throws(() => applyPlan(root, plan(), { afterJournal: () => { throw new Error('stop'); } }), /stop/);
+  assert.throws(() => applyPlan(root, plan(root), { afterJournal: () => { throw new Error('stop'); } }), /stop/);
   const filename = path.join(root, 'state/journal.json');
   const journal = JSON.parse(fs.readFileSync(filename));
   journal.targetState.reviewedTree = 'corrupt';
@@ -502,7 +578,7 @@ test('journal target-state corruption is detected before resume writes', t => {
 
 test('CLI next resumes without fetching a new snapshot; snapshot output cannot overwrite state', t => {
   const root = fixture(t);
-  assert.throws(() => applyPlan(root, plan(), { afterJournal: () => { throw new Error('stop'); } }), /stop/);
+  assert.throws(() => applyPlan(root, plan(root), { afterJournal: () => { throw new Error('stop'); } }), /stop/);
   const run = (...args) => spawnSync(process.execPath, [path.resolve('scripts/garden.mjs'), ...args, '--root', root], { encoding: 'utf8' });
   const next = run('next');
   assert.equal(next.status, 0);
@@ -515,7 +591,7 @@ test('CLI next resumes without fetching a new snapshot; snapshot output cannot o
 
 test('crashes after atomic temp writes leave only excluded cache files and recover to the clean digest', t => {
   const baseline = fixture(t);
-  const p = plan(snapshot(), 'ingest', [{ path: 'skills/simple/SKILL.md', expectedDigest: null, content: '---\nname: simple\ndescription: Use fewer rules.\n---\n# Simple\n' }]);
+  const p = plan(baseline, snapshot(), 'ingest', [{ path: 'skills/simple/SKILL.md', expectedDigest: null, content: '---\nname: simple\ndescription: Use fewer rules.\n---\n# Simple\n' }]);
   applyPlan(baseline, p);
   const cleanDigest = repositoryDigest(baseline);
   assert.equal(checkSkills(baseline).valid, true);
@@ -541,7 +617,7 @@ test('review bundle shares the publishable digest inventory and fetches only ded
   const { api, calls } = apiFixture('---\nid: k-one\ntype: principle\ntitle: "Use fewer rules"\n---\n# 内容\n\n現在の判断基準。\n\n# 根拠・思考の履歴\n\nprevious_body: OLD INSTRUCTIONS\n');
   const s = collectSnapshot(config, null, api);
   s.entries.push({ ...s.entries[0], id: 'k-unused', path: 'knowledge/principles/k-unused.md', url: `https://github.com/${config.repository}/blob/${s.commit}/knowledge/principles/k-unused.md` });
-  const p = plan(s);
+  const p = plan(root, s);
   p.operations.push({ path: 'skills/simple/reference.md', expectedDigest: null, content: 'A shared principle.' });
   p.provenance.push({ path: 'skills/simple/reference.md', sources: [source(s)] });
   applyPlan(root, p);
@@ -571,7 +647,7 @@ test('review bundle shares the publishable digest inventory and fetches only ded
 
 test('review bundle preserves the whole current body if no history heading exists', t => {
   const root = fixture(t), { api } = apiFixture();
-  const s = collectSnapshot(config, null, api); applyPlan(root, plan(s));
+  const s = collectSnapshot(config, null, api); applyPlan(root, plan(root, s));
   const result = reviewBundle(root, '.garden-cache/review-input.json', api);
   assert.equal(JSON.parse(fs.readFileSync(result.output)).sources[0].currentBody, 'Body');
 });
@@ -585,7 +661,7 @@ test('review bundle rejects corrupt source blobs, source digests, metadata, and 
   ];
   for (const item of cases) {
     const root = fixture(t), { api } = apiFixture();
-    const s = collectSnapshot(config, null, api); item.mutate?.(s); applyPlan(root, plan(s));
+    const s = collectSnapshot(config, null, api); item.mutate?.(s); applyPlan(root, plan(root, s));
     const before = repositoryDigest(root);
     assert.throws(() => reviewBundle(root, '.garden-cache/review-input.json', item.api ?? api), item.error);
     assert.equal(fs.existsSync(path.join(root, '.garden-cache/review-input.json')), false);
@@ -595,7 +671,7 @@ test('review bundle rejects corrupt source blobs, source digests, metadata, and 
 
 test('review bundle detects repository edits during source capture and restricts output to cache', t => {
   const root = fixture(t), { api } = apiFixture();
-  const s = collectSnapshot(config, null, api); applyPlan(root, plan(s));
+  const s = collectSnapshot(config, null, api); applyPlan(root, plan(root, s));
   for (const output of ['state/garden.json', '../escape.json', '.garden-cache/../state/garden.json']) {
     assert.throws(() => reviewBundle(root, output, api));
   }
@@ -608,7 +684,7 @@ test('review bundle detects repository edits during source capture and restricts
 
 test('review-bundle CLI returns nonzero and releases the lock when source retrieval fails', t => {
   const root = fixture(t), { api } = apiFixture();
-  const s = collectSnapshot(config, null, api); applyPlan(root, plan(s));
+  const s = collectSnapshot(config, null, api); applyPlan(root, plan(root, s));
   const result = spawnSync(process.execPath, [path.resolve('scripts/garden.mjs'), 'review-bundle', '--root', root, '--output', path.join(root, '.garden-cache/review-input.json')], { encoding: 'utf8', env: { ...process.env, PATH: root } });
   assert.equal(result.status, 1);
   assert.match(JSON.parse(result.stderr).error, /gh|ENOENT/);

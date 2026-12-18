@@ -5,7 +5,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { spawnSync } from 'node:child_process';
 import { anchors, checkSkills } from '../scripts/check-skills.mjs';
-import { applyPlan, sha256, validateGarden } from '../scripts/lib/garden.mjs';
+import { applyPlan, loadGarden, objectDigest, sha256, validateGarden } from '../scripts/lib/garden.mjs';
 
 const skill = body => `---\nname: example\ndescription: Use the example skill when this concrete task is requested.\n---\n\n# Example\n\n${body}\n`;
 function fixture(t, body = '[Details](references/details.md#current-scope)') {
@@ -66,12 +66,12 @@ test('demoting the sole principle can remove a whole skill without an empty-dire
   const snapshot = { schemaVersion: 1, repository: config.repository, commit: 'c'.repeat(40), tree: 'a'.repeat(40), entries: [source] };
   const content = skill('A usable instruction.'), filename = 'skills/example/SKILL.md';
   const { id, path: sourcePath, blob, digest } = source;
-  applyPlan(root, { schemaVersion: 1, kind: 'ingest', rationale: 'Create a skill supported by one principle.', snapshot, operations: [{ path: filename, expectedDigest: null, content }], provenance: [{ path: filename, sources: [{ id, path: sourcePath, blob, digest }] }] });
+  applyPlan(root, { schemaVersion: 1, baseStateDigest: objectDigest(loadGarden(root).state), kind: 'ingest', rationale: 'Create a skill supported by one principle.', snapshot, operations: [{ path: filename, expectedDigest: null, content }], provenance: [{ path: filename, sources: [{ id, path: sourcePath, blob, digest }] }] });
   assert.equal(checkSkills(root).valid, true);
   const demoted = structuredClone(snapshot);
   demoted.tree = 'b'.repeat(40);
   demoted.entries[0].type = 'idea';
-  applyPlan(root, { schemaVersion: 1, kind: 'ingest', rationale: 'Withdraw instructions after the sole principle is demoted.', snapshot: demoted, operations: [{ path: filename, expectedDigest: sha256(content), content: null }], provenance: [] });
+  applyPlan(root, { schemaVersion: 1, baseStateDigest: objectDigest(loadGarden(root).state), kind: 'ingest', rationale: 'Withdraw instructions after the sole principle is demoted.', snapshot: demoted, operations: [{ path: filename, expectedDigest: sha256(content), content: null }], provenance: [] });
   assert.equal(validateGarden(root).valid, true);
   assert.equal(fs.existsSync(path.join(root, filename)), false);
   assert.equal(fs.existsSync(path.join(root, 'skills/example')), true);

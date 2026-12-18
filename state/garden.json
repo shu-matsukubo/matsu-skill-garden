@@ -2992,13 +2992,14 @@
       "prevention": {
         "kind": "test",
         "reference": "tests/garden.test.mjs",
-        "reason": "同じ基準から作った二つの取り込みplanを新しい方から適用し、後続の古いplanが状態を変更できないことを検査する。現行の復旧・冪等性テストも併用する。"
+        "reason": "追加した5回帰テストで選択時のdigest、ファイル変更のない新旧取り込みの競合、同じtree上のreport変更、不正・欠落基準の拒否、同一plan再試行、旧journalの書込み前・ファイル後・state後の復旧を検査する。拒否時に公開対象とjournalが変わらないことをCIのnpm testで保証し、policy選択のCLI出力と既存の復旧・優先順も維持する。"
       },
       "fingerprint": "3a6a6e24e52c98fd75323e90d6e062c16bc344145b897ffb079ffece1d769ab4",
-      "status": "open",
-      "outcome": null,
+      "status": "resolved",
+      "outcome": "次の仕事の結果にbaseStateDigestを含め、新規planでは選択時の基準状態を必須とした。journal作成前に現在のgarden状態と照合し、同じ基準から作った新旧の取り込みを新しい順に適用した場合の古いplanを、ファイル変更がなくても拒否する。同じtree上でreportが追加された場合も再評価を要求する。基準の欠落・不正値・不一致時はstate・実物・journalを変更しない。既に適用済みの同一planと、基準項目がない旧journalの各中断段階からの復旧・再試行は維持した。5件の回帰テストと既存の全plan経路のfixtureを新しい構築契約へ合わせ、競合時にdigestだけを差し替えず最新状態から再評価する手順を記録した。",
       "observedTree": "c903edfce2888705bdcf875ec24f1eb2d2e11374",
-      "history": []
+      "history": [],
+      "resolvedTree": "c903edfce2888705bdcf875ec24f1eb2d2e11374"
     },
     {
       "title": "全体評価planがSkillの改修と待機認定を同時に実行できる",
@@ -3264,6 +3265,7 @@
     "de3af6f96c4d7b5b1e4d1ec73c9eb4f903c4474fb5260d0375c2738fbd61c351",
     "a406e06616c67422eec352db3eb2dca05a8af2301125962f9a2070d3876d5d6c",
     "761968c37f574ceb8025b91b220e343b0c168499ef2767cf9a2b1201fcd807c2",
-    "a269e95f62603fc3de07b2247c1d8f4ea31806cf1ccdb2e62da601d86cd282da"
+    "a269e95f62603fc3de07b2247c1d8f4ea31806cf1ccdb2e62da601d86cd282da",
+    "82d851d1e8786add9575decf45856317d0b90b3a2976c19501347cdd32242fc9"
   ]
 }
