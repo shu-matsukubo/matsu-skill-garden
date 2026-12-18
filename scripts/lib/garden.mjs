@@ -89,16 +89,17 @@ export function snapshotDiff(previous, current) {
 
 export function nextAction(state, snapshot, journal = null) {
   if (journal) return { kind: 'resume', planDigest: journal.planDigest, originalKind: journal.plan.kind };
+  const baseStateDigest = objectDigest(state);
   if (state.snapshot?.tree === snapshot.tree) check(manifestDigest(state.snapshot) === manifestDigest(snapshot), 'Same tree has inconsistent source manifest');
   if (!state.snapshot || state.snapshot.tree !== snapshot.tree) {
     const changes = snapshotDiff(state.snapshot, snapshot);
     const affected = new Set(changes.filter(c => c.before?.type === 'principle').map(c => c.id));
-    return { kind: 'ingest', changes, affectedSkills: Object.entries(state.managed).filter(([, v]) => v.sources.some(s => affected.has(s.id))).map(([p]) => p) };
+    return { kind: 'ingest', baseStateDigest, changes, affectedSkills: Object.entries(state.managed).filter(([, v]) => v.sources.some(s => affected.has(s.id))).map(([p]) => p) };
   }
   const report = state.reports.find(r => r.status === 'open');
-  if (report) return { kind: 'report', reportId: report.fingerprint, report };
-  if (state.reviewedTree !== snapshot.tree) return { kind: 'review' };
-  return { kind: 'skip', reason: 'No open reports; wait for a different knowledge tree' };
+  if (report) return { kind: 'report', baseStateDigest, reportId: report.fingerprint, report };
+  if (state.reviewedTree !== snapshot.tree) return { kind: 'review', baseStateDigest };
+  return { kind: 'skip', baseStateDigest, reason: 'No open reports; wait for a different knowledge tree' };
 }
 
 const manifestDigest = snapshot => objectDigest(snapshot.entries.map(({ url, ...entry }) => entry).sort((a, b) => a.path.localeCompare(b.path)));
@@ -201,6 +202,7 @@ export function preparePlan(root, plan, recovery = null) {
   validateSnapshot(plan.snapshot, config);
   const planDigest = objectDigest(plan);
   if (state.applied.includes(planDigest)) return { alreadyApplied: true, planDigest };
+  if (!recovery || plan.baseStateDigest !== undefined) check(hash(plan.baseStateDigest, 64) && plan.baseStateDigest === objectDigest(state), 'Invalid or stale plan baseStateDigest; select work again from the latest state');
   const next = nextAction(state, plan.snapshot);
   if (plan.kind === 'policy') {
     if (!recovery) check(policyStatus(root).pending.length > 0, 'Policy plan requires a pending policy assessment');

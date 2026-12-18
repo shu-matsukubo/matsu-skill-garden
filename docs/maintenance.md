@@ -58,6 +58,7 @@ ingestでは変更したprinciple本文を固定commitで取得し、現行の�
 {
   "schemaVersion": 1,
   "runId": "この新しい操作を識別するUUID",
+  "baseStateDigest": "nextが返した仕事選択時の状態digest",
   "kind": "ingest",
   "rationale": "現在のprincipleの変更から、この利用場面を更新する理由",
   "snapshot": {},
@@ -68,6 +69,8 @@ ingestでは変更したprinciple本文を固定commitで取得し、現行の�
 ```
 
 `snapshot` は実snapshot全体を入れる。新しい操作では `crypto.randomUUID()` 等で新しいrunIdを作り、中断・同じ操作の再試行では保存済みplanとrunIdを再利用する。CLIはplan全文digestで冪等判定するため、後日同じtreeで同じ結論の全体評価を行うときも、新しい操作を過去の適用済みplanと区別する必要がある。
+
+新規planの `baseStateDigest` は、`next` が仕事選択時に返した値を保存する。CLIはjournal作成前に現在のgarden状態と照合し、古い状態から作られたplanを拒否する。競合時はdigestだけを差し替えず、最新状態・snapshot・仕事を取得して差分と結論を再評価する。適用済みの同一planは再適用せず、保存済みjournalは記録された基準状態から復旧する。旧planにこの項目がない場合も、既に適用済みの再試行と保存済みjournalの復旧は維持する。
 
 変更しないファイルもsourceが変化したら新しいprovenanceが必要。CLIは全管理ファイルの根拠が現在のprincipleと一致すること、既存digestと優先順を検証する。operationsは `skills/` 内だけ。Skillのディレクトリ名は小文字ASCII英数字をハイフンで区切る正規名とし、Windowsの短縮名を使わない。既存ファイルの更新には、stateと同じ表記の管理パスとdigestを使う。方針Skillのディレクトリは、大文字小文字を変えてもoperationsと思想由来の管理対象に含めない。docs、制御Skill、テストは通常のrepo変更で管理する。
 

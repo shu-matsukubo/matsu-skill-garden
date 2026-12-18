@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "policyDigest": "0583b5a83ab6d5ed347298771a5059794fa813dcc67054d4bb3a369500242278",
   "scopeDigest": "3677de7cf5aad31cf06ced998ad685bdbb4b66003465c06184eef14aa1fc7278",
-  "evaluatedAt": "2026-12-17T23:18:19.459Z",
+  "evaluatedAt": "2026-12-18T23:10:19.438Z",
   "evaluations": [
     {
       "path": ".agents/skills/maintain-skill-garden",
@@ -12,9 +12,9 @@
     },
     {
       "path": "@maintenance",
-      "digest": "3caa5d2076eb7e6790d71c5ef190ce064fd187e81b98f783a1d2e4d646bad17a",
+      "digest": "b14e75ef786acf0ee002373815ef8189a554bc59fc83df97a175b69b5be3e14e",
       "outcome": "updated",
-      "reason": "最初の閉じ区切りまでの上流メタデータから必須値を同じ行だけで抽出し、継続行を拒否してコロン前の空白を重複検出にも反映する。空値・コメントだけの値・不正な引用・対応外のブロック等を明示的に拒否する。snapshotとレビュー入力の共通解析を維持し、元バイトのGit blob/SHA-256照合、LF・CRLF・BOMと既存JSONを回帰テストで確認した。9件の追加テストは入出力と失敗条件を機械保証し、文言一致による意味判定を追加しない。関係する説明はsnapshotの責務へ置き、共通Skill本文、外部操作の権限、既存同期や他レポートを変更しない。現行2方針の構造・表現・実行境界に沿い、変更不要の17対象は同一digestの既存評価を維持する。"
+      "reason": "次の仕事が返すgarden状態digestを新規planへ保存し、journal作成前に現在状態と照合する。古いsource planと同じtree上のreport変更、欠落・不正な基準を拒否する5件の回帰テストを追加した。適用済み同一planと基準項目のない旧journalの復旧は維持し、既存テストのplanも構築時に基準を捕捉する。機械的に判断できる状態競合をCLI境界で保証し、意味の再評価は保守手順へ置く。原則・モデル選択・共通Skill・外部操作の権限を変更せず、現行2方針の責務分担と参照構造を維持する。変更不要の17対象は同一digestの評価を保持する。"
     },
     {
       "path": "skills/choose-app-notifications",
