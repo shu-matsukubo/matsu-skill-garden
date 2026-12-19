@@ -76,6 +76,8 @@ ingestでは変更したprinciple本文を固定commitで取得し、現行の�
 
 report用planは `kind: "report"`、`reportId`、`resolution: {outcome, prevention}` を加える。対応不要という解決も現在の実物と理由をoutcomeへ残す。全体評価は `kind: "review"` として課題をreportsへ入れる。課題がないことを確認できたときだけ `reviewComplete: true` を付ける。CLIは意味評価の十分性を判断しないため、未実施の全体評価を完了として記録しない。
 
+新規review planの `operations` と `provenance` は空にする。CLIは生成ファイル・根拠の変更をjournal作成前に拒否する。改修は後続のreport、上流更新のingest、方針反映のpolicyで行う。既に保存済みの旧review journalと適用済み同一planは記録どおり復旧・再試行し、この分離は新規planへ適用する。
+
 新規reportは `report-add --file .garden-cache/report.json` でも追加できる。必須項目は `title`、具体的な `detail`、対象の `scope`、`prevention: {kind, reference, reason}`。kindはtest/ci/review、referenceは到達可能なrepo相対パスと必要ならアンカー。決定的な不具合はテスト/CIにし、意味判断は [レビュー観点](review-perspectives.md) へ結び付ける。書いた予防策が実装済みか未実装かをdetailで区別する。
 
 title/detail/scopeで同一reportを重複排除する。表現を変えて同じ問題を増やさず既存reportを再利用する。新treeで再発した場合も、方針や保守機構の変更で同じtree上に再発した場合も、`recurrence: {reference, reason}`に再観測の証拠を入れる。過去の解決はhistoryに保たれる。証拠のない同じtree上の解決済み課題は、従来どおり重複として扱う。

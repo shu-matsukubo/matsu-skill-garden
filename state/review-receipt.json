@@ -1,35 +1,39 @@
 {
   "schemaVersion": 1,
-  "digest": "19f8e967044a9d9911122feb6c152da8a9b1eeb49dead61de0cb41b9833ed380",
+  "digest": "00009e4f6b7f70eb81d1340e8a92a55840115a1ad2911ffa2c21ccb8d8dd625f",
   "result": "pass",
   "independent": true,
-  "reviewer": "isolated-codex:01a28b6d-abb1-72e1-a22f-1911448e2192",
-  "evidence": "公開対象78ファイルと引用する現行principle78件を独立したホストread-only・approval neverプロセスでレビューした。新規planの選択時基準、適用前の状態照合、旧journal復旧と同一plan再試行、回帰テスト・CLI・状態記録を確認して最終digestがpass。結果は.garden-cache/dec19-review-result.json、実行記録はdec19-review-events.jsonl。固定出典はGit blob/SHA-256/metadata照合済み。",
-  "reviewedAt": "2026-12-18T23:14:24.535Z",
+  "reviewer": "isolated-codex:01a2908c-24f9-7491-ae6d-91a07cf964e9",
+  "evidence": "公開対象78ファイルと引用中の現行principle78件を、別プロセスのホストread-only・approval neverで全体レビューした。新規reviewの変更拒否、空reviewの評価・課題記録、保存済み旧journalの正確な復旧、正規のpolicy復旧テストと状態記録を確認して当該最終digestがpass。結果は.garden-cache/dec20-review-result.json、実行記録はdec20-review-events.jsonl。出典は固定commitのGit blob/SHA-256/metadata照合済み。",
+  "reviewedAt": "2026-12-19T23:05:45.555Z",
   "model": "gpt-6.3-astra",
   "reasoning": "high",
   "sandbox": "read-only",
   "approvalPolicy": "never",
   "coverage": [
-    "Reviewed all 78 supplied publishable files and 78 cited current principle bodies against the authorized REPORT scope.",
-    "Verified baseline delivery for ingest, report, review, skip and CLI policy selection. New plans validate the whole garden-state digest before journaling.",
-    "Traced exact applied retries, legacy journal reconstruction, all three recovery phases, competing-state rejection and CLI transaction locking.",
-    "Reviewed the five new regression tests and existing fixture migrations, including preservation of priority, file digest checks, provenance and authored-path protection.",
-    "Confirmed the supplied state and diff show only the selected report resolved, 16 open and 5 resolved reports, reviewedTree remaining null, one appended plan digest and only the maintenance evaluation updated.",
-    "Reviewed conflict reevaluation instructions, migration documentation, shared Skill boundaries and publication safeguards."
+    "Reviewed all 78 supplied publishable files and 78 cited principle bodies, including the maintenance procedures, shared Skills, provenance, state, tests and CI configuration.",
+    "Confirmed that new review plans reject nonempty operations or provenance before journal creation, while preserving exact applied retries and existing validation checks.",
+    "Traced saved journal reconstruction and recovery through all three interruption phases. The documented legacy exception preserves previously accepted targets without opening a new CLI mutation path.",
+    "Reviewed regression coverage for updates, deletions, creations, provenance-only changes, unchanged state on rejection, empty reviews, findings, recovery and retries. The revised policy recovery fixture uses ingest followed by policy restoration.",
+    "Confirmed that the supplied changes resolve only report ad643925dee68d7f921a12733b553998714fa7cf6b46ac4591a46b19105c6fe5. The final state retains 15 open reports, 6 resolved reports, a null reviewedTree and 42 managed files.",
+    "Reviewed the maintenance assessment update, unchanged policy and scope hashes, retained evaluations, execution boundaries and publication requirements. No required correction identified."
   ],
   "limitations": [
-    "Static review of the supplied bundle only. Repository hashes, upstream verification, test execution and Windows discovery results remain operator-provided evidence.",
-    "The concurrency guarantee covers garden-state changes after work selection. It does not establish upstream snapshot ancestry, serialize the entire workflow or authenticate manually modified state and journals.",
-    "Previously recorded unrelated open reports remain pending as authorized. Remote CI and publication were outside this review."
+    "This was a tool-free static review. Repository hashes, upstream byte verification, baseline comparisons, test executions and Windows discovery results were supplied evidence and were not independently recomputed or rerun.",
+    "Legacy recovery intentionally retains historical reviewedTree semantics for previously accepted journals.",
+    "The existing unrelated open reports remain pending. This pass does not certify their resolution or constitute a global assessment.",
+    "Receipt recording, remote CI, merge and post-merge synchronization remain outside this review. The pass applies only to the specified digest."
   ],
   "verification": {
     "tests": {
-      "pass": 79,
+      "pass": 82,
       "fail": 0,
       "skip": 0
     },
-    "regressionTestsAdded": 5,
+    "policyTests": {
+      "pass": 16
+    },
+    "regressionTestsAdded": 3,
     "structure": "pass:17 Skills,57 Markdown",
     "state": "pass:42 managed files,21 reports",
     "policy": "valid:18 targets",
@@ -38,10 +42,10 @@
   },
   "maintenance": {
     "kind": "report",
-    "reportId": "3a6a6e24e52c98fd75323e90d6e062c16bc344145b897ffb079ffece1d769ab4",
-    "remainingOpenReports": 16,
-    "resolvedReports": 5,
+    "reportId": "ad643925dee68d7f921a12733b553998714fa7cf6b46ac4591a46b19105c6fe5",
+    "remainingOpenReports": 15,
+    "resolvedReports": 6,
     "reviewedTree": null,
-    "scope": "garden状態に基づくbaseStateDigestを新規planへ必須化し、古い仕事選択からの適用をjournal前に拒否する。旧journalと適用済みplanの互換性を維持。Skills本文・固定snapshot・他レポートは維持。"
+    "scope": "新規review planに生成ファイル・provenanceの変更を含めず、後続改修と全体評価を分離する。記録済み旧review journalは既に受理された内容と評価結果のまま復旧する互換性を維持する。実際の開始時に未完了journalはなく、Skills本文・固定snapshot・他レポートは維持。"
   }
 }

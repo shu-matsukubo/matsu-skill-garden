@@ -3008,13 +3008,14 @@
       "prevention": {
         "kind": "test",
         "reference": "tests/policies.test.mjs",
-        "reason": "既存のpolicy復旧テストを正規の変更経路で維持し、reviewによる生成ファイル変更・provenance変更をjournal作成前に拒否する回帰検査を追加する。日次の評価と改善の分担を機械的に保証する。"
+        "reason": "追加した3回帰テストで、新規reviewの更新・削除・作成・provenanceのみの変更を拒否し、公開対象とjournalを変えないことを検査する。空reviewの課題登録・課題なし認定・中断復旧、旧review journalの書込み前/ファイル後/state後からの正確な復旧と再試行をCIのnpm testで保証する。既存policy復旧テストも正規の変更経路で維持する。"
       },
       "fingerprint": "ad643925dee68d7f921a12733b553998714fa7cf6b46ac4591a46b19105c6fe5",
-      "status": "open",
-      "outcome": null,
+      "status": "resolved",
+      "outcome": "新規review planのoperationsとprovenanceを空に限定し、更新・削除・作成・根拠だけの変更をjournal作成前に拒否する。拒否時にstate・実物・journalが変わらないことを検査した。空reviewによる課題登録と課題なし評価、中断後の復旧と同一plan再試行を維持する。記録済みの旧review journalは既に受け付けた変更として正確に復旧する互換性を保ち、新規planへの分離規則と区別して文書化した。policyの復旧テストは正規のingest経路による改修からpolicyで復元する条件へ変更した。3件の回帰テストを追加し、課題を見つけた評価はreviewedTreeを設定しないことも確認した。",
       "observedTree": "c903edfce2888705bdcf875ec24f1eb2d2e11374",
-      "history": []
+      "history": [],
+      "resolvedTree": "c903edfce2888705bdcf875ec24f1eb2d2e11374"
     },
     {
       "title": "管理中のSkillの欠落を廃止と誤認して登録を解除できる",
@@ -3266,6 +3267,7 @@
     "a406e06616c67422eec352db3eb2dca05a8af2301125962f9a2070d3876d5d6c",
     "761968c37f574ceb8025b91b220e343b0c168499ef2767cf9a2b1201fcd807c2",
     "a269e95f62603fc3de07b2247c1d8f4ea31806cf1ccdb2e62da601d86cd282da",
-    "82d851d1e8786add9575decf45856317d0b90b3a2976c19501347cdd32242fc9"
+    "82d851d1e8786add9575decf45856317d0b90b3a2976c19501347cdd32242fc9",
+    "c3ddbe15d294d8529ce264e32e40c2e7bae05d6acc3a3037310c88d561f9b0f0"
   ]
 }

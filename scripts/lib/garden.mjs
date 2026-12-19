@@ -203,6 +203,7 @@ export function preparePlan(root, plan, recovery = null) {
   const planDigest = objectDigest(plan);
   if (state.applied.includes(planDigest)) return { alreadyApplied: true, planDigest };
   if (!recovery || plan.baseStateDigest !== undefined) check(hash(plan.baseStateDigest, 64) && plan.baseStateDigest === objectDigest(state), 'Invalid or stale plan baseStateDigest; select work again from the latest state');
+  if (!recovery && plan.kind === 'review') check(plan.operations.length === 0 && plan.provenance.length === 0, 'Review plans cannot change generated files or provenance; record a report for subsequent maintenance');
   const next = nextAction(state, plan.snapshot);
   if (plan.kind === 'policy') {
     if (!recovery) check(policyStatus(root).pending.length > 0, 'Policy plan requires a pending policy assessment');
