@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "policyDigest": "0583b5a83ab6d5ed347298771a5059794fa813dcc67054d4bb3a369500242278",
   "scopeDigest": "3677de7cf5aad31cf06ced998ad685bdbb4b66003465c06184eef14aa1fc7278",
-  "evaluatedAt": "2026-12-18T23:10:19.438Z",
+  "evaluatedAt": "2026-12-19T23:01:31.466Z",
   "evaluations": [
     {
       "path": ".agents/skills/maintain-skill-garden",
@@ -12,9 +12,9 @@
     },
     {
       "path": "@maintenance",
-      "digest": "b14e75ef786acf0ee002373815ef8189a554bc59fc83df97a175b69b5be3e14e",
+      "digest": "323638ad88168aaf8ad482af7c412219997ef3dc7f22bda1deec0e911966f896",
       "outcome": "updated",
-      "reason": "次の仕事が返すgarden状態digestを新規planへ保存し、journal作成前に現在状態と照合する。古いsource planと同じtree上のreport変更、欠落・不正な基準を拒否する5件の回帰テストを追加した。適用済み同一planと基準項目のない旧journalの復旧は維持し、既存テストのplanも構築時に基準を捕捉する。機械的に判断できる状態競合をCLI境界で保証し、意味の再評価は保守手順へ置く。原則・モデル選択・共通Skill・外部操作の権限を変更せず、現行2方針の責務分担と参照構造を維持する。変更不要の17対象は同一digestの評価を保持する。"
+      "reason": "新規reviewのoperationsとprovenanceをjournal作成前に拒否し、全体評価と後続改修の責務を実行境界で分けた。3件の回帰テストで更新・削除・作成と根拠のみの変更、空reviewの課題登録/課題なし評価、保存済み旧review journalの各中断段階と同一plan再試行を確認する。既存のpolicy復旧テストは正規のingestからpolicyへ進む経路に修正した。既存journalの記録保全を例外として文書化し、共通Skill・上流根拠・権限や他レポートへ拡張していない。現行2方針の機械保証・責務・参照構造を保ち、変更不要の17対象は同一digestの評価を維持する。"
     },
     {
       "path": "skills/choose-app-notifications",

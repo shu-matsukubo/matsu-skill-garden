@@ -5,7 +5,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { spawnSync } from 'node:child_process';
 import { policyStatus, recordAssessment, requireAssessment } from '../scripts/policies.mjs';
-import { applyPlan, loadGarden, objectDigest, resumePlan, reviewBundle, sha256, validateGarden } from '../scripts/lib/garden.mjs';
+import { applyPlan, loadGarden, objectDigest, preparePlan, repositoryDigest, resumePlan, reviewBundle, sha256, validateGarden } from '../scripts/lib/garden.mjs';
 
 function fixture(t) {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), 'garden-policies-'));
@@ -109,6 +109,67 @@ function seeded(t) {
   f.put('state/garden.json',JSON.stringify({schemaVersion:1,snapshot,managed:{'skills/example/SKILL.md':{digest:sha256('# example\n'),sources:[{id,path:p,blob,digest}]}},reports:[],reviewedTree:null,applied:[]}));
   return {...f,snapshot};
 }
+
+test('new reviews reject file operations and provenance-only changes before creating a journal', t => {
+  const {root,put,assess,snapshot}=seeded(t);
+  const alternative={...snapshot.entries[0],id:'k-alternative',path:'knowledge/principles/alternative.md',blob:'e'.repeat(40),digest:'f'.repeat(64),url:`https://github.com/owner/knowledge/blob/${snapshot.commit}/knowledge/principles/alternative.md`};
+  snapshot.entries.push(alternative);
+  const state=loadGarden(root).state; state.snapshot=snapshot; put('state/garden.json',JSON.stringify(state));
+  recordAssessment(root,assess());
+  const p='skills/example/SKILL.md', original=fs.readFileSync(path.join(root,p));
+  const {id,path:sourcePath,blob,digest}=alternative;
+  const source={id,path:sourcePath,blob,digest};
+  const cases=[
+    {operations:[{path:p,expectedDigest:sha256(original),content:'# Changed\n'}],provenance:[]},
+    {operations:[{path:p,expectedDigest:sha256(original),content:null}],provenance:[]},
+    {operations:[{path:'skills/new/SKILL.md',expectedDigest:null,content:'# New\n'}],provenance:[{path:'skills/new/SKILL.md',sources:[source]}]},
+    {operations:[],provenance:[{path:p,sources:[source]}]}
+  ];
+  const before=repositoryDigest(root), stateBytes=fs.readFileSync(path.join(root,'state/garden.json'));
+  for(const changes of cases) {
+    const plan={schemaVersion:1,baseStateDigest:objectDigest(state),kind:'review',rationale:'Review cannot also implement changes.',snapshot,reviewComplete:true,reports:[],...changes};
+    assert.throws(()=>applyPlan(root,plan),/Review plans cannot change/);
+    assert.deepEqual(repositoryDigest(root),before);
+    assert.deepEqual(fs.readFileSync(path.join(root,'state/garden.json')),stateBytes);
+    assert.deepEqual(fs.readFileSync(path.join(root,p)),original);
+    assert.equal(fs.existsSync(path.join(root,'state/journal.json')),false);
+    assert.equal(fs.existsSync(path.join(root,'skills/new/SKILL.md')),false);
+  }
+});
+
+test('empty reviews record findings or issue-free results and resume without changing generated files', t => {
+  for(const findings of [false,true]) {
+    const {root,assess,snapshot}=seeded(t); recordAssessment(root,assess());
+    const initial=loadGarden(root).state, before=fs.readFileSync(path.join(root,'skills/example/SKILL.md'));
+    const report={title:'Investigate scope',detail:'Review this judgment before changing the Skill.',scope:'skills/example',prevention:{kind:'review',reference:'docs/review.md#meaning',reason:'Meaning needs independent evaluation.'}};
+    const plan={schemaVersion:1,baseStateDigest:objectDigest(initial),kind:'review',rationale:'Record only assessment results.',snapshot,operations:[],provenance:[],reports:findings?[report]:[],reviewComplete:true};
+    assert.throws(()=>applyPlan(root,plan,{afterJournal:()=>{throw new Error('interrupted review');}}),/interrupted review/);
+    assert.equal(resumePlan(root).applied,true);
+    assert.equal(applyPlan(root,plan).alreadyApplied,true);
+    const state=loadGarden(root).state;
+    assert.deepEqual(state.managed,initial.managed);
+    assert.deepEqual(fs.readFileSync(path.join(root,'skills/example/SKILL.md')),before);
+    assert.equal(state.reviewedTree,findings?null:snapshot.tree);
+    assert.equal(state.reports.filter(r=>r.status==='open').length,findings?1:0);
+  }
+});
+
+test('previously saved mutating review journals retain exact recovery and applied retry compatibility', t => {
+  for(const phase of ['journal','files','state']) {
+    const {root,put,assess,snapshot}=seeded(t); recordAssessment(root,assess());
+    const current=loadGarden(root);
+    const legacy={schemaVersion:1,baseStateDigest:objectDigest(current.state),kind:'review',rationale:'Previously accepted review journal.',snapshot,operations:[{path:'skills/example/SKILL.md',expectedDigest:sha256('# example\n'),content:'# legacy\n'}],provenance:[],reports:[],reviewComplete:true};
+    const journal=preparePlan(root,legacy,{...current,journal:null});
+    put('state/journal.json',JSON.stringify(journal));
+    if(phase!=='journal')put('skills/example/SKILL.md','# legacy\n');
+    if(phase==='state')put('state/garden.json',JSON.stringify(journal.targetState));
+    assert.equal(resumePlan(root).applied,true);
+    assert.deepEqual(loadGarden(root).state,journal.targetState);
+    assert.equal(fs.readFileSync(path.join(root,'skills/example/SKILL.md'),'utf8'),'# legacy\n');
+    assert.equal(applyPlan(root,legacy).alreadyApplied,true);
+    assert.equal(fs.existsSync(path.join(root,'state/journal.json')),false);
+  }
+});
 
 test('policy paths cannot enter generated operations through casing or new resources', t => {
   const {root,snapshot}=seeded(t);
@@ -219,7 +280,8 @@ test('noncanonical Skill names and short-name aliases cannot enter plans or mana
 test('restoring assessed bytes cannot invalidate recovery of an interrupted policy journal', t => {
   const {root,assess,snapshot}=seeded(t);
   recordAssessment(root,assess());
-  const change={schemaVersion:1,baseStateDigest:objectDigest(loadGarden(root).state),kind:'review',rationale:'Evaluate source and update a generated skill.',snapshot,operations:[{path:'skills/example/SKILL.md',expectedDigest:sha256('# example\n'),content:'# intermediate\n'}],provenance:[],reviewComplete:true};
+  const changedSnapshot={...snapshot,tree:'e'.repeat(40)};
+  const change={schemaVersion:1,baseStateDigest:objectDigest(loadGarden(root).state),kind:'ingest',rationale:'Update a generated skill through new source work.',snapshot:changedSnapshot,operations:[{path:'skills/example/SKILL.md',expectedDigest:sha256('# example\n'),content:'# intermediate\n'}],provenance:[]};
   applyPlan(root,change);
   assert.equal(policyStatus(root).valid,false);
   const restore={...change,baseStateDigest:objectDigest(loadGarden(root).state),kind:'policy',rationale:'Restore content that already satisfied the policy.',reviewComplete:undefined,operations:[{path:'skills/example/SKILL.md',expectedDigest:sha256('# intermediate\n'),content:'# example\n'}]};
