@@ -3024,13 +3024,14 @@
       "prevention": {
         "kind": "test",
         "reference": "tests/local-skills.test.mjs",
-        "reason": "現在は正本ルートの欠落とリンク衝突を検査している。正本ルートが残り、管理中の入口だけが欠落した場合と、正式な廃止後の正常な解除を区別するWindowsテストを追加する。"
+        "reason": "追加した7回帰テストで管理中入口・正本入力の欠落時にリンクと認識起動を変更しないこと、宣言一覧不一致をPowerShellが拒否すること、正式な廃止・改名と管理外保護、宣言済みの認識期待が欠落時にも縮まないこと、有効なcountというSkill名と非同期中の呼出元配列変更を検査する。Windowsのjunction-sync CIでも実行し、実環境のCodex認識は同期時のforceReloadで別途検証する。"
       },
       "fingerprint": "5de0ff87744a2f8232d078dd4213523e171287ebcd336354568240412ab74f2d",
-      "status": "open",
-      "outcome": null,
+      "status": "resolved",
+      "outcome": "設定済みWindowsワークスペースの同期前にstate/garden.jsonと方針設定の存在、管理ファイル/出典の整合を検証し、管理対象と方針Skillから期待する名前を決める。実在入口との一致を確認してから同じ期待一覧をPowerShellと認識確認へ渡す。管理中の入口や正本が欠けた場合はリンク変更・認識起動前に停止する。PowerShellも宣言一覧との差分を変更前に検査し、認識確認は起動前と応答時に期待を縮めず検査する。宣言配列のLengthで件数を比較し、有効なcountというSkill名も許容する。非同期認識確認では検証済み一覧の私有コピーを保持し、呼出元による配列変更の影響を受けない。正式にstateから除いたSkillの解除・改名と、管理外ディレクトリ/リンク・正本文書の保護を維持した。7件の回帰テストを追加し、実際のユーザー登録先を破損させず独立したWindows fixtureで修正前の誤解除と認識の偽成功を再現した。",
       "observedTree": "c903edfce2888705bdcf875ec24f1eb2d2e11374",
-      "history": []
+      "history": [],
+      "resolvedTree": "c903edfce2888705bdcf875ec24f1eb2d2e11374"
     },
     {
       "title": "保存済みの方針評価に重複や対象外の記録があっても検査を通過する",
@@ -3268,6 +3269,7 @@
     "761968c37f574ceb8025b91b220e343b0c168499ef2767cf9a2b1201fcd807c2",
     "a269e95f62603fc3de07b2247c1d8f4ea31806cf1ccdb2e62da601d86cd282da",
     "82d851d1e8786add9575decf45856317d0b90b3a2976c19501347cdd32242fc9",
-    "c3ddbe15d294d8529ce264e32e40c2e7bae05d6acc3a3037310c88d561f9b0f0"
+    "c3ddbe15d294d8529ce264e32e40c2e7bae05d6acc3a3037310c88d561f9b0f0",
+    "678fbbfec403baba7dafd0aa79932b2bf3d85577c6aa43fb81af7312bf3ff8d5"
   ]
 }
