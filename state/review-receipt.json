@@ -1,51 +1,68 @@
 {
   "schemaVersion": 1,
-  "digest": "00009e4f6b7f70eb81d1340e8a92a55840115a1ad2911ffa2c21ccb8d8dd625f",
+  "digest": "b532aa2b67f0972354c3f5df8a96da1600dc846c23bd3d642a80f1feb1bcffc4",
   "result": "pass",
   "independent": true,
-  "reviewer": "isolated-codex:01a2908c-24f9-7491-ae6d-91a07cf964e9",
-  "evidence": "公開対象78ファイルと引用中の現行principle78件を、別プロセスのホストread-only・approval neverで全体レビューした。新規reviewの変更拒否、空reviewの評価・課題記録、保存済み旧journalの正確な復旧、正規のpolicy復旧テストと状態記録を確認して当該最終digestがpass。結果は.garden-cache/dec20-review-result.json、実行記録はdec20-review-events.jsonl。出典は固定commitのGit blob/SHA-256/metadata照合済み。",
-  "reviewedAt": "2026-12-19T23:05:45.555Z",
+  "reviewer": "isolated-codex:01a295cd-6de4-71f3-83ed-042ba9c98eff",
+  "evidence": "公開対象78ファイルと引用中の現行principle78件を別プロセスのホストread-only・approval neverで全体レビューした。初回指摘R1(countという有効なSkill名によるPowerShell件数衝突)とR2(非同期中の呼出元配列変更による期待縮小)を修正し、7件の回帰テストへ反映した。変更6ファイルの全文と同一性を検証した旧新の完全inventory、同一出典、および関連する未変更実装を独立再レビューし最終digestがpass。結果は.garden-cache/dec21-review-result.json、初回はdec21-review-v1-result.json、各events.jsonlで追跡する。出典は固定commitのGit blob/SHA-256/metadata照合済み。",
+  "reviewedAt": "2026-12-20T23:34:14.595Z",
   "model": "gpt-6.3-astra",
   "reasoning": "high",
   "sandbox": "read-only",
   "approvalPolicy": "never",
+  "reviewChain": [
+    {
+      "reviewer": "isolated-codex:01a295c4-976e-7341-a53c-254ffbe8f009",
+      "digest": "3e33fcd643bbcb22d51c64b1516de772c08db1f5893f7e1303db962ca47416d9",
+      "result": "changes_required",
+      "requiredFindings": [
+        "R1",
+        "R2"
+      ]
+    },
+    {
+      "reviewer": "isolated-codex:01a295cd-6de4-71f3-83ed-042ba9c98eff",
+      "digest": "b532aa2b67f0972354c3f5df8a96da1600dc846c23bd3d642a80f1feb1bcffc4",
+      "result": "pass",
+      "scope": "Full content of six changed files plus hash-verified unchanged full inventory/source chain and relevant unchanged implementation"
+    }
+  ],
   "coverage": [
-    "Reviewed all 78 supplied publishable files and 78 cited principle bodies, including the maintenance procedures, shared Skills, provenance, state, tests and CI configuration.",
-    "Confirmed that new review plans reject nonempty operations or provenance before journal creation, while preserving exact applied retries and existing validation checks.",
-    "Traced saved journal reconstruction and recovery through all three interruption phases. The documented legacy exception preserves previously accepted targets without opening a new CLI mutation path.",
-    "Reviewed regression coverage for updates, deletions, creations, provenance-only changes, unchanged state on rejection, empty reviews, findings, recovery and retries. The revised policy recovery fixture uses ingest followed by policy restoration.",
-    "Confirmed that the supplied changes resolve only report ad643925dee68d7f921a12733b553998714fa7cf6b46ac4591a46b19105c6fe5. The final state retains 15 open reports, 6 resolved reports, a null reviewedTree and 42 managed files.",
-    "Reviewed the maintenance assessment update, unchanged policy and scope hashes, retained evaluations, execution boundaries and publication requirements. No required correction identified."
+    "Compared both 78-file inventories against the prior complete review and examined all six changed files. The remaining 72 file digests match.",
+    "R1 resolved. PowerShell checks the validated declaration array's Length independently of hashtable keys. The Windows regression covers both successful synchronization with a Skill named count and rejection after its entry disappears, preserving the junction, timestamp and source notes.",
+    "R2 resolved. Discovery resolves the source and captures a separate validated names array before spawning Codex. Response verification retains that inventory. The fake-RPC regression exercises caller mutation and source loss while discovery is pending.",
+    "Reviewed command-prefix copying, argument validation and direct spawning without a shell. Wrapper arguments precede app-server and --stdio. Default and injectable string execution remain compatible.",
+    "Traced configured synchronization through canonical inventory validation, link preflight, retirement, rename, unmanaged-entry protection and discovery verification. Found no material regression.",
+    "Checked the selected report resolution, seven regression tests, documentation and maintenance assessment against the supplied review chain. The preserved snapshot, provenance, other reports and unchanged Skill inventory remain consistent with the approved scope."
   ],
   "limitations": [
-    "This was a tool-free static review. Repository hashes, upstream byte verification, baseline comparisons, test executions and Windows discovery results were supplied evidence and were not independently recomputed or rerun.",
-    "Legacy recovery intentionally retains historical reviewedTree semantics for previously accepted journals.",
-    "The existing unrelated open reports remain pending. This pass does not certify their resolution or constitute a global assessment.",
-    "Receipt recording, remote CI, merge and post-merge synchronization remain outside this review. The pass applies only to the specified digest."
+    "Static re-review using the supplied evidence and prior complete review. I did not independently recompute hashes, reread omitted unchanged files, rerun tests or perform live Codex discovery.",
+    "The supplied Windows test results and recognition of 16 shared Skills were treated as execution evidence.",
+    "Manual linking without a declared inventory retains its documented source-based behavior. Broader missing-state validation remains a separate open report.",
+    "Receipt creation, publication, current-head remote CI, merge and post-merge synchronization remain pending and are outside this review."
   ],
   "verification": {
     "tests": {
-      "pass": 82,
+      "pass": 89,
       "fail": 0,
       "skip": 0
     },
-    "policyTests": {
-      "pass": 16
+    "localSkillsTests": {
+      "pass": 15
     },
-    "regressionTestsAdded": 3,
+    "regressionTestsAdded": 7,
     "structure": "pass:17 Skills,57 Markdown",
     "state": "pass:42 managed files,21 reports",
     "policy": "valid:18 targets",
-    "localDiscovery": "16 shared Skills actually recognized",
+    "localDiscovery": "16 shared Skills actually recognized using final explicit expected-names protocol",
     "fixedCurrentSources": "78 cited principles verified at the fixed snapshot"
   },
   "maintenance": {
     "kind": "report",
-    "reportId": "ad643925dee68d7f921a12733b553998714fa7cf6b46ac4591a46b19105c6fe5",
-    "remainingOpenReports": 15,
-    "resolvedReports": 6,
+    "reportId": "5de0ff87744a2f8232d078dd4213523e171287ebcd336354568240412ab74f2d",
+    "remainingOpenReports": 14,
+    "resolvedReports": 7,
     "reviewedTree": null,
-    "scope": "新規review planに生成ファイル・provenanceの変更を含めず、後続改修と全体評価を分離する。記録済み旧review journalは既に受理された内容と評価結果のまま復旧する互換性を維持する。実際の開始時に未完了journalはなく、Skills本文・固定snapshot・他レポートは維持。"
+    "scope": "設定済み自動同期は管理状態と方針設定から期待一覧を決め、入口欠落や正本入力消失時にリンクを変更しない。認識API/CLIは期待一覧を必須とし私有コピーを保持する。汎用リンク処理の手動source宣言を除き、自動同期は常に同じ宣言一覧を渡す。Skills本文・固定snapshot・他レポートは維持。"
   }
 }

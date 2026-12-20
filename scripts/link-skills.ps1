@@ -2,7 +2,8 @@ param(
     [string]$Destination = 'C:\Users\docha\.codex\skills',
     [string]$Source = (Join-Path (Split-Path -Parent $PSScriptRoot) 'skills'),
     [ValidateSet('SymbolicLink', 'Junction')]
-    [string]$LinkType = 'Junction'
+    [string]$LinkType = 'Junction',
+    [string]$ExpectedNamesJson
 )
 $ErrorActionPreference = 'Stop'
 function FullPath([string]$Value) {
@@ -31,6 +32,16 @@ if ($destinationPath -eq $sharedRoot -or $destinationPath.StartsWith($sharedRoot
     throw 'Source and destination must be separate directory trees'
 }
 $skills = @(Get-ChildItem -LiteralPath $sharedRoot -Directory -Force | Where-Object { Test-Path -LiteralPath (Join-Path $_.FullName 'SKILL.md') -PathType Leaf })
+if ($PSBoundParameters.ContainsKey('ExpectedNamesJson')) {
+    $declared = ConvertFrom-Json -InputObject $ExpectedNamesJson -NoEnumerate
+    if ($declared -isnot [Array]) { throw 'Invalid declared Skill inventory' }
+    $expected = @{}
+    foreach ($name in $declared) {
+        if ($name -isnot [string] -or $name -cnotmatch '^[a-z0-9]+(-[a-z0-9]+)*$' -or $expected.ContainsKey($name)) { throw 'Invalid or duplicate declared Skill inventory name' }
+        $expected[$name] = $true
+    }
+    if ($skills.Count -ne $declared.Length -or @($skills | Where-Object { -not $expected.ContainsKey($_.Name) }).Count -ne 0) { throw 'Source Skill inventory differs from declared inventory' }
+}
 $planned = @(); $retired = @(); $names = @{}
 foreach ($skill in $skills) {
     if ($skill.LinkType -or $skill.Name -cnotmatch '^[a-z0-9]+(-[a-z0-9]+)*$' -or (Get-Item -LiteralPath (Join-Path $skill.FullName 'SKILL.md') -Force).LinkType) { throw "Invalid source skill: $($skill.FullName)" }

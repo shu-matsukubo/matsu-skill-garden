@@ -8,9 +8,21 @@ import { fileURLToPath } from 'node:url';
 const normalized = p => process.platform === 'win32' ? path.resolve(p).toLowerCase() : path.resolve(p);
 const inSource = (source, filename) => normalized(filename).startsWith(normalized(source) + path.sep);
 
-export function verifyDiscovery(source, response) {
+function expectedSkills(source, expectedNames) {
+  const actual = fs.readdirSync(source, { withFileTypes: true }).filter(e => e.isDirectory() && fs.existsSync(path.join(source, e.name, 'SKILL.md'))).map(e => e.name);
+  const names = expectedNames;
+  if (!Array.isArray(names) || [...names].some(name => typeof name !== 'string' || !/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(name)) || new Set(names).size !== names.length) throw new Error('Invalid expected Skill names inventory');
+  if (actual.length !== names.length || names.some(name => !actual.includes(name))) throw new Error('Source Skill inventory does not match expected names');
+  return names.map(name => {
+    const filename = path.join(source, name, 'SKILL.md');
+    if (!fs.statSync(filename).isFile()) throw new Error(`Expected Skill entry is not a file: ${name}`);
+    return { name, path: fs.realpathSync(filename) };
+  });
+}
+
+export function verifyDiscovery(source, response, expectedNames) {
   source = fs.realpathSync(source);
-  const expected = fs.readdirSync(source, { withFileTypes: true }).filter(e => e.isDirectory() && fs.existsSync(path.join(source, e.name, 'SKILL.md'))).map(e => ({ name: e.name, path: fs.realpathSync(path.join(source, e.name, 'SKILL.md')) }));
+  const expected = expectedSkills(source, expectedNames);
   if (!Array.isArray(response?.data) || response.data.length !== 1 || !Array.isArray(response.data[0].skills) || !Array.isArray(response.data[0].errors)) throw new Error('Invalid Codex skills/list response');
   const { skills, errors } = response.data[0];
   if (errors.some(e => typeof e.path === 'string' && inSource(source, e.path))) throw new Error('Codex could not load a managed Skill');
@@ -20,10 +32,15 @@ export function verifyDiscovery(source, response) {
   return { verified: true, recognized: expected.map(e => e.name), stale: [] };
 }
 
-export async function verifyLocalSkills(source, executable = process.platform === 'win32' ? 'codex.exe' : 'codex') {
+export async function verifyLocalSkills(source, executable = process.platform === 'win32' ? 'codex.exe' : 'codex', expectedNames) {
+  source = fs.realpathSync(source);
+  const names = expectedSkills(source, expectedNames).map(entry => entry.name);
+  // A command prefix supports executable wrappers and portable local RPC fixtures without a shell.
+  const command = Array.isArray(executable) ? [...executable] : [executable];
+  if (!command.length || !command[0] || command.some(arg => typeof arg !== 'string')) throw new Error('Invalid Codex command');
   // A fresh cwd outside the repo proves user-scope discovery rather than project discovery.
   const probe = fs.mkdtempSync(path.join(os.tmpdir(), 'garden-skills-discovery-'));
-  const child = spawn(executable, ['app-server', '--stdio'], { windowsHide: true, stdio: ['pipe', 'pipe', 'pipe'] });
+  const child = spawn(command[0], [...command.slice(1), 'app-server', '--stdio'], { windowsHide: true, stdio: ['pipe', 'pipe', 'pipe'] });
   let buffer = '', sequence = 0;
   const pending = new Map();
   const fail = error => { for (const promise of pending.values()) promise.reject(error); pending.clear(); };
@@ -54,7 +71,7 @@ export async function verifyLocalSkills(source, executable = process.platform ==
   try {
     await request('initialize', { clientInfo: { name: 'garden_skill_sync', version: '1.0.0' } });
     child.stdin.write(JSON.stringify({ method: 'initialized' }) + '\n');
-    return verifyDiscovery(source, await request('skills/list', { cwds: [probe], forceReload: true }));
+    return verifyDiscovery(source, await request('skills/list', { cwds: [probe], forceReload: true }), names);
   } finally {
     clearTimeout(timer); child.stdin.end(); child.kill();
     fs.rmdirSync(probe);
@@ -63,7 +80,7 @@ export async function verifyLocalSkills(source, executable = process.platform ==
 
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
   try {
-    if (process.argv.length !== 4 || process.argv[2] !== '--source') throw new Error('Usage: verify-local-skills.mjs --source DIR');
-    console.log(JSON.stringify(await verifyLocalSkills(path.resolve(process.argv[3]))));
+    if (process.argv.length !== 6 || process.argv[2] !== '--source' || process.argv[4] !== '--expected-names') throw new Error('Usage: verify-local-skills.mjs --source DIR --expected-names JSON_ARRAY');
+    console.log(JSON.stringify(await verifyLocalSkills(path.resolve(process.argv[3]), undefined, JSON.parse(process.argv[5]))));
   } catch (error) { console.error(JSON.stringify({ error: error.message })); process.exitCode = 1; }
 }
