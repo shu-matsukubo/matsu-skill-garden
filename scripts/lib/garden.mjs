@@ -28,7 +28,7 @@ export function safePath(root, relative) {
   return current;
 }
 
-function atomicWrite(root, relative, content, hooks = {}) {
+function atomicWrite(root, relative, content, hooks = {}, createOnly = false) {
   const target = safePath(root, relative);
   fs.mkdirSync(path.dirname(target), { recursive: true });
   // A hard stop may leave this file behind; runtime cache is never published or reviewed.
@@ -37,11 +37,14 @@ function atomicWrite(root, relative, content, hooks = {}) {
   fs.mkdirSync(path.dirname(temp), { recursive: true });
   fs.writeFileSync(temp, content, { flag: 'wx' });
   hooks.afterTempWrite?.({ path: relative, tempPath });
-  fs.renameSync(safePath(root, tempPath), safePath(root, relative));
+  if (createOnly) {
+    fs.linkSync(safePath(root, tempPath), safePath(root, relative));
+    fs.unlinkSync(safePath(root, tempPath));
+  } else fs.renameSync(safePath(root, tempPath), safePath(root, relative));
 }
 
-function atomicJson(root, relative, value, hooks = {}) {
-  atomicWrite(root, relative, `${JSON.stringify(value, null, 2)}\n`, hooks);
+function atomicJson(root, relative, value, hooks = {}, createOnly = false) {
+  atomicWrite(root, relative, `${JSON.stringify(value, null, 2)}\n`, hooks, createOnly);
 }
 
 export function withLock(root, callback) {
@@ -104,16 +107,46 @@ export function nextAction(state, snapshot, journal = null) {
 
 const manifestDigest = snapshot => objectDigest(snapshot.entries.map(({ url, ...entry }) => entry).sort((a, b) => a.path.localeCompare(b.path)));
 
-export function loadGarden(root) {
+function gardenConfig(root) {
   const config = readJson(safePath(root, 'config/garden.json'));
-  check(config.schemaVersion === 1 && /^[\w.-]+\/[\w.-]+$/.test(config.repository) && /^[\w/-]+$/.test(config.ref) && config.knowledgePath === 'knowledge', 'Invalid garden config');
-  const stateFile = safePath(root, 'state/garden.json');
-  const state = fs.existsSync(stateFile) ? readJson(stateFile) : emptyState();
-  check(state.schemaVersion === 1 && state.managed && Array.isArray(state.reports) && Array.isArray(state.applied), 'Invalid garden state');
-  if (state.snapshot) validateSnapshot(state.snapshot, config);
+  check(config?.schemaVersion === 1 && nonempty(config.repository) && nonempty(config.ref) && /^[\w.-]+\/[\w.-]+$/.test(config.repository) && /^[\w/-]+$/.test(config.ref) && config.knowledgePath === 'knowledge', 'Invalid garden config');
+  return config;
+}
+
+export function initializeGarden(root, hooks = {}) {
+  gardenConfig(root);
+  for (const entry of fs.readdirSync(root)) if (['skills', 'state'].includes(entry.toLowerCase())) check(entry === entry.toLowerCase(), `Noncanonical garden root: ${entry}`);
+  check(!fs.lstatSync(safePath(root, 'state/garden.json'), { throwIfNoEntry: false }), 'Garden state already exists; initialization cannot reset it');
+  check(!fs.lstatSync(safePath(root, 'state/journal.json'), { throwIfNoEntry: false }), 'Resume or restore the existing journal before initialization');
+  check(!fs.lstatSync(safePath(root, 'state/review-receipt.json'), { throwIfNoEntry: false }), 'Existing garden receipt; restore missing state instead of initializing');
+  const authored = policyConfig(root)?.policySkills ?? [];
+  const inventory = repositoryInventory(root);
+  check(!inventory.some(f => f.path.startsWith('state/') || (f.path.startsWith('skills/') && !authored.some(prefix => f.path.startsWith(`${prefix}/`)))), 'Existing garden files; restore missing state instead of initializing');
+  atomicJson(root, 'state/garden.json', emptyState(), hooks, true);
+  return { initialized: true };
+}
+
+export function loadGarden(root) {
+  const config = gardenConfig(root);
   const journalFile = safePath(root, 'state/journal.json');
   const journal = fs.existsSync(journalFile) ? readJson(journalFile) : null;
-  return { config, state, journal };
+  const stateFile = safePath(root, 'state/garden.json');
+  const stateEntry = fs.lstatSync(stateFile, { throwIfNoEntry: false });
+  const stateMissing = !stateEntry;
+  let state;
+  if (stateEntry) {
+    check(stateEntry.isFile(), 'Garden state must be a regular file');
+    state = readJson(stateFile);
+  }
+  else {
+    // Old first-ingest journals could predate the first state write. Recovery verifies the entire journal before writing.
+    const initial = emptyState(), digest = objectDigest(initial);
+    check(journal?.plan?.kind === 'ingest' && journal.baseState && journal.baseStateDigest === digest && objectDigest(journal.baseState) === digest, 'Missing garden state; restore state/garden.json, or explicitly init a new empty garden');
+    state = initial;
+  }
+  check(state.schemaVersion === 1 && state.managed && Array.isArray(state.reports) && Array.isArray(state.applied), 'Invalid garden state');
+  if (state.snapshot) validateSnapshot(state.snapshot, config);
+  return { config, state, journal, stateMissing };
 }
 
 const fileDigest = filename => fs.existsSync(filename) ? (check(fs.statSync(filename).isFile(), 'Expected regular file'), sha256(fs.readFileSync(filename))) : null;
@@ -275,7 +308,7 @@ export function applyPlan(root, plan, hooks = {}) {
 }
 
 export function resumePlan(root, hooks = {}) {
-  const { config, state, journal } = loadGarden(root);
+  const { config, state, journal, stateMissing } = loadGarden(root);
   check(journal && journal.schemaVersion === 1 && journal.planDigest === objectDigest(journal.plan), 'Missing or corrupt journal');
   check(journal.baseStateDigest === objectDigest(journal.baseState), 'Corrupt journal base state');
   const reconstructed = preparePlan(root, journal.plan, { config, state: journal.baseState, journal: null });
@@ -298,7 +331,7 @@ export function resumePlan(root, hooks = {}) {
     else atomicWrite(root, operation.path, operation.content, hooks);
     hooks.afterOperation?.(operation);
   }
-  atomicJson(root, 'state/garden.json', journal.targetState, hooks);
+  atomicJson(root, 'state/garden.json', journal.targetState, hooks, stateMissing);
   hooks.afterState?.();
   fs.unlinkSync(safePath(root, 'state/journal.json'));
   return { applied: true, planDigest: journal.planDigest, kind: journal.plan.kind };

@@ -16,6 +16,7 @@ function fixture(t) {
   put('.agents/skills/maintain/SKILL.md', '# Maintain\n');
   put('scripts/maintain.mjs', '// original\n');
   put('config/garden.json', JSON.stringify({schemaVersion:1, repository:'owner/knowledge', ref:'main', knowledgePath:'knowledge'}));
+  put('state/garden.json', JSON.stringify({schemaVersion:1,snapshot:null,managed:{},reports:[],reviewedTree:null,applied:[]}));
   const assess = () => {
     const s = policyStatus(root);
     return {schemaVersion:1,policyDigest:s.policyDigest,scopeDigest:s.scopeDigest,evaluations:s.targets.map(target => ({...target,outcome:'unchanged',reason:'The current scope and execution boundary already meet the policy.'}))};

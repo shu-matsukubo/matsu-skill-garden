@@ -5,7 +5,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { spawnSync } from 'node:child_process';
 import { anchors, checkSkills } from '../scripts/check-skills.mjs';
-import { applyPlan, loadGarden, objectDigest, sha256, validateGarden } from '../scripts/lib/garden.mjs';
+import { applyPlan, initializeGarden, loadGarden, objectDigest, sha256, validateGarden } from '../scripts/lib/garden.mjs';
 
 const skill = body => `---\nname: example\ndescription: Use the example skill when this concrete task is requested.\n---\n\n# Example\n\n${body}\n`;
 function fixture(t, body = '[Details](references/details.md#current-scope)') {
@@ -62,6 +62,7 @@ test('demoting the sole principle can remove a whole skill without an empty-dire
   fs.mkdirSync(path.join(root, 'config'));
   const config = { schemaVersion: 1, repository: 'owner/knowledge', ref: 'main', knowledgePath: 'knowledge' };
   fs.writeFileSync(path.join(root, 'config/garden.json'), JSON.stringify(config));
+  initializeGarden(root);
   const source = { id: 'k-one', type: 'principle', title: 'A current principle', path: 'knowledge/principles/k-one.md', blob: '1'.repeat(40), digest: '2'.repeat(64), url: `https://github.com/${config.repository}/blob/${'c'.repeat(40)}/knowledge/principles/k-one.md` };
   const snapshot = { schemaVersion: 1, repository: config.repository, commit: 'c'.repeat(40), tree: 'a'.repeat(40), entries: [source] };
   const content = skill('A usable instruction.'), filename = 'skills/example/SKILL.md';

@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "policyDigest": "0583b5a83ab6d5ed347298771a5059794fa813dcc67054d4bb3a369500242278",
   "scopeDigest": "3677de7cf5aad31cf06ced998ad685bdbb4b66003465c06184eef14aa1fc7278",
-  "evaluatedAt": "2026-12-22T10:28:04.554Z",
+  "evaluatedAt": "2026-12-22T23:21:36.656Z",
   "evaluations": [
     {
       "path": ".agents/skills/maintain-skill-garden",
@@ -12,9 +12,9 @@
     },
     {
       "path": "@maintenance",
-      "digest": "6005579a3e600b6f0fb434257cf864111a6a1bc8b40eaf4a13bb31a1b3666f4c",
+      "digest": "85e7cddb20a84e5cd25112a90dc831d4ac3f1291cfa1763a469dee9b5460da05",
       "outcome": "updated",
-      "reason": "保存済み評価の読戻しとrecordAssessmentで同じ検査を使い、記録の重複・不足・対象外・不正形式と方針/範囲の失効を全件未評価とする。対象集合が正しい場合の個別digest・結論・理由の不備はその対象だけを未評価とし、順序非依存と有効評価による修復を維持する。4件の回帰テストを追加し、修正前に3件の失敗と既存の部分失効1件の成功を確認した。CLI検査と次のpolicy選択、通常source plan拒否、既存のjournal回復・適用済み再試行も検査した。判断可能な条件をテストと既存CIで保証し、共通Skill・正本方針・権限・他reportは変更しない。設計と日本語の現行方針に沿い、17対象は同一digestの評価を維持する。"
+      "reason": "管理状態の読込を必須にし、検証・レビュー入力生成・通常保守が欠落を空状態に変えない。新規構築だけのinitを分離し、既存状態・journal・receipt・保存状態や思想Skillファイルがあれば初期化を拒否する。方針Skillのみの新規構成、初回ingest、全Skill撤回、旧初回journalの完全検証による復旧を維持した。garden設定があればSkill検査もREADMEの偶然のリンクによらず欠落を検出する。15回帰テストを追加し、3件の欠落再現は修正前に失敗した。独立レビューR1/R2/R3も反映し、rootと方針パスの表記を厳密に確認し、linkによる原子的な新規配置で復元状態を上書きせず、repository/refを文字列として検証する。リンク切れのjournal/receiptも存在として拒否する。再レビューR4/R5/R6に従い、旧初回journalでも真の欠落をlstatで区別して原子的な新規配置を使い、復元状態とjournalを保護する。方針パスは文字列を必須にし、Skill検査の状態有無は一回で判定して読込失敗を検出する。初期構築fixtureを明示初期化に合わせ、状態不変と復旧・権限境界を検査する。設計と日本語の現行方針に沿って機械保証を優先し、17対象の同一digest評価と共通Skill・方針・上流・他reportは維持する。"
     },
     {
       "path": "skills/choose-app-notifications",
