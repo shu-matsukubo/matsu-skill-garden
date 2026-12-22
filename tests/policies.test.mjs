@@ -79,6 +79,73 @@ test('journal recovery outranks policy reevaluation without requiring network or
   assert.equal(JSON.parse(cli.stdout).kind, 'resume');
 });
 
+test('saved evaluation inventories reject duplicates and unknown targets just as recording does', t => {
+  const {root,put,assess}=fixture(t);
+  const good=assess(); recordAssessment(root,good);
+  for(const mutate of [
+    a=>a.evaluations.push({...a.evaluations[0]}),
+    a=>a.evaluations.push({...a.evaluations[0],outcome:'rejected',reason:'Conflicts with the first record.'}),
+    a=>{a.evaluations[0]={...a.evaluations[1]};},
+    a=>a.evaluations.push({...a.evaluations[0],path:'skills/unknown'}),
+    a=>{a.evaluations[0].path='skills/unknown';},
+    a=>a.evaluations.pop()
+  ]) {
+    const input=structuredClone(good); mutate(input);
+    assert.throws(()=>recordAssessment(root,input));
+    put('state/policy-assessment.json',JSON.stringify(input));
+    const status=policyStatus(root);
+    assert.equal(status.valid,false);
+    assert.deepEqual(status.pending,status.targets);
+    assert.throws(()=>requireAssessment(root),/assessment required/);
+    assert.deepEqual(JSON.parse(fs.readFileSync(path.join(root,'state/policy-assessment.json'))),input);
+  }
+  assert.equal(recordAssessment(root,{...good,evaluations:[...good.evaluations].reverse()}).valid,true);
+});
+
+test('malformed saved evaluation records fail closed without a reader type error and can be repaired', t => {
+  const {root,put,assess}=fixture(t); const good=assess();
+  for(const input of [null,[],{...good,evaluations:null},{...good,evaluations:{}},{...good,evaluations:[null,...good.evaluations.slice(1)]},{...good,evaluations:[[],...good.evaluations.slice(1)]},{...good,evaluations:[{...good.evaluations[0],path:17},...good.evaluations.slice(1)]}]) {
+    put('state/policy-assessment.json',JSON.stringify(input));
+    assert.throws(()=>recordAssessment(root,input));
+    const status=policyStatus(root);
+    assert.equal(status.valid,false);assert.deepEqual(status.pending,status.targets);
+    assert.throws(()=>requireAssessment(root),/assessment required/);
+    assert.equal(recordAssessment(root,structuredClone(good)).valid,true);
+  }
+});
+
+test('an invalid individual evaluation retains partial pending and writer-reader agreement', t => {
+  const {root,put,assess}=fixture(t);const good=assess();
+  for(const change of [{digest:'old'},{outcome:'rejected'},{reason:' '},{reason:null}]) {
+    const input=structuredClone(good);Object.assign(input.evaluations[1],change);
+    put('state/policy-assessment.json',JSON.stringify(input));
+    assert.deepEqual(policyStatus(root).pending.map(t=>t.path),[good.evaluations[1].path]);
+    assert.throws(()=>recordAssessment(root,input));
+    assert.throws(()=>requireAssessment(root),/assessment required/);
+  }
+  for(const change of [{schemaVersion:2},{policyDigest:'old'},{scopeDigest:'old'}]) {
+    put('state/policy-assessment.json',JSON.stringify({...good,...change}));
+    const status=policyStatus(root);assert.deepEqual(status.pending,status.targets);
+  }
+});
+
+test('persisted duplicate evaluations stop CLI gates and select policy before source work', t => {
+  const {root,put,assess,snapshot}=seeded(t);const good=assess();
+  const input=structuredClone(good);input.evaluations.push({...input.evaluations[0]});
+  put('state/policy-assessment.json',JSON.stringify(input));
+  for(const [script,args] of [['scripts/policies.mjs',['check']],['scripts/garden.mjs',['validate','--root',root]]]) {
+    const cli=spawnSync(process.execPath,[path.resolve(script),...args],{cwd:root,encoding:'utf8'});
+    assert.equal(cli.status,1,cli.stdout);assert.match(cli.stderr,/assessment required/);
+  }
+  const next=spawnSync(process.execPath,[path.resolve('scripts/garden.mjs'),'next','--root',root],{cwd:root,encoding:'utf8'});
+  assert.equal(next.status,0,next.stderr);assert.equal(JSON.parse(next.stdout).kind,'policy');
+  const plan={schemaVersion:1,baseStateDigest:objectDigest(loadGarden(root).state),kind:'review',rationale:'Invalid assessment must not allow source work.',snapshot,operations:[],provenance:[],reports:[],reviewComplete:true};
+  assert.throws(()=>applyPlan(root,plan),/policy assessment required/);
+  assert.equal(fs.existsSync(path.join(root,'state/journal.json')),false);
+  assert.equal(recordAssessment(root,good).valid,true);
+  assert.equal(requireAssessment(root).valid,true);
+});
+
 test('policy plans preserve source snapshot and reports and recover partial writes', t => {
   const { root, put } = fixture(t);
   const commit = 'a'.repeat(40);

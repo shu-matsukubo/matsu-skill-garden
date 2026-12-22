@@ -1,68 +1,56 @@
 {
   "schemaVersion": 1,
-  "digest": "b532aa2b67f0972354c3f5df8a96da1600dc846c23bd3d642a80f1feb1bcffc4",
+  "digest": "ba1891715c8c4701610935c3652937b4e5e81ac3e2c56a497c569fbe39a6ab46",
   "result": "pass",
   "independent": true,
-  "reviewer": "isolated-codex:01a295cd-6de4-71f3-83ed-042ba9c98eff",
-  "evidence": "公開対象78ファイルと引用中の現行principle78件を別プロセスのホストread-only・approval neverで全体レビューした。初回指摘R1(countという有効なSkill名によるPowerShell件数衝突)とR2(非同期中の呼出元配列変更による期待縮小)を修正し、7件の回帰テストへ反映した。変更6ファイルの全文と同一性を検証した旧新の完全inventory、同一出典、および関連する未変更実装を独立再レビューし最終digestがpass。結果は.garden-cache/dec21-review-result.json、初回はdec21-review-v1-result.json、各events.jsonlで追跡する。出典は固定commitのGit blob/SHA-256/metadata照合済み。",
-  "reviewedAt": "2026-12-20T23:34:14.595Z",
+  "reviewer": "isolated-codex:01a29d4d-1afb-7303-bc27-24ce1c48c74f",
+  "evidence": "公開対象78ファイルと引用中の現行principle78件を別プロセスのホストread-only・approval neverで全体レビューした。保存済み方針評価とrecordAssessmentの共通検証、完全な対象集合と一意性、不正形式・全件/部分未評価・修復可能性、CLIとsource planの優先、既存journal回復と再試行の互換性、指定reportのみの解決を確認した。結果は.garden-cache/dec22-review-result.json、実行記録はdec22-review-events.jsonl、正確な実物bundleはdec22-review-input.json。固定出典のGit blob/SHA-256/metadataとcapture前後のrepositoryDigestを照合した。",
+  "reviewedAt": "2026-12-22T10:31:11.892Z",
   "model": "gpt-6.3-astra",
   "reasoning": "high",
   "sandbox": "read-only",
   "approvalPolicy": "never",
-  "reviewChain": [
-    {
-      "reviewer": "isolated-codex:01a295c4-976e-7341-a53c-254ffbe8f009",
-      "digest": "3e33fcd643bbcb22d51c64b1516de772c08db1f5893f7e1303db962ca47416d9",
-      "result": "changes_required",
-      "requiredFindings": [
-        "R1",
-        "R2"
-      ]
-    },
-    {
-      "reviewer": "isolated-codex:01a295cd-6de4-71f3-83ed-042ba9c98eff",
-      "digest": "b532aa2b67f0972354c3f5df8a96da1600dc846c23bd3d642a80f1feb1bcffc4",
-      "result": "pass",
-      "scope": "Full content of six changed files plus hash-verified unchanged full inventory/source chain and relevant unchanged implementation"
-    }
-  ],
   "coverage": [
-    "Compared both 78-file inventories against the prior complete review and examined all six changed files. The remaining 72 file digests match.",
-    "R1 resolved. PowerShell checks the validated declaration array's Length independently of hashtable keys. The Windows regression covers both successful synchronization with a Skill named count and rejection after its entry disappears, preserving the junction, timestamp and source notes.",
-    "R2 resolved. Discovery resolves the source and captures a separate validated names array before spawning Codex. Response verification retains that inventory. The fake-RPC regression exercises caller mutation and source loss while discovery is pending.",
-    "Reviewed command-prefix copying, argument validation and direct spawning without a shell. Wrapper arguments precede app-server and --stdio. Default and injectable string execution remain compatible.",
-    "Traced configured synchronization through canonical inventory validation, link preflight, retirement, rename, unmanaged-entry protection and discovery verification. Found no material regression.",
-    "Checked the selected report resolution, seven regression tests, documentation and maintenance assessment against the supplied review chain. The preserved snapshot, provenance, other reports and unchanged Skill inventory remain consistent with the approved scope."
+    "Reviewed all 78 supplied repository files and 78 cited principle bodies against the selected report and maintenance requirements.",
+    "Confirmed shared validation rejects duplicate, missing, unknown and malformed evaluation records, preserves partial invalidation and accepts complete reordered assessments.",
+    "Traced policy checks, garden validation, work selection, source-plan rejection, journal recovery and applied retries.",
+    "Reviewed all four regression tests, fixture isolation, existing compatibility tests and CI integration.",
+    "Checked documentation, 18 assessment records, 42 managed files and report state. The selected report is resolved, 13 remain open and reviewedTree remains null.",
+    "Found no material regression, unsupported resolution or expansion of execution authority."
   ],
   "limitations": [
-    "Static re-review using the supplied evidence and prior complete review. I did not independently recompute hashes, reread omitted unchanged files, rerun tests or perform live Codex discovery.",
-    "The supplied Windows test results and recognition of 16 shared Skills were treated as execution evidence.",
-    "Manual linking without a declared inventory retains its documented source-based behavior. Broader missing-state validation remains a separate open report.",
-    "Receipt creation, publication, current-head remote CI, merge and post-merge synchronization remain pending and are outside this review."
+    "Static review of the supplied bundle only. Repository hashes, upstream blobs and operator-reported test executions were not independently recomputed or rerun.",
+    "The supplied report-plan summary abbreviates the snapshot. The complete snapshot is present in garden state, but the applied plan digest was not independently recomputed.",
+    "Remote CI, publication, merge and post-merge synchronization remain pending."
   ],
   "verification": {
+    "install": "npm ci passed",
     "tests": {
-      "pass": 89,
+      "pass": 93,
       "fail": 0,
       "skip": 0
     },
-    "localSkillsTests": {
-      "pass": 15
+    "policyTests": {
+      "pass": 20
     },
-    "regressionTestsAdded": 7,
+    "regressionTestsAdded": 4,
+    "baselineRegression": {
+      "fail": 3,
+      "pass": 1
+    },
     "structure": "pass:17 Skills,57 Markdown",
     "state": "pass:42 managed files,21 reports",
     "policy": "valid:18 targets",
-    "localDiscovery": "16 shared Skills actually recognized using final explicit expected-names protocol",
-    "fixedCurrentSources": "78 cited principles verified at the fixed snapshot"
+    "diff": "git diff --check passed",
+    "localDiscovery": "16 shared Skills actually recognized by final Codex forceReload",
+    "fixedCurrentSources": "78 cited principles verified at fixed snapshot"
   },
   "maintenance": {
     "kind": "report",
-    "reportId": "5de0ff87744a2f8232d078dd4213523e171287ebcd336354568240412ab74f2d",
-    "remainingOpenReports": 14,
-    "resolvedReports": 7,
+    "reportId": "b191e6daff701d84b51d7dbbece4a7bd0134009c07822575317345f9288a1022",
+    "remainingOpenReports": 13,
+    "resolvedReports": 8,
     "reviewedTree": null,
-    "scope": "設定済み自動同期は管理状態と方針設定から期待一覧を決め、入口欠落や正本入力消失時にリンクを変更しない。認識API/CLIは期待一覧を必須とし私有コピーを保持する。汎用リンク処理の手動source宣言を除き、自動同期は常に同じ宣言一覧を渡す。Skills本文・固定snapshot・他レポートは維持。"
+    "scope": "保存時と読戻し時の方針評価検証を共通化。重複・不足・対象外・不正形式と方針/範囲失効は全対象を未評価とし、正しい対象集合内の個別不備は部分pendingを維持する。完全評価の順序非依存と有効な再評価による修復を保つ。Skills本文・固定snapshot/provenance・他reportは維持。"
   }
 }

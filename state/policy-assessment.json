@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "policyDigest": "0583b5a83ab6d5ed347298771a5059794fa813dcc67054d4bb3a369500242278",
   "scopeDigest": "3677de7cf5aad31cf06ced998ad685bdbb4b66003465c06184eef14aa1fc7278",
-  "evaluatedAt": "2026-12-20T23:31:21.321Z",
+  "evaluatedAt": "2026-12-22T10:28:04.554Z",
   "evaluations": [
     {
       "path": ".agents/skills/maintain-skill-garden",
@@ -12,9 +12,9 @@
     },
     {
       "path": "@maintenance",
-      "digest": "d6d11e0b5fb0439a5d6562b5b436e2234df761deba59d30f0944ba2c9a7846f4",
+      "digest": "6005579a3e600b6f0fb434257cf864111a6a1bc8b40eaf4a13bb31a1b3666f4c",
       "outcome": "updated",
-      "reason": "設定済みWindows環境の自動同期前にgarden状態と方針設定の存在・整合を検証し、管理対象と方針Skillから期待一覧を作る。同じ一覧をPowerShellの変更前検査とCodex認識確認の起動前/応答時へ渡し、欠落を廃止や空の期待一覧に置き換えない。7件の回帰テストで管理中入口・正本状態の欠落、宣言一覧不一致、正式な改名/廃止、管理外項目保護、認識の縮小防止を検査する。独立レビューの指摘も反映し、有効なcountというSkill名の件数衝突と非同期呼出中の配列変更による期待縮小を回帰テストで防ぐ。汎用リンク処理の手動source宣言と自動同期の正本を文書で区別し、共通Skill・権限・他のreportを変更しない。現行2方針の機械保証と責務分離に沿い、17対象は同一digestの評価を維持する。"
+      "reason": "保存済み評価の読戻しとrecordAssessmentで同じ検査を使い、記録の重複・不足・対象外・不正形式と方針/範囲の失効を全件未評価とする。対象集合が正しい場合の個別digest・結論・理由の不備はその対象だけを未評価とし、順序非依存と有効評価による修復を維持する。4件の回帰テストを追加し、修正前に3件の失敗と既存の部分失効1件の成功を確認した。CLI検査と次のpolicy選択、通常source plan拒否、既存のjournal回復・適用済み再試行も検査した。判断可能な条件をテストと既存CIで保証し、共通Skill・正本方針・権限・他reportは変更しない。設計と日本語の現行方針に沿い、17対象は同一digestの評価を維持する。"
     },
     {
       "path": "skills/choose-app-notifications",
