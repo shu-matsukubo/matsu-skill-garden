@@ -141,7 +141,7 @@ export function checkSkills(root = process.cwd()) {
         }
       }
     } catch (error) { add('state/garden.json', error); }
-  }
+  } else if (fs.existsSync(path.join(root, 'config/garden.json'))) add('state/garden.json', 'Missing garden state; initialize only a new empty garden or restore existing state');
   if (policy) {
     try { const status = policyStatus(root); if (!status.valid) add('state/policy-assessment.json', `pending policy assessment: ${status.pending.map(t => t.path).join(', ')}`); }
     catch (error) { add('state/policy-assessment.json', error); }

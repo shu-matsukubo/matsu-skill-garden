@@ -2,7 +2,7 @@
 import path from 'node:path';
 import { policyStatus, requireAssessment } from './policies.mjs';
 import { syncLocalSkills } from './sync-local-skills.mjs';
-import { applyPlan, atomicJson, collectSnapshot, loadGarden, nextAction, objectDigest, readJson, recordReceipt, recordReport, repositoryDigest, resumePlan, reviewBundle, safePath, validateGarden, validateSnapshot, withLock } from './lib/garden.mjs';
+import { applyPlan, atomicJson, collectSnapshot, initializeGarden, loadGarden, nextAction, objectDigest, readJson, recordReceipt, recordReport, repositoryDigest, resumePlan, reviewBundle, safePath, validateGarden, validateSnapshot, withLock } from './lib/garden.mjs';
 
 const [command, ...args] = process.argv.slice(2);
 const options = {};
@@ -22,6 +22,7 @@ try {
     return { filename, relative };
   };
   const result = withLock(root, () => {
+    if (command === 'init') return initializeGarden(root);
     const { config, state, journal } = loadGarden(root);
     switch (command) {
       case 'snapshot': {
@@ -47,7 +48,7 @@ try {
       case 'review-bundle': return reviewBundle(root, cacheOutput().relative);
       case 'review-receipt': return recordReceipt(root, input('file'));
       case 'verify-receipt': return recordReceipt(root, readJson(safePath(root, 'state/review-receipt.json')), true);
-      default: throw new Error('Usage: garden.mjs snapshot|next|apply|resume|sync-skills|report-add|validate|digest|review-bundle|review-receipt|verify-receipt [--root DIR] [--snapshot FILE|--plan FILE|--file FILE|--output FILE|--previous FILE]');
+      default: throw new Error('Usage: garden.mjs init|snapshot|next|apply|resume|sync-skills|report-add|validate|digest|review-bundle|review-receipt|verify-receipt [--root DIR] [--snapshot FILE|--plan FILE|--file FILE|--output FILE|--previous FILE]');
     }
   });
   console.log(JSON.stringify(result, null, 2));

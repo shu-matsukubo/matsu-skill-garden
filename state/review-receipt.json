@@ -1,42 +1,67 @@
 {
   "schemaVersion": 1,
-  "digest": "ba1891715c8c4701610935c3652937b4e5e81ac3e2c56a497c569fbe39a6ab46",
+  "digest": "c040338632cbcc3de5a90c24d9adba93a87deed2cdf49249ccb49cbbd82a731d",
   "result": "pass",
   "independent": true,
-  "reviewer": "isolated-codex:01a29d4d-1afb-7303-bc27-24ce1c48c74f",
-  "evidence": "公開対象78ファイルと引用中の現行principle78件を別プロセスのホストread-only・approval neverで全体レビューした。保存済み方針評価とrecordAssessmentの共通検証、完全な対象集合と一意性、不正形式・全件/部分未評価・修復可能性、CLIとsource planの優先、既存journal回復と再試行の互換性、指定reportのみの解決を確認した。結果は.garden-cache/dec22-review-result.json、実行記録はdec22-review-events.jsonl、正確な実物bundleはdec22-review-input.json。固定出典のGit blob/SHA-256/metadataとcapture前後のrepositoryDigestを照合した。",
-  "reviewedAt": "2026-12-22T10:31:11.892Z",
+  "reviewer": "isolated-codex:01a2a011-4e12-7bf3-a17e-5299399ec1ce",
+  "evidence": "公開対象78ファイルと引用中の現行principle78件を別プロセスのホストread-only・approval neverで2回全体レビューした。R1-R3(表記・初期化の復元競合・設定型)とR4-R6(旧初回復旧の復元競合・方針パス型・検査途中消失)を修正し、追加8テストで修正前の失敗と修正後の成功を確認した。最終は変更7ファイルの全文と関連する未変更caller、完全な新旧inventory、全71未変更ファイルと同一78出典の照合に基づく独立再レビューでpass。結果は.garden-cache/dec23-review-result.json、過去はdec23-review-v1/v2-result.json、各events.jsonlとreview-input.jsonで追跡する。固定出典とcapture前後のdigestを検証済み。",
+  "reviewedAt": "2026-12-22T23:24:59.734Z",
   "model": "gpt-6.3-astra",
   "reasoning": "high",
   "sandbox": "read-only",
   "approvalPolicy": "never",
+  "reviewChain": [
+    {
+      "reviewer": "isolated-codex:01a2a006-071d-7b50-8e3e-585194d9ecc5",
+      "digest": "4465c71af8a09d4c91d481662495db7c2bea8ea643fa9cdcae39d66d8a148d14",
+      "result": "changes_required",
+      "requiredFindings": [
+        "R1",
+        "R2",
+        "R3"
+      ]
+    },
+    {
+      "reviewer": "isolated-codex:01a2a00b-682f-7121-afc0-d01f02344e95",
+      "digest": "92256c5c62fdd7695345ce75af055a82257ebf642a6082f94196d5db97e00e7b",
+      "result": "changes_required",
+      "requiredFindings": [
+        "R4",
+        "R5",
+        "R6"
+      ]
+    },
+    {
+      "reviewer": "isolated-codex:01a2a011-4e12-7bf3-a17e-5299399ec1ce",
+      "digest": "c040338632cbcc3de5a90c24d9adba93a87deed2cdf49249ccb49cbbd82a731d",
+      "result": "pass",
+      "scope": "Full content of seven changed files, relevant unchanged callers, verified complete inventory and unchanged source chain"
+    }
+  ],
   "coverage": [
-    "Reviewed all 78 supplied repository files and 78 cited principle bodies against the selected report and maintenance requirements.",
-    "Confirmed shared validation rejects duplicate, missing, unknown and malformed evaluation records, preserves partial invalidation and accepts complete reordered assessments.",
-    "Traced policy checks, garden validation, work selection, source-plan rejection, journal recovery and applied retries.",
-    "Reviewed all four regression tests, fixture isolation, existing compatibility tests and CI integration.",
-    "Checked documentation, 18 assessment records, 42 managed files and report state. The selected report is resolved, 13 remain open and reviewedTree remains null.",
-    "Found no material regression, unsupported resolution or expansion of execution authority."
+    "Reviewed all seven changed files, the supplied unchanged callers, both prior review results and the repository inventories.",
+    "Confirmed R4. Recovery distinguishes genuine absence from nonregular state entries, retains journal reconstruction and file preflight, and uses atomic create-if-absent installation when state was missing. Installation conflicts preserve restored state and the journal.",
+    "Confirmed R5. Policy paths must be strings before format and uniqueness checks, preventing nested arrays from authorizing bootstrap.",
+    "Confirmed R6. Skill checking uses mutually exclusive state-presence branches and records failures when state disappears before reading.",
+    "Reviewed the four additional regressions and confirmed that the R1–R3 protections, ordinary existing-state updates, explicit initialization and legacy recovery remain supported.",
+    "Checked the selected report resolution, 12 open and 9 resolved reports, null reviewedTree, maintenance assessment and unchanged Skill inventory against the supplied review chain. No additional required correction was identified within scope."
   ],
   "limitations": [
-    "Static review of the supplied bundle only. Repository hashes, upstream blobs and operator-reported test executions were not independently recomputed or rerun.",
-    "The supplied report-plan summary abbreviates the snapshot. The complete snapshot is present in garden state, but the applied plan digest was not independently recomputed.",
-    "Remote CI, publication, merge and post-merge synchronization remain pending."
+    "This was a tool-free static re-review. Omitted unchanged file and principle bodies were covered by the prior reviews and were not reread.",
+    "Repository hashes, source verification, capture consistency, the reported 108 passing Windows tests and configured 16-Skill recognition were not independently reproduced.",
+    "Receipt recording, remote publication, current-head CI, merge and post-merge synchronization remain pending and unverified."
   ],
   "verification": {
     "install": "npm ci passed",
     "tests": {
-      "pass": 93,
+      "pass": 108,
       "fail": 0,
       "skip": 0
     },
-    "policyTests": {
-      "pass": 20
-    },
-    "regressionTestsAdded": 4,
-    "baselineRegression": {
-      "fail": 3,
-      "pass": 1
+    "regressionTestsAdded": 15,
+    "baselineRegressions": {
+      "initialFail": 3,
+      "reviewFail": 8
     },
     "structure": "pass:17 Skills,57 Markdown",
     "state": "pass:42 managed files,21 reports",
@@ -47,10 +72,10 @@
   },
   "maintenance": {
     "kind": "report",
-    "reportId": "b191e6daff701d84b51d7dbbece4a7bd0134009c07822575317345f9288a1022",
-    "remainingOpenReports": 13,
-    "resolvedReports": 8,
+    "reportId": "311c141aba0a38bfc34fa1e9f840f503f49105ef2cb1ebf63bd05502c64b8bc8",
+    "remainingOpenReports": 12,
+    "resolvedReports": 9,
     "reviewedTree": null,
-    "scope": "保存時と読戻し時の方針評価検証を共通化。重複・不足・対象外・不正形式と方針/範囲失効は全対象を未評価とし、正しい対象集合内の個別不備は部分pendingを維持する。完全評価の順序非依存と有効な再評価による修復を保つ。Skills本文・固定snapshot/provenance・他reportは維持。"
+    "scope": "通常の管理状態読込を必須とし、明示初期化と旧初回ingest journalの検証付き回復を分離。初期化は既存ファイル/状態とリンク切れcontrol記録を保護し、パス表記と設定型を検証、復元と競合しても原子的な新規作成で上書きしない。通常更新・全Skill撤回・適用済み再試行を維持する。Skills本文・固定snapshot/provenance・他reportは維持。 旧初回復旧も真の欠落をlstatで判別し、新規配置で復元された状態とjournalを保全する。方針パスの文字列型と状態の読込失敗を検出する。"
   }
 }

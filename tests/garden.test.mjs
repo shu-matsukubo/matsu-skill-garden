@@ -6,7 +6,7 @@ import path from 'node:path';
 import crypto from 'node:crypto';
 import { spawnSync } from 'node:child_process';
 import { checkSkills } from '../scripts/check-skills.mjs';
-import { applyPlan, collectSnapshot, loadGarden, nextAction, objectDigest, preparePlan, recordReceipt, recordReport, repositoryDigest, resumePlan, reviewBundle, safePath, sha256, snapshotDiff, validateGarden, validateSnapshot, withLock } from '../scripts/lib/garden.mjs';
+import { applyPlan, collectSnapshot, initializeGarden, loadGarden, nextAction, objectDigest, preparePlan, recordReceipt, recordReport, repositoryDigest, resumePlan, reviewBundle, safePath, sha256, snapshotDiff, validateGarden, validateSnapshot, withLock } from '../scripts/lib/garden.mjs';
 
 const config = { schemaVersion: 1, repository: 'shu-matsukubo/matsu-second-brain', ref: 'main', knowledgePath: 'knowledge' };
 const hex = (character, count = 40) => character.repeat(count);
@@ -18,6 +18,7 @@ function fixture(t) {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), 'garden-test-'));
   fs.mkdirSync(path.join(root, 'config'));
   fs.writeFileSync(path.join(root, 'config/garden.json'), JSON.stringify(config));
+  initializeGarden(root);
   t.after(() => fs.rmSync(root, { recursive: true, force: true }));
   return root;
 }
@@ -27,6 +28,159 @@ function plan(root, s = snapshot(), kind = 'ingest', operations = [{ path: 'skil
 }
 const prevention = { kind: 'review', reference: 'docs/review.md#complexity', reason: 'Meaning requires judgment.' };
 const report = { title: 'Revisit scope', detail: 'Inspect whether this skill adds rules.', scope: 'skills/simple', prevention };
+
+test('lost state cannot become an empty garden in validation, review or library maintenance', t => {
+  const root=fixture(t);applyPlan(root,plan(root));recordReport(root,report);
+  const stateFile=path.join(root,'state/garden.json');fs.unlinkSync(stateFile);
+  const before=repositoryDigest(root);
+  for(const run of [()=>loadGarden(root),()=>validateGarden(root),()=>reviewBundle(root,'.garden-cache/lost-review.json',()=>assert.fail('No source request after state loss')),()=>recordReport(root,report)]) {
+    assert.throws(run,/Missing garden state/);
+    assert.deepEqual(repositoryDigest(root),before);assert.equal(fs.existsSync(stateFile),false);
+  }
+  assert.equal(fs.existsSync(path.join(root,'.garden-cache/lost-review.json')),false);
+});
+
+test('Skill checking reports lost state directly without a README link to reveal it', t => {
+  const root=fixture(t);
+  applyPlan(root,plan(root,snapshot(),'ingest',[{path:'skills/simple/SKILL.md',expectedDigest:null,content:'---\nname: simple\ndescription: A concrete example.\n---\n# Simple\n'}]));
+  assert.equal(checkSkills(root).valid,true);fs.unlinkSync(path.join(root,'state/garden.json'));
+  const checked=checkSkills(root);assert.equal(checked.valid,false);
+  assert.ok(checked.errors.some(e=>e.includes('state/garden.json')&&e.includes('Missing garden state')),checked.errors.join('\n'));
+});
+
+test('lost state stops CLI validation, next and review without creating a replacement or bundle', t => {
+  const root=fixture(t);applyPlan(root,plan(root));
+  fs.mkdirSync(path.join(root,'.garden-cache'),{recursive:true});
+  const snapshotFile=path.join(root,'.garden-cache/snapshot.json');fs.writeFileSync(snapshotFile,JSON.stringify(snapshot()));
+  fs.unlinkSync(path.join(root,'state/garden.json'));const before=repositoryDigest(root);
+  for(const args of [['validate'],['next','--snapshot',snapshotFile],['review-bundle','--output',path.join(root,'.garden-cache/review.json')]]) {
+    const cli=spawnSync(process.execPath,[path.resolve('scripts/garden.mjs'),...args,'--root',root],{encoding:'utf8'});
+    assert.equal(cli.status,1,cli.stdout);assert.match(cli.stderr,/Missing garden state/);
+    assert.equal(fs.existsSync(path.join(root,'state/garden.json')),false);assert.equal(fs.existsSync(path.join(root,'state/run.lock')),false);assert.deepEqual(repositoryDigest(root),before);
+  }
+  assert.equal(fs.existsSync(path.join(root,'.garden-cache/review.json')),false);
+});
+
+test('explicit initialization creates only a fresh state, permits authored policies and never resets existing state', t => {
+  for(const authored of [false,true]) {
+    const root=fixture(t);fs.unlinkSync(path.join(root,'state/garden.json'));
+    if(authored) {
+      fs.writeFileSync(path.join(root,'config/skill-policy.json'),JSON.stringify({schemaVersion:1,policySkills:['skills/design-policy','skills/writing-policy']}));
+      for(const name of ['design-policy','writing-policy']) {fs.mkdirSync(path.join(root,'skills',name),{recursive:true});fs.writeFileSync(path.join(root,'skills',name,'SKILL.md'),`# ${name}\n`);}
+    }
+    assert.throws(()=>loadGarden(root),/Missing garden state/);
+    const cli=spawnSync(process.execPath,[path.resolve('scripts/garden.mjs'),'init','--root',root],{encoding:'utf8'});
+    assert.equal(cli.status,0,cli.stderr);assert.equal(JSON.parse(cli.stdout).initialized,true);
+    assert.equal(validateGarden(root).managedFiles,0);assert.equal(loadGarden(root).state.snapshot,null);
+    const before=repositoryDigest(root);assert.throws(()=>initializeGarden(root),/already exists/);assert.deepEqual(repositoryDigest(root),before);
+    if(!authored){applyPlan(root,plan(root));assert.equal(validateGarden(root).managedFiles,1);}
+  }
+});
+
+test('initialization refuses generated resources, saved records and journals without overwriting evidence', t => {
+  for(const [filename,dangling] of [...['skills/example/SKILL.md','skills/example/references/notes.md','state/policy-assessment.json','state/review-receipt.json','state/journal.json'].map(p=>[p,false]),['state/review-receipt.json',true],['state/journal.json',true]]) {
+    const root=fixture(t);fs.unlinkSync(path.join(root,'state/garden.json'));
+    fs.mkdirSync(path.dirname(path.join(root,filename)),{recursive:true});
+    if(dangling)fs.symlinkSync(path.join(root,'missing-target'),path.join(root,filename),process.platform==='win32'?'junction':'file');
+    else fs.writeFileSync(path.join(root,filename),'existing evidence');
+    const before=repositoryDigest(root);assert.throws(()=>initializeGarden(root),/restore|journal/);
+    assert.equal(fs.existsSync(path.join(root,'state/garden.json')),false);
+    if(dangling)assert.equal(fs.lstatSync(path.join(root,filename)).isSymbolicLink(),true);
+    else assert.equal(fs.readFileSync(path.join(root,filename),'utf8'),'existing evidence');
+    assert.deepEqual(repositoryDigest(root),before);
+  }
+});
+
+test('initialization rejects alternate casing of Skills and State roots without altering evidence', t => {
+  for(const name of ['Skills','State']) {
+    const root=fixture(t);fs.unlinkSync(path.join(root,'state/garden.json'));
+    if(name==='State')fs.renameSync(path.join(root,'state'),path.join(root,name));
+    const filename=path.join(root,name,name==='Skills'?'example/SKILL.md':'evidence.json');
+    fs.mkdirSync(path.dirname(filename),{recursive:true});fs.writeFileSync(filename,'existing evidence');const before=repositoryDigest(root);
+    assert.throws(()=>initializeGarden(root),/Noncanonical/);assert.deepEqual(repositoryDigest(root),before);assert.equal(fs.readFileSync(filename,'utf8'),'existing evidence');assert.equal(fs.existsSync(path.join(root,'state/garden.json')),false);
+  }
+});
+
+test('authored bootstrap exception requires exact policy directory casing and not a distinct sibling', t => {
+  const root=fixture(t);fs.unlinkSync(path.join(root,'state/garden.json'));
+  fs.writeFileSync(path.join(root,'config/skill-policy.json'),JSON.stringify({schemaVersion:1,policySkills:['skills/design-policy','skills/writing-policy']}));
+  const names=process.platform==='win32'?['Design-Policy','writing-policy']:['design-policy','writing-policy','Design-Policy'];
+  for(const name of names){fs.mkdirSync(path.join(root,'skills',name),{recursive:true});fs.writeFileSync(path.join(root,'skills',name,'SKILL.md'),`# ${name}\n`);}
+  const before=repositoryDigest(root);assert.throws(()=>initializeGarden(root),/restore/);assert.deepEqual(repositoryDigest(root),before);assert.equal(fs.existsSync(path.join(root,'state/garden.json')),false);
+});
+
+test('initialization atomically refuses a state restored immediately before final installation', t => {
+  const root=fixture(t),stateFile=path.join(root,'state/garden.json');fs.unlinkSync(stateFile);
+  const restored=JSON.stringify({restored:'canonical backup bytes'});let injected=false;
+  assert.throws(()=>initializeGarden(root,{afterTempWrite:info=>{assert.equal(info.path,'state/garden.json');injected=true;fs.writeFileSync(stateFile,restored);}}),/EEXIST/);
+  assert.equal(injected,true);assert.equal(fs.readFileSync(stateFile,'utf8'),restored);
+});
+
+test('initialization requires string repository and ref fields before format validation', t => {
+  for(const field of ['repository','ref'])for(const value of [undefined,null,true,17,[],{},'']) {
+    const root=fixture(t);fs.unlinkSync(path.join(root,'state/garden.json'));
+    fs.writeFileSync(path.join(root,'config/garden.json'),JSON.stringify({...config,[field]:value}));
+    assert.throws(()=>initializeGarden(root),/Invalid garden config/);assert.equal(fs.existsSync(path.join(root,'state/garden.json')),false);
+  }
+});
+
+test('legacy first-ingest journals recover missing initial state before or after files with full journal validation', t => {
+  for(const phase of ['journal','files','corrupt']) {
+    const root=fixture(t),legacy=plan(root);delete legacy.baseStateDigest;
+    const current=loadGarden(root),journal=preparePlan(root,legacy,{...current,journal:null});
+    if(phase==='corrupt')journal.targetState.reviewedTree='corrupt';
+    fs.writeFileSync(path.join(root,'state/journal.json'),JSON.stringify(journal));fs.unlinkSync(path.join(root,'state/garden.json'));
+    if(phase==='files'){fs.mkdirSync(path.join(root,'skills/simple'),{recursive:true});fs.writeFileSync(path.join(root,'skills/simple/SKILL.md'),'# Simple\n');}
+    const next=spawnSync(process.execPath,[path.resolve('scripts/garden.mjs'),'next','--root',root],{encoding:'utf8'});
+    assert.equal(next.status,0,next.stderr);assert.equal(JSON.parse(next.stdout).kind,'resume');
+    assert.throws(()=>validateGarden(root),/Unfinished journal/);
+    if(phase==='corrupt') {
+      const before=repositoryDigest(root);assert.throws(()=>resumePlan(root),/disagree/);assert.deepEqual(repositoryDigest(root),before);assert.equal(fs.existsSync(path.join(root,'state/garden.json')),false);
+    } else {assert.equal(resumePlan(root).applied,true);assert.equal(validateGarden(root).managedFiles,1);assert.equal(applyPlan(root,legacy).alreadyApplied,true);}
+  }
+});
+
+test('missing state during an established garden journal cannot be replaced by its older base', t => {
+  const root=fixture(t);applyPlan(root,plan(root));
+  const next=plan(root,snapshot('b'),'ingest',[]);
+  assert.throws(()=>applyPlan(root,next,{afterJournal:()=>{throw new Error('stop');}}),/stop/);
+  fs.unlinkSync(path.join(root,'state/garden.json'));const before=repositoryDigest(root),journal=fs.readFileSync(path.join(root,'state/journal.json'));
+  assert.throws(()=>loadGarden(root),/Missing garden state/);assert.throws(()=>resumePlan(root),/Missing garden state/);assert.throws(()=>initializeGarden(root),/journal/);
+  assert.deepEqual(repositoryDigest(root),before);assert.deepEqual(fs.readFileSync(path.join(root,'state/journal.json')),journal);
+});
+
+test('legacy missing-state recovery refuses a conflicting restoration at final installation and preserves the journal', t => {
+  const root=fixture(t),legacy=plan(root),current=loadGarden(root),journal=preparePlan(root,legacy,{...current,journal:null});
+  const stateFile=path.join(root,'state/garden.json'),journalFile=path.join(root,'state/journal.json');
+  fs.writeFileSync(journalFile,JSON.stringify(journal));fs.unlinkSync(stateFile);
+  const restored=JSON.stringify({...current.state,applied:[sha256('restored newer history')]}),journalBytes=fs.readFileSync(journalFile);let injected=false;
+  assert.throws(()=>resumePlan(root,{afterTempWrite:info=>{if(info.path==='state/garden.json'){injected=true;fs.writeFileSync(stateFile,restored);}}}),/EEXIST/);
+  assert.equal(injected,true);assert.equal(fs.readFileSync(stateFile,'utf8'),restored);assert.deepEqual(fs.readFileSync(journalFile),journalBytes);
+});
+
+test('a dangling state entry cannot enter legacy missing-state recovery or lose its journal', t => {
+  const root=fixture(t),legacy=plan(root),current=loadGarden(root),journal=preparePlan(root,legacy,{...current,journal:null});
+  const stateFile=path.join(root,'state/garden.json'),journalFile=path.join(root,'state/journal.json');
+  fs.writeFileSync(journalFile,JSON.stringify(journal));fs.unlinkSync(stateFile);fs.symlinkSync(path.join(root,'missing-state'),stateFile,process.platform==='win32'?'junction':'file');
+  const bytes=fs.readFileSync(journalFile);assert.throws(()=>resumePlan(root),/regular file|Symlink/);
+  assert.equal(fs.lstatSync(stateFile).isSymbolicLink(),true);assert.deepEqual(fs.readFileSync(journalFile),bytes);assert.equal(fs.existsSync(path.join(root,'skills/simple/SKILL.md')),false);
+});
+
+test('initialization rejects coerced nonstring policy paths and preserves their existing files', t => {
+  for(const value of [['skills/example'],null,true,17,{}]) {
+    const root=fixture(t);fs.unlinkSync(path.join(root,'state/garden.json'));
+    fs.writeFileSync(path.join(root,'config/skill-policy.json'),JSON.stringify({schemaVersion:1,policySkills:[value,'skills/writing-policy']}));
+    for(const name of ['example','writing-policy']){fs.mkdirSync(path.join(root,'skills',name),{recursive:true});fs.writeFileSync(path.join(root,'skills',name,'SKILL.md'),`# ${name}\n`);}
+    const before=repositoryDigest(root);assert.throws(()=>initializeGarden(root),/Invalid skill policy config/);assert.deepEqual(repositoryDigest(root),before);assert.equal(fs.existsSync(path.join(root,'state/garden.json')),false);
+  }
+});
+
+test('Skill checking rejects state disappearing after presence detection instead of skipping provenance', t => {
+  const root=fixture(t);applyPlan(root,plan(root,snapshot(),'ingest',[{path:'skills/simple/SKILL.md',expectedDigest:null,content:'---\nname: simple\ndescription: A concrete example.\n---\n# Simple\n'}]));
+  const stateFile=path.join(root,'state/garden.json'),exists=fs.existsSync;let removed=false;
+  t.mock.method(fs,'existsSync',filename=>{const present=exists(filename);if(path.resolve(filename)===stateFile&&present&&!removed){removed=true;fs.unlinkSync(stateFile);}return present;});
+  const checked=checkSkills(root);assert.equal(removed,true);assert.equal(checked.valid,false);assert.ok(checked.errors.some(e=>e.includes('state/garden.json')),checked.errors.join('\n'));
+});
 
 test('next work carries the garden state digest captured at selection', t => {
   const root = fixture(t), s = snapshot();
@@ -66,9 +220,10 @@ test('same-tree report changes invalidate previously selected source work', t =>
 
 test('new plans require a valid current baseline while exact applied retries remain idempotent', t => {
   const root = fixture(t), selected = { ...plan(root), baseStateDigest: objectDigest(loadGarden(root).state) };
+  const initial = fs.readFileSync(path.join(root, 'state/garden.json'));
   for (const value of [undefined, null, '', 1, 'g'.repeat(64), '0'.repeat(64)]) {
     assert.throws(() => applyPlan(root, { ...selected, baseStateDigest: value }), /baseStateDigest/);
-    assert.equal(fs.existsSync(path.join(root, 'state/garden.json')), false);
+    assert.deepEqual(fs.readFileSync(path.join(root, 'state/garden.json')), initial);
     assert.equal(fs.existsSync(path.join(root, 'state/journal.json')), false);
   }
   assert.equal(applyPlan(root, selected).applied, true);
@@ -578,6 +733,7 @@ test('journal target-state corruption is detected before resume writes', t => {
 
 test('CLI next resumes without fetching a new snapshot; snapshot output cannot overwrite state', t => {
   const root = fixture(t);
+  const initial = fs.readFileSync(path.join(root, 'state/garden.json'));
   assert.throws(() => applyPlan(root, plan(root), { afterJournal: () => { throw new Error('stop'); } }), /stop/);
   const run = (...args) => spawnSync(process.execPath, [path.resolve('scripts/garden.mjs'), ...args, '--root', root], { encoding: 'utf8' });
   const next = run('next');
@@ -586,7 +742,7 @@ test('CLI next resumes without fetching a new snapshot; snapshot output cannot o
   const badOutput = run('snapshot', '--output', path.join(root, 'state/garden.json'));
   assert.equal(badOutput.status, 1);
   assert.match(JSON.parse(badOutput.stderr).error, /garden-cache/);
-  assert.equal(fs.existsSync(path.join(root, 'state/garden.json')), false);
+  assert.deepEqual(fs.readFileSync(path.join(root, 'state/garden.json')), initial);
 });
 
 test('crashes after atomic temp writes leave only excluded cache files and recover to the clean digest', t => {

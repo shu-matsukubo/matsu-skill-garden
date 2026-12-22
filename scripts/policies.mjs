@@ -8,9 +8,9 @@ export function policyConfig(root) {
   const file = safePath(root, 'config/skill-policy.json');
   if (!fs.existsSync(file)) return null;
   const config = readJson(file);
-  if (config.schemaVersion !== 1 || !Array.isArray(config.policySkills) || config.policySkills.length < 2 ||
-      new Set(config.policySkills).size !== config.policySkills.length ||
-      config.policySkills.some(p => !/^skills\/[a-z0-9]+(?:-[a-z0-9]+)*$/.test(p))) throw new Error('Invalid skill policy config');
+  if (config?.schemaVersion !== 1 || !Array.isArray(config.policySkills) || config.policySkills.length < 2 ||
+      config.policySkills.some(p => typeof p !== 'string' || !/^skills\/[a-z0-9]+(?:-[a-z0-9]+)*$/.test(p)) ||
+      new Set(config.policySkills).size !== config.policySkills.length) throw new Error('Invalid skill policy config');
   for (const p of config.policySkills) if (!fs.existsSync(safePath(root, `${p}/SKILL.md`))) throw new Error(`Missing policy skill: ${p}`);
   return config;
 }

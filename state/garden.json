@@ -3056,13 +3056,14 @@
       "prevention": {
         "kind": "test",
         "reference": "tests/garden.test.mjs",
-        "reason": "有効な管理状態を作成してから状態ファイルだけを取り除き、生成ファイルが残る場合に検査とレビュー入力生成が失敗する回帰テストを追加する。現行テストの初期構築と全Skill廃止の正常系も維持する。"
+        "reason": "有効な管理状態だけを取り除くfixtureでload/validate/review/reportとCLI next/validate/reviewを拒否し、状態・生成ファイル・bundleを再作成しないことを確認する。READMEがない構成のcheckSkillsでも直接検出する。新規initと初回ingest、方針Skillのみ、既存ファイル/保存状態の拒否、旧初回journalの復旧と破損拒否、非初回journalの欠落拒否を既存npm test/CIで保証する。独立レビューの8追加テストでroot/方針パスの表記、配置直前の復元競合、設定の非文字列/欠落を検査し、既存の衝突テストにはリンク切れのjournal/receiptも含める。さらに旧初回復旧中の最終配置直前の復元とリンク切れ状態、配列の方針パス、検査中の状態消失を決定的に再現し、状態とjournalの保全を確認する。"
       },
       "fingerprint": "311c141aba0a38bfc34fa1e9f840f503f49105ef2cb1ebf63bd05502c64b8bc8",
-      "status": "open",
-      "outcome": null,
+      "status": "resolved",
+      "outcome": "loadGardenは通常state/garden.jsonを必須とし、状態の欠落で検証・レビュー入力生成・次の仕事選択やreport追加を進めない。garden設定があるSkill検査も欠落を直接検出する。初期状態は明示的なinitだけで作成し、既存の状態・journal・receipt・保存状態・方針以外のskills内ファイルがある場合は拒否する。rootと方針ディレクトリの大文字小文字を厳密に照合し、repository/refは非空文字列とする。最終状態はlinkによる原子的な新規作成とし、直前に復元された状態を上書きしない。通常更新は従来の置換を維持し、リンク切れのjournal/receiptも存在として扱う。方針Skillだけの新規構成と初回ingestを許容する。互換性として空のbaseState/baseStateDigestと一致する旧初回ingest journalだけはresumeへ進め、journal全体とファイルを再検証する。既存gardenのjournalから古いbaseを復元しない。旧初回journalもlstatで真の欠落を区別し、欠落からの復旧は原子的な新規配置で復元状態とjournalを保護する。方針パスは文字列を検証し、checkSkillsは一回の状態存在判定と読込失敗で途中消失も拒否する。15回帰テストで欠落停止、README非依存、CLI、明示初期化/拒否、旧初回journal復旧/破損拒否、既存journal時の状態消失を検査した。既存の全Skill撤回と復旧テストも維持する。",
       "observedTree": "c903edfce2888705bdcf875ec24f1eb2d2e11374",
-      "history": []
+      "history": [],
+      "resolvedTree": "c903edfce2888705bdcf875ec24f1eb2d2e11374"
     },
     {
       "title": "使われていないリンク定義やコード例を実際の参照として数える",
@@ -3272,6 +3273,7 @@
     "82d851d1e8786add9575decf45856317d0b90b3a2976c19501347cdd32242fc9",
     "c3ddbe15d294d8529ce264e32e40c2e7bae05d6acc3a3037310c88d561f9b0f0",
     "678fbbfec403baba7dafd0aa79932b2bf3d85577c6aa43fb81af7312bf3ff8d5",
-    "49ef70fa0ae0419358668f97231674f1c8d90b9f863548ef8a4bc488b67600c2"
+    "49ef70fa0ae0419358668f97231674f1c8d90b9f863548ef8a4bc488b67600c2",
+    "dfebe6fd0d5a6d1f92a38507329f68d29487f789706454868019bd98f7cabbe1"
   ]
 }

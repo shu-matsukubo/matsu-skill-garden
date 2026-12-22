@@ -12,6 +12,12 @@
 
 開始時に既存の `codex/*` branch、open PR、作業ツリー、`state/journal.json` を確認する。未完了PRがあれば、その元変更のreview/CI/mergeを同じbranch/PRで先に再開し、新しいingest/reportを混ぜない。journalがある場合は元変更を復旧してから公開を再開する。無関係なローカル変更と衝突する場合は上書きせず停止する。認証・ネットワーク失敗は対象なしを意味しない。
 
+通常の読込みは `state/garden.json` を必須とする。欠落時は検証・レビュー入力生成・保守を停止し、既存状態をGitや保存済みの正本から復元する。READMEの参照の有無にかかわらず、garden設定を持つ構成のSkill検査も欠落を失敗させる。
+
+新しいgardenを構築するときだけ、repository・refを文字列で持つ設定を用意して `node scripts/garden.mjs init` を明示実行する。既存の状態、journal、receipt、その他の保存状態、方針Skill以外のskills内ファイルがあれば初期化を拒否する。リンク切れの保存ファイルも存在として扱う。skills・stateのroot名と、例外とする方針ディレクトリは正本の大文字小文字に一致させる。最終状態は原子的な新規作成で配置し、検査後に復元された状態も上書きしない。通常の状態更新の置換動作は維持する。手書き方針Skillだけの構成は初期化できる。このリポジトリのcloneには状態が含まれるため、日次保守では初期化しない。
+
+旧形式の初回取り込みが最初の状態保存前に中断した場合は、空の初期状態と一致するbaseを持つingest journalに限りresumeへ進める。リンク切れの状態は欠落と扱わない。復旧時にはjournal全体と現在のファイルを従来どおり検証し、欠落から開始した場合の最終状態も原子的な新規作成で配置する。途中で別の状態が復元された場合は上書きせず、journalも保全する。既存gardenのjournalから、失われた管理状態を古いbaseで置き換えない。
+
 新しい変更を始める場合は、変更を適用する前にcleanなmainをfetchしてfast-forwardで最新へ更新し、そこから `codex/` branchを作る。既存の未公開branchがあれば、その内容を確認して再利用する。新しいbranchを重複作成しない。
 
 未完了journalがあれば新しいsnapshotより先に `node scripts/garden.mjs resume` を実行する。journal中は `node scripts/garden.mjs next` だけでもresumeを返す。journalがなければ`node scripts/garden.mjs sync-skills`でローカル登録とCodex認識を同期する。その後、`node scripts/policies.mjs status`で未評価を確認する。未評価があれば上流の取得前に`node scripts/garden.mjs next`でpolicyを処理する。評価済みなら次を実行する。
