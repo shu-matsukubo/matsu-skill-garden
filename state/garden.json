@@ -3040,13 +3040,14 @@
       "prevention": {
         "kind": "test",
         "reference": "tests/policies.test.mjs",
-        "reason": "正しく保存した評価へ重複・余分な対象・矛盾する記録を追加し、policyStatusとrequireAssessmentが検出することを確認する。既存テストは主にrecordAssessmentへの入力を検査している。"
+        "reason": "正常な評価へ同一/矛盾する重複・対象外の追加と置換・不足・不正配列/記録を持ち込んだfixtureで、保存時拒否と読戻しの全件未評価を検査する。個別の失効だけなら部分pending、並替えた完全評価は有効、正しい新評価で修復可能という対照例も検査する。CLI checkとgarden validateが拒否し、nextはpolicy、source planはjournal作成前に拒否することを既存CIのnpm testでも保証する。"
       },
       "fingerprint": "b191e6daff701d84b51d7dbbece4a7bd0134009c07822575317345f9288a1022",
-      "status": "open",
-      "outcome": null,
+      "status": "resolved",
+      "outcome": "policyStatusとrecordAssessmentは同じassessmentPending検査を使う。schema、方針/範囲digest、評価配列、各記録の形式、対象集合の件数・一意性を確認し、重複・不足・対象外・不正形式は全対象を未評価とする。正しい集合内での個別digest・結論・理由の不備は該当対象だけを未評価とする。無順序の完全な評価と、有効な新評価による破損記録の修復を維持した。4件の回帰テストを追加し、書込みと読戻し、CLI check/validate、policy選択優先とsource plan拒否を確認した。既存journalの復旧や適用済み再試行は従来どおりで、Skill本文や正本方針は変更していない。",
       "observedTree": "c903edfce2888705bdcf875ec24f1eb2d2e11374",
-      "history": []
+      "history": [],
+      "resolvedTree": "c903edfce2888705bdcf875ec24f1eb2d2e11374"
     },
     {
       "title": "管理状態ファイルの欠落を初期状態として受け入れてしまう",
@@ -3270,6 +3271,7 @@
     "a269e95f62603fc3de07b2247c1d8f4ea31806cf1ccdb2e62da601d86cd282da",
     "82d851d1e8786add9575decf45856317d0b90b3a2976c19501347cdd32242fc9",
     "c3ddbe15d294d8529ce264e32e40c2e7bae05d6acc3a3037310c88d561f9b0f0",
-    "678fbbfec403baba7dafd0aa79932b2bf3d85577c6aa43fb81af7312bf3ff8d5"
+    "678fbbfec403baba7dafd0aa79932b2bf3d85577c6aa43fb81af7312bf3ff8d5",
+    "49ef70fa0ae0419358668f97231674f1c8d90b9f863548ef8a4bc488b67600c2"
   ]
 }

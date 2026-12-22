@@ -31,8 +31,7 @@ export function policyStatus(root) {
   const scopeDigest = objectDigest(targets.map(t => t.path));
   const filename = safePath(root, 'state/policy-assessment.json');
   const saved = fs.existsSync(filename) ? readJson(filename) : null;
-  const globalStale = saved?.schemaVersion !== 1 || saved.policyDigest !== policyDigest || saved.scopeDigest !== scopeDigest;
-  const pending = targets.filter(t => globalStale || !saved?.evaluations?.some(e => e.path === t.path && e.digest === t.digest && validEvaluation(e)));
+  const pending = assessmentPending(saved, { policyDigest, scopeDigest, targets });
   return { valid: pending.length === 0, configured: true, policyDigest, scopeDigest, targets, pending };
 }
 
@@ -40,15 +39,26 @@ function validEvaluation(e) {
   return ['updated', 'unchanged'].includes(e.outcome) && typeof e.reason === 'string' && !!e.reason.trim();
 }
 
+function assessmentPending(assessment, { policyDigest, scopeDigest, targets }) {
+  if (assessment?.schemaVersion !== 1 || assessment.policyDigest !== policyDigest || assessment.scopeDigest !== scopeDigest || !Array.isArray(assessment.evaluations)) return targets;
+  const evaluations = new Map();
+  for (const evaluation of assessment.evaluations) {
+    if (!evaluation || typeof evaluation !== 'object' || Array.isArray(evaluation) || typeof evaluation.path !== 'string' || evaluations.has(evaluation.path)) return targets;
+    evaluations.set(evaluation.path, evaluation);
+  }
+  if (evaluations.size !== targets.length || targets.some(t => !evaluations.has(t.path))) return targets;
+  return targets.filter(t => {
+    const evaluation = evaluations.get(t.path);
+    return evaluation.digest !== t.digest || !validEvaluation(evaluation);
+  });
+}
+
 export function recordAssessment(root, assessment) {
   if (fs.existsSync(safePath(root, 'state/journal.json'))) throw new Error('Resume unfinished journal before policy assessment');
   const status = policyStatus(root);
-  if (!status.configured || assessment.schemaVersion !== 1 || assessment.policyDigest !== status.policyDigest || assessment.scopeDigest !== status.scopeDigest || !Array.isArray(assessment.evaluations)) throw new Error('Assessment does not match current policy/scope');
-  if (assessment.evaluations.length !== status.targets.length || new Set(assessment.evaluations.map(e => e.path)).size !== status.targets.length) throw new Error('Assess every target exactly once');
-  for (const target of status.targets) {
-    const e = assessment.evaluations.find(e => e.path === target.path);
-    if (!e || e.digest !== target.digest || !validEvaluation(e)) throw new Error(`Missing, stale or unexplained evaluation: ${target.path}`);
-  }
+  if (!status.configured) throw new Error('Assessment requires a configured policy');
+  const pending = assessmentPending(assessment, status);
+  if (pending.length) throw new Error(`Missing, stale or invalid assessment: ${pending.map(t => t.path).join(', ')}`);
   atomicJson(root, 'state/policy-assessment.json', assessment);
   return policyStatus(root);
 }
