@@ -2,6 +2,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { Parser } from 'commonmark';
 import { policyConfig, policyStatus } from './policies.mjs';
 
 const excluded = new Set(['.git', '.garden-cache', 'node_modules']);
@@ -20,14 +21,26 @@ function stripFences(text) {
   }).join('\n');
 }
 const stripCode = text => stripFences(text).replace(/`[^`\n]*`/g, '');
+const markdownBody = (text, filename) => /^(?:skills|\.agents\/skills)\/[^/]+\/SKILL\.md$/.test(filename) ? text.replace(/^---\n[\s\S]*?\n---\n/, '') : text;
+const inImageDescription = node => {
+  for (let parent = node.parent; parent; parent = parent.parent) if (parent.type === 'image') return true;
+  return false;
+};
 const slug = heading => heading.toLowerCase().replace(/<[^>]*>/g, '').replace(/[^\p{L}\p{N}\p{M}_\-\s]/gu, '').replace(/\s/g, '-');
-export function anchors(text) {
+export function anchors(text, filename = '') {
+  text = markdownBody(text, filename);
   const result = new Set(), counts = new Map();
   for (const match of stripFences(text).matchAll(/^ {0,3}#{1,6}\s+(.+?)\s*#*\s*$/gm)) {
     const base = slug(match[1]), count = counts.get(base) ?? 0;
     result.add(count ? `${base}-${count}` : base); counts.set(base, count + 1);
   }
-  for (const match of text.matchAll(/<(?:a|[a-z][\w-]*)\b[^>]*\bid=["']([^"']+)["']/gi)) result.add(match[1]);
+  const walker = new Parser().parse(text).walker();
+  let event;
+  while ((event = walker.next())) {
+    if (!event.entering || inImageDescription(event.node) || !['html_inline', 'html_block'].includes(event.node.type)) continue;
+    const html = event.node.literal.replace(/<!--[\s\S]*?(?:-->|$)/g, '');
+    for (const match of html.matchAll(/<(?:a|[a-z][\w-]*)\b[^>]*\bid=["']([^"']+)["']/gi)) result.add(match[1]);
+  }
   return result;
 }
 
@@ -85,23 +98,31 @@ export function checkSkills(root = process.cwd()) {
     if (/^https?:\/\//i.test(target) || /^mailto:/i.test(target)) return null;
     if (/^[a-z][a-z0-9+.-]*:/i.test(target) || target.startsWith('//') || target.includes('\\')) throw new Error(`unsupported link ${target}`);
     const [rawFile, rawAnchor] = target.split('#');
-    const absolute = path.resolve(root, path.dirname(file), decodeURIComponent(rawFile || path.basename(file)));
+    const decodedFile = decodeURIComponent(rawFile || path.basename(file));
+    if (decodedFile.includes('\\')) throw new Error(`unsupported link ${target}`);
+    const absolute = path.resolve(root, path.dirname(file), decodedFile);
     const relative = posix(path.relative(root, absolute));
     if (relative.startsWith('../') || path.isAbsolute(relative) || !fs.existsSync(absolute)) throw new Error(`broken local link ${target}`);
     // The inventory rejects symlinks; case-sensitive membership catches links that only work on Windows.
     if (fs.statSync(absolute).isFile() ? !files.includes(relative) : relative && !files.some(f => f.startsWith(`${relative}/`))) throw new Error(`nonportable or excluded link ${target}`);
-    if (rawAnchor && (!relative.endsWith('.md') || !anchors(contents.get(relative) ?? fs.readFileSync(absolute, 'utf8')).has(decodeURIComponent(rawAnchor)))) throw new Error(`missing anchor ${target}`);
+    if (rawAnchor && (!relative.endsWith('.md') || !anchors(contents.get(relative) ?? fs.readFileSync(absolute, 'utf8'), relative).has(decodeURIComponent(rawAnchor)))) throw new Error(`missing anchor ${target}`);
     return relative;
   };
   for (const [file, content] of contents) {
     if (!file.endsWith('.md')) continue;
     edges.set(file, []);
-    const text = stripCode(content);
-    const targets = [...text.matchAll(/!?\[[^\]\n]*\]\(\s*(?:<([^>]+)>|([^\s)]+))(?:\s+["'][^\n]*?["'])?\s*\)/g)].map(m => m[1] ?? m[2]);
-    const definitions = new Map([...text.matchAll(/^ {0,3}\[([^\]]+)\]:\s*(?:<([^>]+)>|(\S+))/gm)].map(m => [m[1].toLowerCase(), m[2] ?? m[3]]));
-    targets.push(...definitions.values());
-    for (const match of text.matchAll(/!?\[([^\]\n]+)\]\[([^\]\n]*)\]/g)) if (!definitions.has((match[2] || match[1]).toLowerCase())) add(file, `undefined reference link ${match[2] || match[1]}`);
-    for (const target of targets) {
+    const body = markdownBody(content, file);
+    const text = stripCode(body);
+    // Check declared single-line targets even when unused, without making them reader-visible edges.
+    const definitions = [...text.matchAll(/^ {0,3}\[([^\]]+)\]:\s*(?:<([^>]+)>|(\S+))/gm)].map(m => m[2] ?? m[3]);
+    for (const target of definitions) {
+      try { resolveReference(file, target); } catch (error) { add(file, error); }
+    }
+    const walker = new Parser().parse(body).walker();
+    let event;
+    while ((event = walker.next())) {
+      if (!event.entering || inImageDescription(event.node) || !['link', 'image'].includes(event.node.type)) continue;
+      const target = event.node.destination;
       try { const next = resolveReference(file, target); if (next) edges.get(file).push(next); }
       catch (error) { add(file, error); }
     }
@@ -112,7 +133,7 @@ export function checkSkills(root = process.cwd()) {
   for (const file of entrypoints) {
     try { metadata(contents.get(file) ?? '', file); } catch (error) { add(file, error); }
     if (policy) {
-      const headings = [...stripFences(contents.get(file) ?? '').matchAll(/^## (.+)$/gm)].map(m => m[1]);
+      const headings = [...stripFences(markdownBody(contents.get(file) ?? '', file)).matchAll(/^## (.+)$/gm)].map(m => m[1]);
       if (headings.join('|') !== '概要|制約|フロー') add(file, 'entrypoint must contain only 概要, 制約, フロー sections');
     }
     const directory = file.slice(0, -'SKILL.md'.length), reachable = new Set([file]), queue = [file];

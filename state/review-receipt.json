@@ -1,67 +1,43 @@
 {
   "schemaVersion": 1,
-  "digest": "c040338632cbcc3de5a90c24d9adba93a87deed2cdf49249ccb49cbbd82a731d",
+  "digest": "12cab40b25ab3dee2560a85c4a1bd81a1a3089c884e44e11ea22de41326182e9",
   "result": "pass",
   "independent": true,
-  "reviewer": "isolated-codex:01a2a011-4e12-7bf3-a17e-5299399ec1ce",
-  "evidence": "公開対象78ファイルと引用中の現行principle78件を別プロセスのホストread-only・approval neverで2回全体レビューした。R1-R3(表記・初期化の復元競合・設定型)とR4-R6(旧初回復旧の復元競合・方針パス型・検査途中消失)を修正し、追加8テストで修正前の失敗と修正後の成功を確認した。最終は変更7ファイルの全文と関連する未変更caller、完全な新旧inventory、全71未変更ファイルと同一78出典の照合に基づく独立再レビューでpass。結果は.garden-cache/dec23-review-result.json、過去はdec23-review-v1/v2-result.json、各events.jsonlとreview-input.jsonで追跡する。固定出典とcapture前後のdigestを検証済み。",
-  "reviewedAt": "2026-12-22T23:24:59.734Z",
+  "reviewer": "isolated-codex:01a2a52e-fa59-7412-86da-ce095c3f4748",
+  "evidence": "公開対象78ファイルと引用中の現行principle78件を別プロセスのホストread-only・approval neverで全体レビューした。R1(画像の代替テキストの子参照/識別子)、R2(Skill metadataコメント)、R3(パーサー正規化後のバックスラッシュ)を修正し、3回帰テストで修正前の失敗と修正後の成功を確認した。変更5ファイルの全文と関連する未変更caller/依存宣言、完全な新旧inventory、73未変更ファイルと同一78出典の照合に基づく独立再レビューで最終digestがpass。結果は.garden-cache/dec24-review-result.json、初回はdec24-review-v1-result.json、各events.jsonlとreview-input.jsonで追跡する。固定出典とcapture前後のdigestは照合済み。",
+  "reviewedAt": "2026-12-23T23:15:43.199Z",
   "model": "gpt-6.3-astra",
   "reasoning": "high",
   "sandbox": "read-only",
   "approvalPolicy": "never",
-  "reviewChain": [
-    {
-      "reviewer": "isolated-codex:01a2a006-071d-7b50-8e3e-585194d9ecc5",
-      "digest": "4465c71af8a09d4c91d481662495db7c2bea8ea643fa9cdcae39d66d8a148d14",
-      "result": "changes_required",
-      "requiredFindings": [
-        "R1",
-        "R2",
-        "R3"
-      ]
-    },
-    {
-      "reviewer": "isolated-codex:01a2a00b-682f-7121-afc0-d01f02344e95",
-      "digest": "92256c5c62fdd7695345ce75af055a82257ebf642a6082f94196d5db97e00e7b",
-      "result": "changes_required",
-      "requiredFindings": [
-        "R4",
-        "R5",
-        "R6"
-      ]
-    },
-    {
-      "reviewer": "isolated-codex:01a2a011-4e12-7bf3-a17e-5299399ec1ce",
-      "digest": "c040338632cbcc3de5a90c24d9adba93a87deed2cdf49249ccb49cbbd82a731d",
-      "result": "pass",
-      "scope": "Full content of seven changed files, relevant unchanged callers, verified complete inventory and unchanged source chain"
-    }
-  ],
   "coverage": [
-    "Reviewed all seven changed files, the supplied unchanged callers, both prior review results and the repository inventories.",
-    "Confirmed R4. Recovery distinguishes genuine absence from nonregular state entries, retains journal reconstruction and file preflight, and uses atomic create-if-absent installation when state was missing. Installation conflicts preserve restored state and the journal.",
-    "Confirmed R5. Policy paths must be strings before format and uniqueness checks, preventing nested arrays from authorizing bootstrap.",
-    "Confirmed R6. Skill checking uses mutually exclusive state-presence branches and records failures when state disappears before reading.",
-    "Reviewed the four additional regressions and confirmed that the R1–R3 protections, ordinary existing-state updates, explicit initialization and legacy recovery remain supported.",
-    "Checked the selected report resolution, 12 open and 9 resolved reports, null reviewedTree, maintenance assessment and unchanged Skill inventory against the supplied review chain. No additional required correction was identified within scope."
+    "Compared both 78-file inventories and reviewed all five changed files against the prior independent findings and supplied unchanged context.",
+    "R1 resolved. Both AST walkers exclude image-description descendants while preserving outer image destinations. Regression fixtures cover reachability and ordinary and prevention anchors.",
+    "R2 resolved. Canonical Skill frontmatter is excluded from graph construction, declaration checks, section headings and target anchor collection. Regression fixtures cover metadata-only references and genuine body anchors.",
+    "R3 resolved. Decoded file components containing backslashes are rejected before filesystem resolution. Tests cover literal and both percent-encoded variants against an existing destination.",
+    "Reviewed the selected report resolution, regression coverage, CommonMark dependency pinning, maintenance documentation, policy assessment and publication boundaries. No additional blocking findings identified."
   ],
   "limitations": [
-    "This was a tool-free static re-review. Omitted unchanged file and principle bodies were covered by the prior reviews and were not reread.",
-    "Repository hashes, source verification, capture consistency, the reported 108 passing Windows tests and configured 16-Skill recognition were not independently reproduced.",
-    "Receipt recording, remote publication, current-head CI, merge and post-merge synchronization remain pending and unverified."
+    "This focused, tool-free static review relies on the prior full review for omitted unchanged file and principle bodies. These were not independently reread.",
+    "Digest computation, source verification and reported test executions were not independently repeated.",
+    "The retained declaration scanner and quoted HTML-ID recognizer remain bounded recognizers.",
+    "Receipt verification, publication, current-head CI, merge and post-merge synchronization remain pending."
   ],
   "verification": {
-    "install": "npm ci passed",
+    "install": "npm ci passed from exact lockfile",
     "tests": {
-      "pass": 108,
+      "pass": 116,
       "fail": 0,
       "skip": 0
     },
-    "regressionTestsAdded": 15,
+    "skillCheckTests": {
+      "pass": 19
+    },
+    "regressionTestsAdded": 8,
     "baselineRegressions": {
-      "initialFail": 3,
-      "reviewFail": 8
+      "initialFail": 4,
+      "initialPass": 1,
+      "reviewFail": 3
     },
     "structure": "pass:17 Skills,57 Markdown",
     "state": "pass:42 managed files,21 reports",
@@ -72,10 +48,28 @@
   },
   "maintenance": {
     "kind": "report",
-    "reportId": "311c141aba0a38bfc34fa1e9f840f503f49105ef2cb1ebf63bd05502c64b8bc8",
-    "remainingOpenReports": 12,
-    "resolvedReports": 9,
+    "reportId": "06e4783ebc11be6bf73df48fd0b90e03d7ff8e69cb5079111c7cc89df6e5c10b",
+    "remainingOpenReports": 11,
+    "resolvedReports": 10,
     "reviewedTree": null,
-    "scope": "通常の管理状態読込を必須とし、明示初期化と旧初回ingest journalの検証付き回復を分離。初期化は既存ファイル/状態とリンク切れcontrol記録を保護し、パス表記と設定型を検証、復元と競合しても原子的な新規作成で上書きしない。通常更新・全Skill撤回・適用済み再試行を維持する。Skills本文・固定snapshot/provenance・他reportは維持。 旧初回復旧も真の欠落をlstatで判別し、新規配置で復元された状態とjournalを保全する。方針パスの文字列型と状態の読込失敗を検出する。"
-  }
+    "scope": "未使用の単行定義の宣言先検査とCommonMark link/imageノードの実到達を分離。未解決参照は文字列として到達を与えず、HTMLアンカーをコード/コメント中の例で満たさない。通常リンクとreport予防策/履歴の同じアンカー検査、見出し生成・重複番号を維持。Skills本文・固定snapshot/provenance・他reportは維持。 画像の代替テキストの子ノードとSkill frontmatterを参照/アンカーから除き、外側の画像資材と実本文の参照を維持する。デコード後のファイル部分のバックスラッシュも拒否する。"
+  },
+  "reviewChain": [
+    {
+      "reviewer": "isolated-codex:01a2a529-7c86-7b12-8573-1157fbbd6456",
+      "digest": "318aaef2527f6296f6c1758c7a7707a2abbfb9785c4cc3bd6478d20f191b7cca",
+      "result": "changes_required",
+      "requiredFindings": [
+        "R1",
+        "R2",
+        "R3"
+      ]
+    },
+    {
+      "reviewer": "isolated-codex:01a2a52e-fa59-7412-86da-ce095c3f4748",
+      "digest": "12cab40b25ab3dee2560a85c4a1bd81a1a3089c884e44e11ea22de41326182e9",
+      "result": "pass",
+      "scope": "Full contents of five changed files, relevant unchanged callers/dependencies and complete hash-verified repository/source chain"
+    }
+  ]
 }
