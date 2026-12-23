@@ -24,12 +24,74 @@ test('valid skill has usable metadata, reachable references and report preventio
   assert.deepEqual(checkSkills(root), { valid: true, skills: 1, markdownFiles: 3, errors: [] });
 });
 
-test('broken local links, missing anchors and undefined reference links fail', t => {
-  for (const body of ['[Details](references/missing.md)', '[Details](references/details.md#gone)', '[Details][missing]']) {
+test('unused reference definitions and code examples do not make resources reachable', t => {
+  for(const body of ['[scope]: references/details.md#current-scope','`[scope]`\n\n[scope]: references/details.md#current-scope','```markdown\n[scope]\n```\n\n[scope]: references/details.md#current-scope','\\[scope\\]\n\n[scope]: references/details.md#current-scope']) {
+    const {root}=fixture(t,body);const checked=checkSkills(root);
+    assert.equal(checked.valid,false);assert.ok(checked.errors.some(e=>e.includes('references/details.md')&&e.includes('unreachable')),checked.errors.join('\n'));
+    assert.equal(checked.errors.some(e=>e.includes('broken local link')),false);
+  }
+});
+
+test('used full, collapsed and shortcut references resolve to their rendered destinations', t => {
+  for(const body of ['[Details][scope]\n\n[scope]: references/details.md#current-scope','[scope][]\n\n[scope]: references/details.md#current-scope','[scope]\n\n[scope]: references/details.md#current-scope','[DETAILS][  current   scope  ]\n\n[current scope]: references/details.md#current-scope','[scope]: references/details.md#current-scope\n\n[scope]']) {
+    const {root}=fixture(t,body);assert.equal(checkSkills(root).valid,true,body);
+  }
+});
+
+test('unused single-line definitions still have their declared targets checked without adding edges', t => {
+  const {root}=fixture(t,'[Details](references/details.md#current-scope)\n\n[unused]: references/missing.md');
+  const checked=checkSkills(root);assert.equal(checked.valid,false);assert.ok(checked.errors.some(e=>e.includes('broken local link references/missing.md')),checked.errors.join('\n'));
+});
+
+test('HTML identifiers in code and comments cannot satisfy anchors while real identifiers can', t => {
+  for(const body of ['```html\n<a id="example-only"></a>\n```','~~~html\n<a id="example-only"></a>\n~~~','    <a id="example-only"></a>','`<a id="example-only"></a>`','``<a id="example-only"></a>``','<!-- <a id="example-only"></a> -->']) {
+    const {root,put}=fixture(t,'[Details](references/details.md#example-only)');put('skills/example/references/details.md',`# Details\n\n${body}\n`);
+    assert.equal(anchors(body).has('example-only'),false,body);assert.ok(checkSkills(root).errors.some(e=>/missing anchor .*#example-only/.test(e)),body);
+  }
+  const {root,put}=fixture(t,'[Details](references/details.md#real-anchor)');put('skills/example/references/details.md','# Details\n\n<a id="real-anchor"></a>\n');assert.equal(checkSkills(root).valid,true);
+});
+
+test('report prevention and history cannot rely on HTML anchors that exist only in code examples', t => {
+  const {root,put}=fixture(t);put('docs/review.md','# Review\n\n```html\n<a id="meaning"></a>\n<a id="old-meaning"></a>\n```\n');
+  put('state/garden.json',JSON.stringify({managed:{'skills/example/SKILL.md':{},'skills/example/references/details.md':{}},reports:[{prevention:{reference:'docs/review.md#meaning'},history:[{prevention:{reference:'docs/review.md#old-meaning'}}]}]}));
+  assert.ok(checkSkills(root).errors.some(e=>e.includes('state/garden.json')&&/missing anchor .*#meaning/.test(e)));
+  put('docs/review.md','# Review\n\n## Meaning\n\n```html\n<a id="old-meaning"></a>\n```\n');
+  assert.ok(checkSkills(root).errors.some(e=>e.includes('state/garden.json')&&/missing anchor .*#old-meaning/.test(e)));
+});
+
+test('image descriptions cannot grant navigable links or HTML anchors but outer image resources remain reachable', t => {
+  const {root}=fixture(t,'![See [Details][scope]](https://example.org/image.png)\n\n[scope]: references/details.md');
+  assert.ok(checkSkills(root).errors.some(e=>e.includes('references/details.md')&&e.includes('unreachable')));
+  const second=fixture(t,'[Details](references/details.md#image-only)');
+  second.put('skills/example/references/details.md','# Details\n\n![<a id="image-only"></a>](https://example.org/image.png)\n');
+  second.put('docs/review.md','# Review\n\n![<a id="meaning"></a>](https://example.org/image.png)\n');
+  const checked=checkSkills(second.root);assert.ok(checked.errors.some(e=>/missing anchor .*#image-only/.test(e)));assert.ok(checked.errors.some(e=>e.includes('state/garden.json')&&/missing anchor .*#meaning/.test(e)));
+  const third=fixture(t,'![Graphic](assets/image.png)\n\n[Details](references/details.md#current-scope)');third.put('skills/example/assets/image.png','fixture image bytes');
+  const state=JSON.parse(fs.readFileSync(path.join(third.root,'state/garden.json')));state.managed['skills/example/assets/image.png']={};third.put('state/garden.json',JSON.stringify(state));assert.equal(checkSkills(third.root).valid,true);
+});
+
+test('Skill frontmatter comments cannot supply resource links or HTML fragment targets', t => {
+  const first=fixture(t,'[scope]: references/details.md#current-scope');first.put('skills/example/SKILL.md',skill('[scope]: references/details.md#current-scope').replace('\n---\n','\n# [scope]\n---\n'));
+  assert.ok(checkSkills(first.root).errors.some(e=>e.includes('references/details.md')&&e.includes('unreachable')));
+  const second=fixture(t);const content=skill('[Details](references/details.md#current-scope)').replace('\n---\n','\n# <a id="metadata-only"></a>\n---\n');second.put('skills/example/SKILL.md',content);second.put('README.md','[Example](skills/example/SKILL.md#metadata-only)\n');
+  const state=JSON.parse(fs.readFileSync(path.join(second.root,'state/garden.json')));state.reports[0].prevention.reference='skills/example/SKILL.md#metadata-only';second.put('state/garden.json',JSON.stringify(state));
+  const checked=checkSkills(second.root);assert.ok(checked.errors.some(e=>e.includes('README.md')&&/missing anchor .*#metadata-only/.test(e)));assert.ok(checked.errors.some(e=>e.includes('state/garden.json')&&/missing anchor .*#metadata-only/.test(e)));
+  second.put('skills/example/SKILL.md',content+'\n<a id="metadata-only"></a>\n');assert.equal(checkSkills(second.root).valid,true);
+});
+
+test('decoded backslashes are rejected even with an existing portable destination', t => {
+  for(const target of ['references\\details.md#current-scope','references%5Cdetails.md#current-scope','references%5cdetails.md#current-scope']) {
+    const {root}=fixture(t,`[Details](${target})`);assert.equal(fs.existsSync(path.join(root,'skills/example/references/details.md')),true);
+    const checked=checkSkills(root);assert.equal(checked.valid,false);assert.ok(checked.errors.some(e=>e.includes('unsupported link')),checked.errors.join('\n'));
+  }
+});
+
+test('broken local links, missing anchors and unresolved references cannot satisfy resources', t => {
+  for (const [body,error] of [['[Details](references/missing.md)',/broken local link/], ['[Details](references/details.md#gone)',/missing anchor/], ['[Details][missing]',/unreachable/]]) {
     const { root } = fixture(t, body);
     const result = checkSkills(root);
     assert.equal(result.valid, false);
-    assert.ok(result.errors.some(e => /broken local link|missing anchor|undefined reference/.test(e)), result.errors.join('\n'));
+    assert.ok(result.errors.some(e => error.test(e)), result.errors.join('\n'));
   }
 });
 
