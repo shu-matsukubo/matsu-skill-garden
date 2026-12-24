@@ -15,3 +15,6 @@
 - [局所品質が十分なら検証対象を上位へ移す](https://github.com/shu-matsukubo/matsu-second-brain/blob/6e07dc3579018b0335bd62cef07bfd8eee2405a9/knowledge/principles/development-process/k-7edd2b79c450ab07.md)
 - [安全策は脅威モデルから選ぶ](https://github.com/shu-matsukubo/matsu-second-brain/blob/6e07dc3579018b0335bd62cef07bfd8eee2405a9/knowledge/principles/development-process/k-0c0c7182767c137a.md)
 - [AIセキュリティは入力経路と実行権限をセットで考える](https://github.com/shu-matsukubo/matsu-second-brain/blob/6e07dc3579018b0335bd62cef07bfd8eee2405a9/knowledge/principles/development-process/k-c2677cc313efd69a.md)
+- [Skillの起動は名前の指定と定義の読込を分けて確認する](https://github.com/shu-matsukubo/matsu-second-brain/blob/6e07dc3579018b0335bd62cef07bfd8eee2405a9/knowledge/principles/development-process/k-0070fb65c2253dd0.md)
+- [AI Agentの振る舞いは条件を再現した実モデル試験で検証する](https://github.com/shu-matsukubo/matsu-second-brain/blob/6e07dc3579018b0335bd62cef07bfd8eee2405a9/knowledge/principles/development-process/k-94a9e4979e28732a.md)
+- [AI Workflowは探索量と完了時間で評価する](https://github.com/shu-matsukubo/matsu-second-brain/blob/6e07dc3579018b0335bd62cef07bfd8eee2405a9/knowledge/principles/development-process/k-cb4b907775bc93a7.md)
