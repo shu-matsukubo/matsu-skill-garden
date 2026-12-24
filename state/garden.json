@@ -1383,7 +1383,7 @@
       ]
     },
     "skills/review-by-risk/SKILL.md": {
-      "digest": "caad375883a2726cff9b849dbb8895faad1429257e3b587ecfa584a17fb574d8",
+      "digest": "68b1182e58c7c52571179b66f641d07a60d2bd93438e9ecd9598a76a4aeff09c",
       "sources": [
         {
           "id": "k-18cd4b4f19159d05",
@@ -1474,6 +1474,24 @@
           "path": "knowledge/principles/development-process/k-c2677cc313efd69a.md",
           "blob": "edbcd6f38d1f5db67d481d004478548e57933a8b",
           "digest": "60748fdd098b23f7b82868ebd8cdfb606966c01d63eb8208719171e9698745e0"
+        },
+        {
+          "id": "k-0070fb65c2253dd0",
+          "path": "knowledge/principles/development-process/k-0070fb65c2253dd0.md",
+          "blob": "f8edd76c74e080ffcea9b84cae45e520ceff1532",
+          "digest": "1db1a7ed1363e1703b4e40bfe261595f7b981d26714a2e2db75ff1d507bdcffd"
+        },
+        {
+          "id": "k-94a9e4979e28732a",
+          "path": "knowledge/principles/development-process/k-94a9e4979e28732a.md",
+          "blob": "286f8f44663043aa3c749761ae6937f9073d446c",
+          "digest": "0d29c9e8c279862370d2d07949b52e9e401b15ea7fe8f53928d176bb1c301a1e"
+        },
+        {
+          "id": "k-cb4b907775bc93a7",
+          "path": "knowledge/principles/development-process/k-cb4b907775bc93a7.md",
+          "blob": "da64b9509fa18b05ea37d7a7205df82c303eabf1",
+          "digest": "edcfd7e7d1d2f9d31536dc3566c89c3146df058bca1a79414888f2c3c6923975"
         }
       ]
     },
@@ -2502,7 +2520,7 @@
       ]
     },
     "skills/review-by-risk/references/sources.md": {
-      "digest": "56efa55286768dcae4db22727076a651d64d4bda5dcb5bf76717050656ca666f",
+      "digest": "62b059ae9f059721150a94c3c1a36995d8697cf98676da857268b5b79ad7ed25",
       "sources": [
         {
           "id": "k-18cd4b4f19159d05",
@@ -2593,6 +2611,24 @@
           "path": "knowledge/principles/development-process/k-c2677cc313efd69a.md",
           "blob": "edbcd6f38d1f5db67d481d004478548e57933a8b",
           "digest": "60748fdd098b23f7b82868ebd8cdfb606966c01d63eb8208719171e9698745e0"
+        },
+        {
+          "id": "k-0070fb65c2253dd0",
+          "path": "knowledge/principles/development-process/k-0070fb65c2253dd0.md",
+          "blob": "f8edd76c74e080ffcea9b84cae45e520ceff1532",
+          "digest": "1db1a7ed1363e1703b4e40bfe261595f7b981d26714a2e2db75ff1d507bdcffd"
+        },
+        {
+          "id": "k-94a9e4979e28732a",
+          "path": "knowledge/principles/development-process/k-94a9e4979e28732a.md",
+          "blob": "286f8f44663043aa3c749761ae6937f9073d446c",
+          "digest": "0d29c9e8c279862370d2d07949b52e9e401b15ea7fe8f53928d176bb1c301a1e"
+        },
+        {
+          "id": "k-cb4b907775bc93a7",
+          "path": "knowledge/principles/development-process/k-cb4b907775bc93a7.md",
+          "blob": "da64b9509fa18b05ea37d7a7205df82c303eabf1",
+          "digest": "edcfd7e7d1d2f9d31536dc3566c89c3146df058bca1a79414888f2c3c6923975"
         }
       ]
     },
@@ -2918,6 +2954,35 @@
           "digest": "4b78d679d8c093b632a00fbbe659c8a6a08925749d163f45e389fc4157a74532"
         }
       ]
+    },
+    "skills/review-by-risk/references/agent-acceptance.md": {
+      "digest": "2c8d2b1ba9fd8ad449ec114a68e688dfd4e1e0d98a4afa8c116b9581a3cbd30f",
+      "sources": [
+        {
+          "id": "k-0070fb65c2253dd0",
+          "path": "knowledge/principles/development-process/k-0070fb65c2253dd0.md",
+          "blob": "f8edd76c74e080ffcea9b84cae45e520ceff1532",
+          "digest": "1db1a7ed1363e1703b4e40bfe261595f7b981d26714a2e2db75ff1d507bdcffd"
+        },
+        {
+          "id": "k-94a9e4979e28732a",
+          "path": "knowledge/principles/development-process/k-94a9e4979e28732a.md",
+          "blob": "286f8f44663043aa3c749761ae6937f9073d446c",
+          "digest": "0d29c9e8c279862370d2d07949b52e9e401b15ea7fe8f53928d176bb1c301a1e"
+        },
+        {
+          "id": "k-cb4b907775bc93a7",
+          "path": "knowledge/principles/development-process/k-cb4b907775bc93a7.md",
+          "blob": "da64b9509fa18b05ea37d7a7205df82c303eabf1",
+          "digest": "edcfd7e7d1d2f9d31536dc3566c89c3146df058bca1a79414888f2c3c6923975"
+        },
+        {
+          "id": "k-18cd4b4f19159d05",
+          "path": "knowledge/principles/development-process/k-18cd4b4f19159d05.md",
+          "blob": "0b2bf71224ca3e3ab2b6eee4d2ae5d7440d528d4",
+          "digest": "a10d75edef14758f3d8292b9a80ec413f0569b4d5a74a565d43b3122d48ee121"
+        }
+      ]
     }
   },
   "reports": [
@@ -3087,14 +3152,15 @@
       "scope": "skills/review-by-risk/SKILL.md",
       "prevention": {
         "kind": "review",
-        "reference": "docs/review-perspectives.md#execution-boundary",
-        "reason": "既存の認識確認と独立レビューの保証範囲を維持し、重要な振る舞いを評価する場合に限り、実行条件・実際の読込・観測結果を区別できるかをレビューする観点を追加する。文章変更ごとの実モデル試験は求めない。"
+        "reference": "docs/review-perspectives.md#agent-skill-acceptance",
+        "reason": "重要なAgent動作やSkill起動の受け入れを保証する場合に限り、対象条件と成立証拠、期待/観測、成功/失敗/未検証、今回の選択と定義読込、暗黙起動禁止時の明示経路、費用とCIの分離、同条件の反復と失敗を意味レビューで確認する。forceReloadの認識や文言一致を動作保証へ昇格せず、文章変更ごとの実モデル試験は求めない。"
       },
       "fingerprint": "9bda6a3ab7fdf743666a8167444e3607f614c42d4a635c809302517b2d27a70d",
-      "status": "open",
-      "outcome": null,
+      "status": "resolved",
+      "outcome": "review-by-riskのdescriptionとフローに重要なAgent動作・Skill起動の受け入れ条件を追加し、専用の参照文書へ分離した。静的/契約検証と実モデル観測を分け、委譲・責務分担・失敗時判断・意図しない操作、条件成立の証拠、成功/失敗/未検証を示す。名前指定・登録・認識・明示経路・今回の選択・実際の定義読込を区別し、暗黙起動禁止時の明示経路と観測できた保証範囲を確認する。実モデル試験は費用と重要度から通常CIと分離し、文言変更ごとの義務にはしない。Workflow比較は既存の同条件比較の方針を再利用し、複数小課題での反復・失敗/未検証・少数試行の限界を補った。意味判断はレビュー観点へ記録し、既存CIは構造・リンク・根拠を保証する。今回、実環境のSkill選択/定義読込やAgentの失敗動作を実モデル試験で検証したとは扱わない。",
       "observedTree": "c903edfce2888705bdcf875ec24f1eb2d2e11374",
-      "history": []
+      "history": [],
+      "resolvedTree": "c903edfce2888705bdcf875ec24f1eb2d2e11374"
     },
     {
       "title": "実行環境の互換性を実際のインストール・起動経路で判定する手順がない",
@@ -3276,6 +3342,7 @@
     "678fbbfec403baba7dafd0aa79932b2bf3d85577c6aa43fb81af7312bf3ff8d5",
     "49ef70fa0ae0419358668f97231674f1c8d90b9f863548ef8a4bc488b67600c2",
     "dfebe6fd0d5a6d1f92a38507329f68d29487f789706454868019bd98f7cabbe1",
-    "77e3f02a2a61fdeac5c5e53061e2e91b509fa89b6a285677fc295f928e0526c1"
+    "77e3f02a2a61fdeac5c5e53061e2e91b509fa89b6a285677fc295f928e0526c1",
+    "028bb998c78c9e74b3396ec96565a2006c7a62bf00ea5bd04eb9d1de393b3773"
   ]
 }

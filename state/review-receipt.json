@@ -1,75 +1,56 @@
 {
   "schemaVersion": 1,
-  "digest": "12cab40b25ab3dee2560a85c4a1bd81a1a3089c884e44e11ea22de41326182e9",
+  "digest": "bf37ce77836837942d87696274f85bdc616b942865a7b317e9e71f125ae02011",
   "result": "pass",
   "independent": true,
-  "reviewer": "isolated-codex:01a2a52e-fa59-7412-86da-ce095c3f4748",
-  "evidence": "公開対象78ファイルと引用中の現行principle78件を別プロセスのホストread-only・approval neverで全体レビューした。R1(画像の代替テキストの子参照/識別子)、R2(Skill metadataコメント)、R3(パーサー正規化後のバックスラッシュ)を修正し、3回帰テストで修正前の失敗と修正後の成功を確認した。変更5ファイルの全文と関連する未変更caller/依存宣言、完全な新旧inventory、73未変更ファイルと同一78出典の照合に基づく独立再レビューで最終digestがpass。結果は.garden-cache/dec24-review-result.json、初回はdec24-review-v1-result.json、各events.jsonlとreview-input.jsonで追跡する。固定出典とcapture前後のdigestは照合済み。",
-  "reviewedAt": "2026-12-23T23:15:43.199Z",
+  "reviewer": "isolated-codex:01a2aa4d-52d7-7e63-8b7d-33540123c025",
+  "evidence": "公開対象79ファイルと引用中の現行principle80件を、別プロセスのホストread-only・approval neverで全体レビューした。新規に引用する2原文を含め固定commitのGit blob/SHA-256/metadataを照合し、capture前後のrepositoryDigestを確認した。Agent/Skillの受け入れ条件、条件成立の証拠、保証段階と未検証、費用/権限境界、既存Workflow比較の再利用、報告とprovenanceを確認した。結果は.garden-cache/dec25-review-result.json、実行記録はdec25-review-events.jsonl、実物はdec25-review-input.json。独立静的レビューのモデル実行は、対象Skillの実際の選択/定義読込やAgent失敗動作の受け入れ試験としては扱わない。",
+  "reviewedAt": "2026-12-24T23:06:48.418Z",
   "model": "gpt-6.3-astra",
   "reasoning": "high",
   "sandbox": "read-only",
   "approvalPolicy": "never",
   "coverage": [
-    "Compared both 78-file inventories and reviewed all five changed files against the prior independent findings and supplied unchanged context.",
-    "R1 resolved. Both AST walkers exclude image-description descendants while preserving outer image destinations. Regression fixtures cover reachability and ordinary and prevention anchors.",
-    "R2 resolved. Canonical Skill frontmatter is excluded from graph construction, declaration checks, section headings and target anchor collection. Regression fixtures cover metadata-only references and genuine body anchors.",
-    "R3 resolved. Decoded file components containing backslashes are rejected before filesystem resolution. Tests cover literal and both percent-encoded variants against an existing destination.",
-    "Reviewed the selected report resolution, regression coverage, CommonMark dependency pinning, maintenance documentation, policy assessment and publication boundaries. No additional blocking findings identified."
+    "Reviewed the supplied 79 publishable files and 80 cited current principle bodies, including the new acceptance reference.",
+    "Confirmed that the four supporting principles justify the acceptance criteria, their scope, cost considerations and uncertainty handling.",
+    "Verified conditional routing, progressive disclosure, reference verbs and reuse of the existing Workflow comparison criteria.",
+    "Confirmed separate treatment of registration, recognition, explicit selection availability, actual selection, definition loading and observed behavior.",
+    "Verified that unreproduced failure conditions remain unverified and that real-model trials are separated from ordinary CI without introducing unconditional gates.",
+    "Checked the three managed-file operations, matching provenance, fixed snapshot, prevention anchor and two refreshed policy evaluations.",
+    "Confirmed that only report 9bda6a3ab7fdf743666a8167444e3607f614c42d4a635c809302517b2d27a70d resolves. The remaining 10 reports stay open, including runtime compatibility, and reviewedTree remains null.",
+    "Reviewed execution boundaries, existing automated checks and publication requirements. No material regression or unsupported resolution claim was identified."
   ],
   "limitations": [
-    "This focused, tool-free static review relies on the prior full review for omitted unchanged file and principle bodies. These were not independently reread.",
-    "Digest computation, source verification and reported test executions were not independently repeated.",
-    "The retained declaration scanner and quoted HTML-ID recognizer remain bounded recognizers.",
-    "Receipt verification, publication, current-head CI, merge and post-merge synchronization remain pending."
+    "This was a tool-free static review of the supplied bundle. Repository hashes, source bytes and reported local test results were not independently recomputed or rerun.",
+    "No live-model acceptance trial was performed. Skill selection, definition consumption, delegation and failure behavior remain unverified at runtime.",
+    "Receipt recording, remote publication, current-head CI, merge and postmerge synchronization remain pending."
   ],
   "verification": {
-    "install": "npm ci passed from exact lockfile",
+    "install": "npm ci passed",
     "tests": {
       "pass": 116,
       "fail": 0,
       "skip": 0
     },
-    "skillCheckTests": {
-      "pass": 19
-    },
-    "regressionTestsAdded": 8,
-    "baselineRegressions": {
-      "initialFail": 4,
-      "initialPass": 1,
-      "reviewFail": 3
-    },
-    "structure": "pass:17 Skills,57 Markdown",
-    "state": "pass:42 managed files,21 reports",
-    "policy": "valid:18 targets",
+    "testsAdded": 0,
+    "semanticPrevention": "docs/review-perspectives.md#agent-skill-acceptance; semantic meaning is reviewed, not asserted by string matching",
+    "structure": "pass:17 Skills,58 Markdown",
+    "state": "pass:43 managed files,21 reports",
+    "policy": "valid:18 targets; two affected evaluations refreshed and sixteen retained",
     "diff": "git diff --check passed",
-    "localDiscovery": "16 shared Skills actually recognized by final Codex forceReload",
-    "fixedCurrentSources": "78 cited principles verified at fixed snapshot"
+    "localDiscovery": "16 shared Skills recognized by real Codex forceReload; registration/recognition only",
+    "agentSkillAcceptanceTrial": {
+      "performed": false,
+      "scope": "Actual Skill selection/definition consumption and Agent delegation/failure actions remain unverified; this change designs their acceptance criteria only"
+    },
+    "fixedCurrentSources": "80 cited current principles verified at the fixed snapshot; two newly cited globally"
   },
   "maintenance": {
     "kind": "report",
-    "reportId": "06e4783ebc11be6bf73df48fd0b90e03d7ff8e69cb5079111c7cc89df6e5c10b",
-    "remainingOpenReports": 11,
-    "resolvedReports": 10,
+    "reportId": "9bda6a3ab7fdf743666a8167444e3607f614c42d4a635c809302517b2d27a70d",
+    "remainingOpenReports": 10,
+    "resolvedReports": 11,
     "reviewedTree": null,
-    "scope": "未使用の単行定義の宣言先検査とCommonMark link/imageノードの実到達を分離。未解決参照は文字列として到達を与えず、HTMLアンカーをコード/コメント中の例で満たさない。通常リンクとreport予防策/履歴の同じアンカー検査、見出し生成・重複番号を維持。Skills本文・固定snapshot/provenance・他reportは維持。 画像の代替テキストの子ノードとSkill frontmatterを参照/アンカーから除き、外側の画像資材と実本文の参照を維持する。デコード後のファイル部分のバックスラッシュも拒否する。"
-  },
-  "reviewChain": [
-    {
-      "reviewer": "isolated-codex:01a2a529-7c86-7b12-8573-1157fbbd6456",
-      "digest": "318aaef2527f6296f6c1758c7a7707a2abbfb9785c4cc3bd6478d20f191b7cca",
-      "result": "changes_required",
-      "requiredFindings": [
-        "R1",
-        "R2",
-        "R3"
-      ]
-    },
-    {
-      "reviewer": "isolated-codex:01a2a52e-fa59-7412-86da-ce095c3f4748",
-      "digest": "12cab40b25ab3dee2560a85c4a1bd81a1a3089c884e44e11ea22de41326182e9",
-      "result": "pass",
-      "scope": "Full contents of five changed files, relevant unchanged callers/dependencies and complete hash-verified repository/source chain"
-    }
-  ]
+    "scope": "review-by-riskの条件付きの受け入れ基準を専用referenceと入口へ統合。重要な振る舞いだけを対象に、静的検証/実モデル、条件成立、成功/失敗/未検証、名前指定/登録/認識/選択経路/今回選択/定義読込を分ける。Workflow比較は既存方針を参照し反復・失敗を補う。文言変更ごとの一律試験、モデル固定、権限や外部操作を追加しない。report一件だけを解決し、snapshotと他20report、他40管理ファイルを維持。"
+  }
 }

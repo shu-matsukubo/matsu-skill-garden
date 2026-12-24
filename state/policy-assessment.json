@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "policyDigest": "0583b5a83ab6d5ed347298771a5059794fa813dcc67054d4bb3a369500242278",
   "scopeDigest": "3677de7cf5aad31cf06ced998ad685bdbb4b66003465c06184eef14aa1fc7278",
-  "evaluatedAt": "2026-12-23T23:12:02.709Z",
+  "evaluatedAt": "2026-12-24T23:01:50.885Z",
   "evaluations": [
     {
       "path": ".agents/skills/maintain-skill-garden",
@@ -12,9 +12,9 @@
     },
     {
       "path": "@maintenance",
-      "digest": "bb5ff2aad481354360fdae81a4fa46a916d7d2ed155f6116b6abc3c8230344a5",
+      "digest": "f48b9e3bc4350bb295f41196cfcfc3bc5ce075c983f243c0a8ff7c78dfca1b44",
       "outcome": "updated",
-      "reason": "構造検査の読者が辿れる参照をCommonMarkのlink/imageノードに限定し、未使用の単行定義の存在検査と分離した。参照の完全形・省略形と正規化は既存パーサーへ委ね、未解決参照は文字列として資材を到達可能にしない。HTML識別子はHTMLノードから集め、コード例とコメントをアンカーとして数えない。見出し生成と重複番号、report予防策/履歴の同じ参照検査は維持する。独立レビューR1/R2/R3で、画像代替テキストの子ノードとfrontmatterを除外し、デコード後のバックスラッシュも拒否した。固定版commonmark 0.31.2とlockfileを追加し、原文を実行やHTML描画へ渡さない。8回帰テストを追加し、修正前は4失敗・1成功を確認した。現行の設計/日本語方針に沿って機械保証を既存CIへ置き、17対象の同一digest評価と共通Skill・上流・他reportは維持する。"
+      "reason": "重要なAgent動作/Skill起動の受け入れを保証するときだけ使うレビュー観点を追加した。条件成立の証拠、期待と観測、失敗/未検証、選択/定義読込、明示経路、費用と通常CIの分離、同条件反復を確認し、forceReloadや文言一致を動作保証と混同しない。機械化できない意味判断をレビューへ残し、既存CIには構造・到達性・provenanceを委ねる。権限や実行手順を共通Skillへ増やさず、現行の設計・日本語方針に沿う。"
     },
     {
       "path": "skills/choose-app-notifications",
@@ -90,9 +90,9 @@
     },
     {
       "path": "skills/review-by-risk",
-      "digest": "3966ff6ffc8f331fed49a209703e6ab77805387f09cb98e82935db8507640071",
-      "outcome": "unchanged",
-      "reason": "検証強度、脅威モデル、AI事故、判定分担、統合・上位検証と外部依存の参照を再評価した。既存の型検査優先は品質手段の選択を担い、新Skillの外部検証から内部型への設計判断と重複実装しない。外部公開と承認の既存境界を維持するため本文変更は不要。"
+      "digest": "42d9dcfe493df03033ef863d1e324b308091f87505640f7395af584b78b66bb6",
+      "outcome": "updated",
+      "reason": "現行principleに従い、重要なAgent動作/Skill起動の受け入れをdescriptionとフローから専用referenceへ分離した。契約/実モデル、条件成立の証拠、委譲と責務、失敗時判断、意図しない操作、成功/失敗/未検証、名前/登録/認識/明示経路/今回の選択/定義読込を区別する。費用と検出価値に応じて通常CIと分離し、文言変更の一律試験義務にしない。Workflow比較の基本は既存design-agent-workflowsの方針を参照し、反復・失敗と少数試行の限界を補う。入口の概要/制約/フロー、条件付きの方針参照、固定出典と43管理ファイルの追跡を維持し、外部操作の実行手順やモデル固定を含めない。今回のモデル実行動作を試験済みと主張しない。"
     },
     {
       "path": "skills/share-task-policies",
