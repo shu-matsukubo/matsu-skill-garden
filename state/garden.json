@@ -1383,7 +1383,7 @@
       ]
     },
     "skills/review-by-risk/SKILL.md": {
-      "digest": "68b1182e58c7c52571179b66f641d07a60d2bd93438e9ecd9598a76a4aeff09c",
+      "digest": "78cc031fa9e24e9e64944abfca57939c718507a34369499e73f3c62bba7fd107",
       "sources": [
         {
           "id": "k-18cd4b4f19159d05",
@@ -1492,6 +1492,12 @@
           "path": "knowledge/principles/development-process/k-cb4b907775bc93a7.md",
           "blob": "da64b9509fa18b05ea37d7a7205df82c303eabf1",
           "digest": "edcfd7e7d1d2f9d31536dc3566c89c3146df058bca1a79414888f2c3c6923975"
+        },
+        {
+          "id": "k-cffd059337441ed6",
+          "path": "knowledge/principles/app-development/k-cffd059337441ed6.md",
+          "blob": "135906c5286d143c5a5802f2ac57a0d6fef033f9",
+          "digest": "445a3e5d819e1265b059f82d035130168e9fc73bb1a41aafc2ab46857b9b7888"
         }
       ]
     },
@@ -2520,7 +2526,7 @@
       ]
     },
     "skills/review-by-risk/references/sources.md": {
-      "digest": "62b059ae9f059721150a94c3c1a36995d8697cf98676da857268b5b79ad7ed25",
+      "digest": "e7db3cbd1efa043e0ef96207239785bd2a736af4e6efeb094f9bcb93abc383fd",
       "sources": [
         {
           "id": "k-18cd4b4f19159d05",
@@ -2629,6 +2635,12 @@
           "path": "knowledge/principles/development-process/k-cb4b907775bc93a7.md",
           "blob": "da64b9509fa18b05ea37d7a7205df82c303eabf1",
           "digest": "edcfd7e7d1d2f9d31536dc3566c89c3146df058bca1a79414888f2c3c6923975"
+        },
+        {
+          "id": "k-cffd059337441ed6",
+          "path": "knowledge/principles/app-development/k-cffd059337441ed6.md",
+          "blob": "135906c5286d143c5a5802f2ac57a0d6fef033f9",
+          "digest": "445a3e5d819e1265b059f82d035130168e9fc73bb1a41aafc2ab46857b9b7888"
         }
       ]
     },
@@ -2983,6 +2995,29 @@
           "digest": "a10d75edef14758f3d8292b9a80ec413f0569b4d5a74a565d43b3122d48ee121"
         }
       ]
+    },
+    "skills/review-by-risk/references/runtime-compatibility.md": {
+      "digest": "9be6fe5f40d940efea242336fb5860b9f581e1730ef945c19426566071c5924f",
+      "sources": [
+        {
+          "id": "k-cffd059337441ed6",
+          "path": "knowledge/principles/app-development/k-cffd059337441ed6.md",
+          "blob": "135906c5286d143c5a5802f2ac57a0d6fef033f9",
+          "digest": "445a3e5d819e1265b059f82d035130168e9fc73bb1a41aafc2ab46857b9b7888"
+        },
+        {
+          "id": "k-5973b8ad9e490c7f",
+          "path": "knowledge/principles/development-process/k-5973b8ad9e490c7f.md",
+          "blob": "af1dc7b58c6ac28c9b8bab3c8453f64df14299ff",
+          "digest": "5f19db05bfd44c7defa3f8a409776034d19ef84387931808e8f85f335646c35f"
+        },
+        {
+          "id": "k-7c01507f86f46660",
+          "path": "knowledge/principles/development-process/k-7c01507f86f46660.md",
+          "blob": "cbd1eeff073d3ef0f60c5be3d4e2f53e4fce22b7",
+          "digest": "9c592c9e012efa1fd9a2bf04c58c699c7e31d5dc0c1406ca1244a7e3dff2b5fe"
+        }
+      ]
     }
   },
   "reports": [
@@ -3168,14 +3203,15 @@
       "scope": "skills/review-by-risk/SKILL.md",
       "prevention": {
         "kind": "review",
-        "reference": "docs/review-perspectives.md#source-meaning",
-        "reason": "仕様確認だけで互換性を断定しないこと、同一成果物と実際の利用経路を維持することを具体例でレビューする。対象アプリの試験実装は利用先の責務とする。"
+        "reference": "docs/review-perspectives.md#runtime-compatibility",
+        "reason": "互換性の確認や障害切り分けを保証するとき、仕様/設定と実動作、インストールと起動/利用、各層の制約と展開後実パスを分けたか、環境の比較で同一成果物を維持し、切り分けや境界確認が必要な場合だけ環境条件を変えたか、通常確認への一律の追加実験を避けたかを意味レビューする。実利用経路と確認範囲を示し、開発用直接起動や一環境の成功を一般化しない。対象アプリの試験は利用先の責務とし、文言一致テストを互換性保証に使わない。"
       },
       "fingerprint": "ee70d63458718e5f896371c8e16c1568f2028649d1c108f182f37d3d796a788c",
-      "status": "open",
-      "outcome": null,
+      "status": "resolved",
+      "outcome": "review-by-riskのdescriptionとフローに実行環境の互換性確認・障害切り分けを加え、専用referenceへ条件を分離した。設定・仕様上の対応と実際の動作、インストール成功と起動/利用の成功を分け、OS設定・ファイルシステム・ランタイム・プロセス起動API・配置先を確認する。インストール時だけでなく展開後の実パスを扱い、環境の比較では同一成果物を維持し、障害の切り分けや境界確認が必要な場合に限り環境条件を変えて失敗境界を調べる。通常の互換性確認へ追加実験を一律に要求しない。利用者の実経路を開発用の直接起動で置き換えず、段階ごとの成功/失敗と未確認範囲を示す。更新を含むときだけ既存の公式/Upstream調査と全試験・フロー試験の方針へ繋ぐ。意味判断はレビュー観点へ残し、既存CIは構造・参照・provenanceを検査する。今回、特定アプリのインストール/起動互換性試験を実施したとは扱わず、その実装は対象ワークスペースの責務とする。",
       "observedTree": "c903edfce2888705bdcf875ec24f1eb2d2e11374",
-      "history": []
+      "history": [],
+      "resolvedTree": "c903edfce2888705bdcf875ec24f1eb2d2e11374"
     },
     {
       "title": "AIによる実装を前提とした技術選定で標準機能の発見しやすさを評価できない",
@@ -3343,6 +3379,7 @@
     "49ef70fa0ae0419358668f97231674f1c8d90b9f863548ef8a4bc488b67600c2",
     "dfebe6fd0d5a6d1f92a38507329f68d29487f789706454868019bd98f7cabbe1",
     "77e3f02a2a61fdeac5c5e53061e2e91b509fa89b6a285677fc295f928e0526c1",
-    "028bb998c78c9e74b3396ec96565a2006c7a62bf00ea5bd04eb9d1de393b3773"
+    "028bb998c78c9e74b3396ec96565a2006c7a62bf00ea5bd04eb9d1de393b3773",
+    "09c77e7bb3707f0db9571d6810a95c98e9cd7f4eeab65afd462adc93df1a1aff"
   ]
 }

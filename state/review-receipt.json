@@ -1,29 +1,27 @@
 {
   "schemaVersion": 1,
-  "digest": "bf37ce77836837942d87696274f85bdc616b942865a7b317e9e71f125ae02011",
+  "digest": "8bf329ce4d6419c59a07a897d33b4218bc9bd48315bc14d272613d5d13786fb9",
   "result": "pass",
   "independent": true,
-  "reviewer": "isolated-codex:01a2aa4d-52d7-7e63-8b7d-33540123c025",
-  "evidence": "公開対象79ファイルと引用中の現行principle80件を、別プロセスのホストread-only・approval neverで全体レビューした。新規に引用する2原文を含め固定commitのGit blob/SHA-256/metadataを照合し、capture前後のrepositoryDigestを確認した。Agent/Skillの受け入れ条件、条件成立の証拠、保証段階と未検証、費用/権限境界、既存Workflow比較の再利用、報告とprovenanceを確認した。結果は.garden-cache/dec25-review-result.json、実行記録はdec25-review-events.jsonl、実物はdec25-review-input.json。独立静的レビューのモデル実行は、対象Skillの実際の選択/定義読込やAgent失敗動作の受け入れ試験としては扱わない。",
-  "reviewedAt": "2026-12-24T23:06:48.418Z",
+  "reviewer": "isolated-codex:01a2af7e-5912-7382-9405-1d42e86f6e01",
+  "evidence": "公開対象80ファイルと引用中の現行principle81件を別プロセスのホストread-only・approval neverで全体レビューした。R1(失敗境界探索を通常の確認にも一律要求していた条件)を原文に合わせて修正し、通常確認と切り分け/境界確認の必要時を分離した。変更4ファイルの全文と関連する未変更Skill文書、完全な新旧inventory、76未変更ファイルと同一81出典の照合に基づく独立再レビューで最終digestがpass。結果は.garden-cache/dec26-review-result.json、初回はdec26-review-v1-result.json、各events.jsonlとreview-input.jsonで追跡する。固定出典とcapture前後のdigestは照合済み。対象アプリの互換性試験は未実施。",
+  "reviewedAt": "2026-12-25T23:18:52.127Z",
   "model": "gpt-6.3-astra",
   "reasoning": "high",
   "sandbox": "read-only",
   "approvalPolicy": "never",
   "coverage": [
-    "Reviewed the supplied 79 publishable files and 80 cited current principle bodies, including the new acceptance reference.",
-    "Confirmed that the four supporting principles justify the acceptance criteria, their scope, cost considerations and uncertainty handling.",
-    "Verified conditional routing, progressive disclosure, reference verbs and reuse of the existing Workflow comparison criteria.",
-    "Confirmed separate treatment of registration, recognition, explicit selection availability, actual selection, definition loading and observed behavior.",
-    "Verified that unreproduced failure conditions remain unverified and that real-model trials are separated from ordinary CI without introducing unconditional gates.",
-    "Checked the three managed-file operations, matching provenance, fixed snapshot, prevention anchor and two refreshed policy evaluations.",
-    "Confirmed that only report 9bda6a3ab7fdf743666a8167444e3607f614c42d4a635c809302517b2d27a70d resolves. The remaining 10 reports stay open, including runtime compatibility, and reviewedTree remains null.",
-    "Reviewed execution boundaries, existing automated checks and publication requirements. No material regression or unsupported resolution claim was identified."
+    "Compared the prior review result and both 80-file inventories. Examined all four changed files and the supplied unchanged context.",
+    "R1 is resolved. Ordinary compatibility confirmation proceeds through the requested user route without mandatory additional experiments. Failure-boundary exploration is conditional, and environmental comparisons retain the same artifact.",
+    "Confirmed consistent conditions across the runtime guide, review question, report resolution, prevention rationale and affected policy assessments.",
+    "Checked preservation of execution layers, expanded paths, startup distinctions, untested scope, conditional dependency research and upgrade testing.",
+    "Cross-checked the report plan, affected provenance, selected report resolution, nine remaining open reports and null reviewedTree. Found no expansion of operational authority."
   ],
   "limitations": [
-    "This was a tool-free static review of the supplied bundle. Repository hashes, source bytes and reported local test results were not independently recomputed or rerun.",
-    "No live-model acceptance trial was performed. Skill selection, definition consumption, delegation and failure behavior remain unverified at runtime.",
-    "Receipt recording, remote publication, current-head CI, merge and postmerge synchronization remain pending."
+    "Focused static re-review based on the supplied evidence and prior full review. Omitted unchanged files and principle bodies were not independently reread.",
+    "Repository and source hashes were not independently recomputed. Operator-reported tests, validation and registration checks were not rerun.",
+    "No application compatibility experiment or live-model acceptance trial was performed or required for this semantic correction.",
+    "No receipt was issued. Publication, remote CI, merge and post-merge synchronization remain pending."
   ],
   "verification": {
     "install": "npm ci passed",
@@ -33,24 +31,40 @@
       "skip": 0
     },
     "testsAdded": 0,
-    "semanticPrevention": "docs/review-perspectives.md#agent-skill-acceptance; semantic meaning is reviewed, not asserted by string matching",
-    "structure": "pass:17 Skills,58 Markdown",
-    "state": "pass:43 managed files,21 reports",
+    "semanticPrevention": "docs/review-perspectives.md#runtime-compatibility; meaning reviewed rather than asserted with string matching",
+    "structure": "pass:17 Skills,59 Markdown",
+    "state": "pass:44 managed files,21 reports",
     "policy": "valid:18 targets; two affected evaluations refreshed and sixteen retained",
     "diff": "git diff --check passed",
     "localDiscovery": "16 shared Skills recognized by real Codex forceReload; registration/recognition only",
-    "agentSkillAcceptanceTrial": {
+    "applicationCompatibilityTrial": {
       "performed": false,
-      "scope": "Actual Skill selection/definition consumption and Agent delegation/failure actions remain unverified; this change designs their acceptance criteria only"
+      "scope": "No target-application installation/startup path or compatibility matrix tested; this change adds criteria only"
     },
-    "fixedCurrentSources": "80 cited current principles verified at the fixed snapshot; two newly cited globally"
+    "fixedCurrentSources": "81 cited current principles verified at fixed snapshot; one newly cited globally"
   },
   "maintenance": {
     "kind": "report",
-    "reportId": "9bda6a3ab7fdf743666a8167444e3607f614c42d4a635c809302517b2d27a70d",
-    "remainingOpenReports": 10,
-    "resolvedReports": 11,
+    "reportId": "ee70d63458718e5f896371c8e16c1568f2028649d1c108f182f37d3d796a788c",
+    "remainingOpenReports": 9,
+    "resolvedReports": 12,
     "reviewedTree": null,
-    "scope": "review-by-riskの条件付きの受け入れ基準を専用referenceと入口へ統合。重要な振る舞いだけを対象に、静的検証/実モデル、条件成立、成功/失敗/未検証、名前指定/登録/認識/選択経路/今回選択/定義読込を分ける。Workflow比較は既存方針を参照し反復・失敗を補う。文言変更ごとの一律試験、モデル固定、権限や外部操作を追加しない。report一件だけを解決し、snapshotと他20report、他40管理ファイルを維持。"
-  }
+    "scope": "review-by-riskへ実行環境の互換性/障害切り分けの起動条件と専用referenceを統合。設定と実動作、OS/FS/ランタイム/起動API/実パスを分け、同一成果物と実利用経路で環境条件の失敗境界・確認範囲を示す。更新の場合のみ既存調査/試験を参照し、試験実装は利用先へ置く。report一件のみ解決し、snapshotと他20report、他41管理ファイルを維持。 失敗境界を探す実験は切り分けや明示的な境界確認が必要な場合に限り、通常の成功確認へ一律要求しない。環境の比較では同一成果物を維持する。"
+  },
+  "reviewChain": [
+    {
+      "reviewer": "isolated-codex:01a2af79-76a6-7b52-b098-7c7560c35f11",
+      "digest": "ee5a69bc24b4a4f50e12955f181ae285ebfbe004c0fa43778df4469d0b57c4a8",
+      "result": "changes_required",
+      "requiredFindings": [
+        "R1"
+      ]
+    },
+    {
+      "reviewer": "isolated-codex:01a2af7e-5912-7382-9405-1d42e86f6e01",
+      "digest": "8bf329ce4d6419c59a07a897d33b4218bc9bd48315bc14d272613d5d13786fb9",
+      "result": "pass",
+      "scope": "Full content of four changed files, relevant unchanged Skill guidance and complete hash-verified repository/source chain"
+    }
+  ]
 }
