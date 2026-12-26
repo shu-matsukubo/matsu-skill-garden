@@ -1743,7 +1743,7 @@
       ]
     },
     "skills/evaluate-development-tooling/SKILL.md": {
-      "digest": "835215e71f4c573d1012f9ec324e6c89641e67a4bf5d94c0a6222669754f47a0",
+      "digest": "9fc99dbe51d6677176943f12989b637269a1529b84be3c85b161b6facaf55a39",
       "sources": [
         {
           "id": "k-392e524a7ce400e8",
@@ -1786,6 +1786,12 @@
           "path": "knowledge/principles/development-process/k-1c9d5e44b0d5304d.md",
           "blob": "3fb033c5d10b92ea2d81b821818370d9ccea5389",
           "digest": "164a8cd9950a982eeabbf60487c176b3017b6a5b7babebc90aa0e4c01dce828e"
+        },
+        {
+          "id": "k-b984fc96e28cd8c7",
+          "path": "knowledge/principles/app-development/k-b984fc96e28cd8c7.md",
+          "blob": "d3f39419c9f3c446d18480de9216190bdbefe643",
+          "digest": "dc08030bf25cf40692ca9c439efa6b60177ed872f0148f5fc9db9a9526f7e2ac"
         }
       ]
     },
@@ -2282,7 +2288,7 @@
       ]
     },
     "skills/evaluate-development-tooling/references/sources.md": {
-      "digest": "e8a40afe463c2057e06bc3b96ed53cb8951a52a4d143f6fb8b23e40ddb1b17a0",
+      "digest": "a2ed915edd7747fa3117d0335a4ce61de10c4455b2d825de8dc235ce52bef542",
       "sources": [
         {
           "id": "k-392e524a7ce400e8",
@@ -2325,6 +2331,12 @@
           "path": "knowledge/principles/development-process/k-1c9d5e44b0d5304d.md",
           "blob": "3fb033c5d10b92ea2d81b821818370d9ccea5389",
           "digest": "164a8cd9950a982eeabbf60487c176b3017b6a5b7babebc90aa0e4c01dce828e"
+        },
+        {
+          "id": "k-b984fc96e28cd8c7",
+          "path": "knowledge/principles/app-development/k-b984fc96e28cd8c7.md",
+          "blob": "d3f39419c9f3c446d18480de9216190bdbefe643",
+          "digest": "dc08030bf25cf40692ca9c439efa6b60177ed872f0148f5fc9db9a9526f7e2ac"
         }
       ]
     },
@@ -3018,6 +3030,29 @@
           "digest": "9c592c9e012efa1fd9a2bf04c58c699c7e31d5dc0c1406ca1244a7e3dff2b5fe"
         }
       ]
+    },
+    "skills/evaluate-development-tooling/references/ai-implementation.md": {
+      "digest": "942d63cf54a968d64b7be39119b34809f31909380432e8e800e66902663d2305",
+      "sources": [
+        {
+          "id": "k-b984fc96e28cd8c7",
+          "path": "knowledge/principles/app-development/k-b984fc96e28cd8c7.md",
+          "blob": "d3f39419c9f3c446d18480de9216190bdbefe643",
+          "digest": "dc08030bf25cf40692ca9c439efa6b60177ed872f0148f5fc9db9a9526f7e2ac"
+        },
+        {
+          "id": "k-1c9d5e44b0d5304d",
+          "path": "knowledge/principles/development-process/k-1c9d5e44b0d5304d.md",
+          "blob": "3fb033c5d10b92ea2d81b821818370d9ccea5389",
+          "digest": "164a8cd9950a982eeabbf60487c176b3017b6a5b7babebc90aa0e4c01dce828e"
+        },
+        {
+          "id": "k-53b874d26fbc1ddd",
+          "path": "knowledge/principles/development-process/k-53b874d26fbc1ddd.md",
+          "blob": "0a2c668c7876901b4c932281a2623493f7e77857",
+          "digest": "d26906200b5fde5aa0a70d0ff8423107b6190bd08a1d5b2f6e9b039f376c7a43"
+        }
+      ]
     }
   },
   "reports": [
@@ -3219,14 +3254,15 @@
       "scope": "skills/evaluate-development-tooling/SKILL.md",
       "prevention": {
         "kind": "review",
-        "reference": "docs/review-perspectives.md#growth-candidates",
-        "reason": "標準機能を備える候補同士でも、AIが適切な実装へ到達できる条件によって選択が変わるかを確認する。フレームワーク採用自体を品質保証にしない。"
+        "reference": "docs/review-perspectives.md#ai-implementation-tool-selection",
+        "reason": "AI実装を前提とした選定の場合に限り、標準機能を備える候補同士でもAIが発見して推奨実装へ進める条件で比較が変わるか、独自実装回避と導入/継続/認知コストを含めたかを意味レビューする。フレームワーク採用自体を品質保証とせず、実際の課題による見直しと未確認範囲を示す。文言一致や今回の文書改修を具体的なAI比較試験の証拠にしない。"
       },
       "fingerprint": "7295fc5f334e7fc458a91f1de30c6d6873c0ccc45966e255b82993e25159c143",
-      "status": "open",
-      "outcome": null,
+      "status": "resolved",
+      "outcome": "evaluate-development-toolingのdescriptionとフローにAI実装を前提としたフレームワーク/開発技術選定の条件付き参照を追加し、専用referenceへ分離した。必要機能の有無、AIによる発見しやすさ、推奨実装への進みやすさ、不要な独自実装を避ける仕組み、導入コストを比較する。機能が同じ候補でも到達条件を比較理由に含め、資料からの判断・試用の観測・未確認を分ける。採用だけを品質保証にせず、実際の課題で選定を見直し、継続価値・認知負担の既存方針を再利用する。既存7出典を保持して新規principle1件を加え、出典リンクを現在の固定snapshotへ揃えた。意味判断はレビュー観点へ残し、CIは構造/参照/provenanceを確認する。今回、具体的なフレームワークやAIの実装結果を比較試験したとは扱わない。",
       "observedTree": "c903edfce2888705bdcf875ec24f1eb2d2e11374",
-      "history": []
+      "history": [],
+      "resolvedTree": "c903edfce2888705bdcf875ec24f1eb2d2e11374"
     },
     {
       "title": "開発支援環境で製品本体の責務を重複実装する判断を防げない",
@@ -3380,6 +3416,7 @@
     "dfebe6fd0d5a6d1f92a38507329f68d29487f789706454868019bd98f7cabbe1",
     "77e3f02a2a61fdeac5c5e53061e2e91b509fa89b6a285677fc295f928e0526c1",
     "028bb998c78c9e74b3396ec96565a2006c7a62bf00ea5bd04eb9d1de393b3773",
-    "09c77e7bb3707f0db9571d6810a95c98e9cd7f4eeab65afd462adc93df1a1aff"
+    "09c77e7bb3707f0db9571d6810a95c98e9cd7f4eeab65afd462adc93df1a1aff",
+    "a3c21962c5c677164f98261ac8b2cc4397d26190cefe45cacdd24d3d801f2319"
   ]
 }
