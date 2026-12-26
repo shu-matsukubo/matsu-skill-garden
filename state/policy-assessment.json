@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "policyDigest": "0583b5a83ab6d5ed347298771a5059794fa813dcc67054d4bb3a369500242278",
   "scopeDigest": "3677de7cf5aad31cf06ced998ad685bdbb4b66003465c06184eef14aa1fc7278",
-  "evaluatedAt": "2026-12-25T23:14:27.142Z",
+  "evaluatedAt": "2026-12-26T23:03:24.478Z",
   "evaluations": [
     {
       "path": ".agents/skills/maintain-skill-garden",
@@ -12,9 +12,9 @@
     },
     {
       "path": "@maintenance",
-      "digest": "95a208f36c22c49ba469b5390a49f106856480ff4283b065d67165b300978ed2",
+      "digest": "9e3f7ce1e90b8c287f556135a4f414b4e083acf8cf8f7dfac5e536c4d9ffe376",
       "outcome": "updated",
-      "reason": "互換性/障害切り分けの意味レビュー観点を追加した。設定と実動作、層の制約、展開後実パス、同一成果物と環境条件、実利用経路と確認範囲、通常確認と切り分け実験の条件を分け、設定/インストール成功だけで起動まで保証しない具体例を示す。今回の文書改修や文言一致を対象アプリの試験と扱わず、試験実装は利用先の責務とする。意味を既存レビューへ残し、構造・参照・provenanceの機械保証と共通Skillの外部操作境界を維持する。現行の設計・日本語方針に沿う。"
+      "reason": "AI実装を前提とした技術選定の意味レビュー観点を追加した。機能の有無と発見/推奨実装への到達、独自実装回避、導入/継続/認知コストを比較し、採用後の実課題で見直す。標準規格の相互運用性とは用途を分け、資料/観測/未確認を区別して、基準追加や文言一致をAI比較試験の証拠にしない。意味はレビュー、構造・参照・provenanceは既存CIへ置き、外部操作の権限を増やさない。現行設計・日本語方針に沿う。"
     },
     {
       "path": "skills/choose-app-notifications",
@@ -60,9 +60,9 @@
     },
     {
       "path": "skills/evaluate-development-tooling",
-      "digest": "0a14192d2535941125b1aa4ad6f620791f0fda1020a0270664260ea846e10624",
-      "outcome": "unchanged",
-      "reason": "試用と継続採用、検索・GUI/CLI・Skill・定期処理の比較を再評価した。会社側Skillの個人持ち込み禁止と実際の運用負担を維持し、言語/APIの型契約は新Skillへ分けるため本文は変更不要。"
+      "digest": "40afa7d282e4b9b3f5e6efde35d5e505d548e57b0d75eb626f74521d6c891731",
+      "outcome": "updated",
+      "reason": "現行principleに基づきAI実装を前提としたフレームワーク/開発技術選定の条件をdescriptionとフローへ加え、専用referenceへ分離した。標準機能の有無/発見/推奨方法/独自実装回避/導入コストを区別し、継続採用と運用負担・適合の既存方針を参照する。採用だけを品質保証にせず、実際の課題から見直し、資料の判断と試用の観測・未確認を分ける。旧7出典を保ち1principleを追加、固定snapshotへURLを揃え、45管理ファイルの追跡を維持。入口の概要/制約/フロー、条件付きの方針参照、会社Skillの境界を保ち、モデル固定・外部操作・一律の新試験ゲートを加えない。今回、具体的な候補やAI実装の比較試験を実施済みとは扱わない。"
     },
     {
       "path": "skills/interpret-web-traffic",
