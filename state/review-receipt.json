@@ -1,28 +1,28 @@
 {
   "schemaVersion": 1,
-  "digest": "93c22a0031e4b905c188b02731c479c1a228e9eebcd7fb9457161d21f573ab82",
+  "digest": "2c1eaa54b023b9c235b6ef51a681f300bcb1d9d244a8ccd9922c84e70e4a39a4",
   "result": "pass",
   "independent": true,
-  "reviewer": "isolated-codex:01a2b49b-c349-7060-805f-7e0b44f22b4b",
-  "evidence": "公開対象81ファイルと引用中の現行principle82件を別プロセスのホストread-only・approval neverで全体レビューした。新規引用する技術選定principleを含め固定commitのGit blob/SHA-256/metadataとcapture前後のrepositoryDigestを照合した。AI実装を前提とした条件、標準機能の有無/発見/推奨実装/独自実装回避/導入コスト、継続価値と認知負担の既存方針、相互運用性との用途の区別、採用後の見直し、未確認範囲とprovenance/状態を確認した。結果は.garden-cache/dec27-review-result.json、実行記録はdec27-review-events.jsonl、実物はdec27-review-input.json。静的レビューや本repoのCIを具体的な技術候補/AI実装の比較試験とは扱わない。",
-  "reviewedAt": "2026-12-26T23:09:06.834Z",
+  "reviewer": "isolated-codex:01a2b9c3-7fef-7e32-8b49-af6966c9b27f",
+  "evidence": "公開対象81ファイルと引用中の現行principle83件を別プロセスのホストread-only・approval neverで全体レビューした。固定commitのGit blob/SHA-256/metadataとcapture前後のrepositoryDigestを照合した。開発支援環境での製品機能の重複禁止、既存ツールの代替・責務・保守価値・実行コードの必要性、原則Markdownと決定的な機械検証の区別、既存CIや保守スクリプトの一律削減へ広げない境界、出典・状態・未確認範囲を確認した。結果は.garden-cache/dec28-review-result.json、実行記録はdec28-review-events.jsonl、実物はdec28-review-input.json。判断基準の改修を具体的な製品実装の監査や重複機能の除去とは扱わない。",
+  "reviewedAt": "2026-12-27T23:09:56.537Z",
   "model": "gpt-6.3-astra",
   "reasoning": "high",
   "sandbox": "read-only",
   "approvalPolicy": "never",
   "coverage": [
-    "Reviewed the supplied 81-file bundle and 82 cited current principle bodies, including the fixed snapshot, maintenance scripts, tests, policies and report records.",
-    "Confirmed all five comparison dimensions against k-b984fc96e28cd8c7, with continuing value and cognitive cost supported by k-1c9d5e44b0d5304d and k-53b874d26fbc1ddd.",
-    "Confirmed conditional routing, progressive disclosure, reference verbs, existing guidance reuse and separation from simplify-design interoperability guidance.",
-    "Confirmed that equal feature availability can yield different comparison reasons. The guidance preserves evidence limits, adoption costs, workflow fit and reconsideration without automatic migration or quality guarantees.",
-    "Checked the three generated-file operations and corresponding provenance records, eight bibliography entries, fixed-commit alignment and the dedicated semantic prevention anchor.",
-    "Confirmed the selected report alone transitions to resolved, leaving 8 open and 13 resolved reports, reviewedTree null, 45 managed files and the two relevant policy evaluations refreshed.",
-    "Reviewed publication safeguards and existing execution boundaries. No unrelated policy change, new operational permission or unconditional testing requirement was identified."
+    "Reviewed the supplied 81-file repository bundle and 83 current principle bodies, including the three focal principles.",
+    "Confirmed that simplify-design conditionally routes development-support additions to the existing guidance document and preserves the prohibition against duplicating equivalent product functionality.",
+    "Confirmed all four pre-addition criteria, Markdown defaults, mechanical verification, existing-tool reuse, and preservation of necessary CI and maintenance guarantees.",
+    "Checked progressive disclosure, reference verbs, existing design criteria, adjacent Skill responsibilities, and operational authority boundaries.",
+    "Matched the three managed operations and their 14 principle references each against the supplied snapshot, final files, provenance, and diff.",
+    "Confirmed the selected report resolution, dedicated prevention anchor, 7 open and 14 resolved reports, null reviewedTree, and the two targeted policy evaluation updates.",
+    "Checked that the resolution distinguishes semantic guidance from product audits, script removal, and actual Skill execution acceptance."
   ],
   "limitations": [
-    "Static review used the supplied bundle exclusively. Repository and source hashes were cross-checked for consistency but were not independently recomputed or retrieved.",
-    "The reported test results and Windows Skill recognition were not independently executed. Recognition establishes no evidence of actual Skill consumption or framework implementation quality.",
-    "Remote publication, current-head CI, merge and post-merge synchronization remain pending. This result does not authenticate a receipt or establish completion of those operations."
+    "This was a tool-free static review. Repository and source hashes, capture stability, baseline identity, test execution, and Windows discovery results were supplied evidence and were not independently recomputed or executed.",
+    "The description identifies custom development-support functionality broadly. The conditional flow explicitly includes scripts. Actual runtime selection and definition consumption remain unverified.",
+    "Remote publication, current-head CI, merge, and post-merge synchronization remain pending. This review does not certify those operations or independently authenticate a subsequent receipt."
   ],
   "verification": {
     "install": "npm ci passed from unchanged lockfile",
@@ -32,24 +32,24 @@
       "skip": 0
     },
     "testsAdded": 0,
-    "semanticPrevention": "docs/review-perspectives.md#ai-implementation-tool-selection; meaning reviewed rather than asserted by string matching",
+    "semanticPrevention": "docs/review-perspectives.md#development-support-boundary; meaning reviewed rather than asserted by string matching",
     "structure": "pass:17 Skills,60 Markdown",
     "state": "pass:45 managed files,21 reports",
     "policy": "valid:18 targets; two affected evaluations refreshed and sixteen retained",
     "diff": "git diff --check passed",
     "localDiscovery": "16 shared Skills recognized by real Codex forceReload; registration/recognition only",
-    "aiImplementationComparison": {
+    "concreteProductAudit": {
       "performed": false,
-      "scope": "No concrete framework/candidate benchmark or actual AI implementation comparison performed; criteria update only"
+      "scope": "Criteria update only; no concrete product audit, duplicate feature deletion or CI/maintenance script removal"
     },
-    "fixedCurrentSources": "82 cited current principles verified; one newly cited globally; previous seven tooling source links aligned to current fixed snapshot with unchanged source blobs"
+    "fixedCurrentSources": "83 cited current principles verified; one newly cited globally; prior twelve simplify-design refs retained and two added,14 per changed file; bibliography aligned to fixed snapshot with original twelve source blobs unchanged"
   },
   "maintenance": {
     "kind": "report",
-    "reportId": "7295fc5f334e7fc458a91f1de30c6d6873c0ccc45966e255b82993e25159c143",
-    "remainingOpenReports": 8,
-    "resolvedReports": 13,
+    "reportId": "67810627f84a5e296d6d470bf650f8a3ab0aeda729efb1e9d3ee4cb018c422fe",
+    "remainingOpenReports": 7,
+    "resolvedReports": 14,
     "reviewedTree": null,
-    "scope": "evaluate-development-toolingにAI実装を前提とした技術選定の条件付き参照を統合。標準機能と到達条件、推奨実装・独自実装回避・導入/継続/認知コストを比較し、採用だけを品質保証にせず実際の課題から見直す。相互運用性の別Skillや他のreportを変更しない。report一件のみ解決し、snapshotと他20report、他42管理ファイルを維持。"
+    "scope": "simplify-designの条件付きフローと既存guidanceに開発支援環境の責務を統合。製品機能の重複、既存ツールの代替、保守価値、コードの必要性を確認する。原則Markdownと必要な機械検証を分け、既存CIや保守スクリプトの一律削減へ広げない。report一件のみ解決しsnapshot、他20report、他42管理ファイルを維持。"
   }
 }
