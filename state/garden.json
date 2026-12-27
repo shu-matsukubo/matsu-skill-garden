@@ -1306,7 +1306,7 @@
   },
   "managed": {
     "skills/simplify-design/SKILL.md": {
-      "digest": "875496f63a95e09697ab5e3fb711c893aa99074b0c375682447c2eb48fb3cc8b",
+      "digest": "405fcbed0b45483bf485b9ad8620570549900f7e8edbce3c4255df3a977c6035",
       "sources": [
         {
           "id": "k-094d1e9c150747ec",
@@ -1379,6 +1379,18 @@
           "path": "knowledge/principles/development-process/k-d24184b6e646329f.md",
           "blob": "c84b5595667916de452368265288bd787f102526",
           "digest": "8cd7e1a52b2cc85b8df5af95766d092ee93132199f2fc8527e53c8d3f45c9da1"
+        },
+        {
+          "id": "k-b3e6e58729bb7709",
+          "path": "knowledge/principles/development-process/k-b3e6e58729bb7709.md",
+          "blob": "0ac99e312807767c5817a205b5d5a51782b81bd9",
+          "digest": "d1d2b1f1dd4ed1468e3adb33d9ea0c5a1187663920cfb4a65a98498f05ae9fba"
+        },
+        {
+          "id": "k-35c3f7d87330d06e",
+          "path": "knowledge/principles/development-process/k-35c3f7d87330d06e.md",
+          "blob": "7fa1e56678ec64c7febabb30d50e5b471d537758",
+          "digest": "fd36c1a0517e27067b17a5ba08bb3021aad02364cdfa613addd07d0f14ef08f1"
         }
       ]
     },
@@ -2691,7 +2703,7 @@
       ]
     },
     "skills/simplify-design/references/guidance.md": {
-      "digest": "8401f4e7c0d8e150fa560b411ac1bccfc34ba4ff678f165f90b49f4d56fe9b0a",
+      "digest": "71f4ee98420b4ae59fcb1918c0c9bd4f821604a57146f3e97639585f715aaa77",
       "sources": [
         {
           "id": "k-094d1e9c150747ec",
@@ -2764,11 +2776,23 @@
           "path": "knowledge/principles/development-process/k-d24184b6e646329f.md",
           "blob": "c84b5595667916de452368265288bd787f102526",
           "digest": "8cd7e1a52b2cc85b8df5af95766d092ee93132199f2fc8527e53c8d3f45c9da1"
+        },
+        {
+          "id": "k-b3e6e58729bb7709",
+          "path": "knowledge/principles/development-process/k-b3e6e58729bb7709.md",
+          "blob": "0ac99e312807767c5817a205b5d5a51782b81bd9",
+          "digest": "d1d2b1f1dd4ed1468e3adb33d9ea0c5a1187663920cfb4a65a98498f05ae9fba"
+        },
+        {
+          "id": "k-35c3f7d87330d06e",
+          "path": "knowledge/principles/development-process/k-35c3f7d87330d06e.md",
+          "blob": "7fa1e56678ec64c7febabb30d50e5b471d537758",
+          "digest": "fd36c1a0517e27067b17a5ba08bb3021aad02364cdfa613addd07d0f14ef08f1"
         }
       ]
     },
     "skills/simplify-design/references/sources.md": {
-      "digest": "7762a95da6e9388aff681a504829d863689d22cf1c3575e620bf83e8a9fe9e16",
+      "digest": "e425d352f9269806abf0cacd8e3752b2fb2c7c75802fb44d825e6c78730469c0",
       "sources": [
         {
           "id": "k-094d1e9c150747ec",
@@ -2841,6 +2865,18 @@
           "path": "knowledge/principles/development-process/k-d24184b6e646329f.md",
           "blob": "c84b5595667916de452368265288bd787f102526",
           "digest": "8cd7e1a52b2cc85b8df5af95766d092ee93132199f2fc8527e53c8d3f45c9da1"
+        },
+        {
+          "id": "k-b3e6e58729bb7709",
+          "path": "knowledge/principles/development-process/k-b3e6e58729bb7709.md",
+          "blob": "0ac99e312807767c5817a205b5d5a51782b81bd9",
+          "digest": "d1d2b1f1dd4ed1468e3adb33d9ea0c5a1187663920cfb4a65a98498f05ae9fba"
+        },
+        {
+          "id": "k-35c3f7d87330d06e",
+          "path": "knowledge/principles/development-process/k-35c3f7d87330d06e.md",
+          "blob": "7fa1e56678ec64c7febabb30d50e5b471d537758",
+          "digest": "fd36c1a0517e27067b17a5ba08bb3021aad02364cdfa613addd07d0f14ef08f1"
         }
       ]
     },
@@ -3270,14 +3306,15 @@
       "scope": "skills/simplify-design/SKILL.md",
       "prevention": {
         "kind": "review",
-        "reference": "docs/review-perspectives.md#skill-scope",
-        "reason": "製品機能の重複実装と、必要な機械検証の追加を区別する。既存の保守スクリプトを一律に削減する判断へ広げないことを確認する。"
+        "reference": "docs/review-perspectives.md#development-support-boundary",
+        "reason": "開発支援環境へ独自機能を追加する場合に、製品本体と同等の機能の重複、既存ツールの代替、保守価値、コード化の必要性を意味レビューする。環境固有のMarkdownルールと必要な決定的な機械検証を分け、文章への移動を保証の代替やCI/スクリプトの一律削減にしない。文言一致を具体的な製品責務の監査証拠にしない。"
       },
       "fingerprint": "67810627f84a5e296d6d470bf650f8a3ab0aeda729efb1e9d3ee4cb018c422fe",
-      "status": "open",
-      "outcome": null,
+      "status": "resolved",
+      "outcome": "simplify-designのdescriptionとフローに開発支援環境への独自機能・スクリプト追加の条件を加え、既存guidanceに責務の節を統合した。製品本体と同等の機能を開発支援環境へ別途実装しないこと、既存ツールの代替・責務重複・継続保守価値・実行コードの必要性を確認する。環境固有の手順/判断基準は原則Markdownとし、単純なチェックや決定的な検査は機械検証を優先する。既存ツールを再利用し独自スクリプトは不足する保証に絞る。Markdownへ移すだけの複雑さの移動や、既存CI/保守スクリプトの一律削減へ広げない。旧12出典を保持し2principleを追加、出典URLを現在の固定snapshotへ揃えた。意味判断は専用レビュー観点、構造/参照/provenanceは既存CIで確認する。今回、具体的な製品実装の監査・重複機能や検証スクリプトの削除を実施したとは扱わない。",
       "observedTree": "c903edfce2888705bdcf875ec24f1eb2d2e11374",
-      "history": []
+      "history": [],
+      "resolvedTree": "c903edfce2888705bdcf875ec24f1eb2d2e11374"
     },
     {
       "title": "学習計画で技術領域の広さと専門性の深さの配分を判断できない",
@@ -3417,6 +3454,7 @@
     "77e3f02a2a61fdeac5c5e53061e2e91b509fa89b6a285677fc295f928e0526c1",
     "028bb998c78c9e74b3396ec96565a2006c7a62bf00ea5bd04eb9d1de393b3773",
     "09c77e7bb3707f0db9571d6810a95c98e9cd7f4eeab65afd462adc93df1a1aff",
-    "a3c21962c5c677164f98261ac8b2cc4397d26190cefe45cacdd24d3d801f2319"
+    "a3c21962c5c677164f98261ac8b2cc4397d26190cefe45cacdd24d3d801f2319",
+    "96e06577a36c3c9b1428a50a026f243c1e42bed2a17edc66935151c51f2a0534"
   ]
 }
