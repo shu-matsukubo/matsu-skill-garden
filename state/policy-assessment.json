@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "policyDigest": "0583b5a83ab6d5ed347298771a5059794fa813dcc67054d4bb3a369500242278",
   "scopeDigest": "3677de7cf5aad31cf06ced998ad685bdbb4b66003465c06184eef14aa1fc7278",
-  "evaluatedAt": "2026-12-27T23:03:11.111Z",
+  "evaluatedAt": "2026-12-28T23:03:17.257Z",
   "evaluations": [
     {
       "path": ".agents/skills/maintain-skill-garden",
@@ -12,9 +12,9 @@
     },
     {
       "path": "@maintenance",
-      "digest": "df85d7e16c0396421b452f98bb1eec2d39bebf8112305448a06da740d2adbef1",
+      "digest": "feb7cf691bd3b28d3faea810a3d7092b48120864674baa31cf31a6ac9b2fc460",
       "outcome": "updated",
-      "reason": "開発支援環境の製品責務重複・コード化必要性を扱う意味レビュー観点を追加した。既存ツール、継続保守価値、原則Markdownと決定的な機械検証を分け、複雑さの移動や既存CI/スクリプトの一律削減を避ける。具体的な製品監査や保証削減を今回の文書/文言一致だけで主張しない。意味はレビューへ残し、構造・参照・provenanceの既存CIを維持する。外部操作の権限を増やさず現行設計・日本語方針に沿う。"
+      "reason": "学習対象と時間配分について広さ/深さ、到達水準、資源、維持更新コスト、深掘りの機会費用を確認する専用意味レビュー観点を追加した。担当範囲だけの能力評価や常に片方を優先する規則を避け、実践学習と根拠の境界を保つ。意味を文言一致テストや能力測定・効果実証へ置き換えず、構造・参照・状態は既存CIを再利用する。外部操作の権限を広げず、現行設計・日本語方針に沿う。"
     },
     {
       "path": "skills/choose-app-notifications",
@@ -78,9 +78,9 @@
     },
     {
       "path": "skills/learn-through-practice",
-      "digest": "71829e258751f32317587093b4f6a4b4ded1ba9b78530d6acb2e087c15f00d6b",
-      "outcome": "unchanged",
-      "reason": "全体像と調べる場所の地図、実践から詳細を深める順序、理解・暗記・体系学習の区別を再評価した。型を学ぶ依頼の学習支援と、型境界を設計する依頼の実装判断を分け、両Skillを一律に同時使用させないため変更不要。"
+      "digest": "ba8eebce95bfd0b9de25dc254a8d0bd8a6a634183cc2a8bef03d7c45fe34357a",
+      "outcome": "updated",
+      "reason": "現行principleの広さと深さの配分を既存学習Skillへ統合した。description/概要/条件付きフローから既存guidanceの用途別見出しへつなぎ、全体像から実践する手順を維持した。三つの到達水準、配分資源、維持更新コスト、深掘りの機会費用を比較し、担当範囲だけで評価せず広さと深さの価値を保つ。旧出典を保持して1principleを追加し現在の固定snapshotへ揃えた。概要/制約/フローと参照動詞を保ち、新Skill・固定比率・モデル指定・新承認・外部操作は加えない。具体的な能力評価や学習効果の実証とは扱わない。"
     },
     {
       "path": "skills/maintain-document-meaning",

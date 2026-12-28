@@ -1727,13 +1727,19 @@
       ]
     },
     "skills/learn-through-practice/SKILL.md": {
-      "digest": "f132c100ef555563b8e6a9c165e970f82d6df4c7f11d3ae3d0025d21cb6e54b9",
+      "digest": "4cc6611e09459c795bfa1ed3e14bc14ab64178d828b42af5e596f4a202a8b387",
       "sources": [
         {
           "id": "k-ea486b2c30bdf5ec",
           "path": "knowledge/principles/learning/k-ea486b2c30bdf5ec.md",
           "blob": "fd1866bde537978742f185f009e2d0758e45c8b2",
           "digest": "d4c4d257c853d4ab5f8cee1d2ce20653fc721af5c7b8017f89d92745c6d5fc53"
+        },
+        {
+          "id": "k-1473d6f6b0390549",
+          "path": "knowledge/principles/development-process/k-1473d6f6b0390549.md",
+          "blob": "d74035a6e27e32c41f87881d45be1debad3d3f1f",
+          "digest": "1c9715036902d5f96e98244f693e01ecb310983efb2923dce99aa33c0cb10eda"
         }
       ]
     },
@@ -2375,24 +2381,36 @@
       ]
     },
     "skills/learn-through-practice/references/guidance.md": {
-      "digest": "93c6eb9735e7bba1963388e1943768c87c40ea3a2d3fbf6ed11f9e2819f58d90",
+      "digest": "cfa10323ff8427b4dfdee9a7a71db7c91e57501aa1d484fba5e447d04208fb92",
       "sources": [
         {
           "id": "k-ea486b2c30bdf5ec",
           "path": "knowledge/principles/learning/k-ea486b2c30bdf5ec.md",
           "blob": "fd1866bde537978742f185f009e2d0758e45c8b2",
           "digest": "d4c4d257c853d4ab5f8cee1d2ce20653fc721af5c7b8017f89d92745c6d5fc53"
+        },
+        {
+          "id": "k-1473d6f6b0390549",
+          "path": "knowledge/principles/development-process/k-1473d6f6b0390549.md",
+          "blob": "d74035a6e27e32c41f87881d45be1debad3d3f1f",
+          "digest": "1c9715036902d5f96e98244f693e01ecb310983efb2923dce99aa33c0cb10eda"
         }
       ]
     },
     "skills/learn-through-practice/references/sources.md": {
-      "digest": "c139e0aed02faea60b84c4190f4726ae378572d82c625aae8b0405a9144fbcfc",
+      "digest": "bdec4be2e474c9787f8c2f1f5e220ff74a187d8c6c945a8494289e449aff0d94",
       "sources": [
         {
           "id": "k-ea486b2c30bdf5ec",
           "path": "knowledge/principles/learning/k-ea486b2c30bdf5ec.md",
           "blob": "fd1866bde537978742f185f009e2d0758e45c8b2",
           "digest": "d4c4d257c853d4ab5f8cee1d2ce20653fc721af5c7b8017f89d92745c6d5fc53"
+        },
+        {
+          "id": "k-1473d6f6b0390549",
+          "path": "knowledge/principles/development-process/k-1473d6f6b0390549.md",
+          "blob": "d74035a6e27e32c41f87881d45be1debad3d3f1f",
+          "digest": "1c9715036902d5f96e98244f693e01ecb310983efb2923dce99aa33c0cb10eda"
         }
       ]
     },
@@ -3322,14 +3340,15 @@
       "scope": "skills/learn-through-practice/SKILL.md",
       "prevention": {
         "kind": "review",
-        "reference": "docs/review-perspectives.md#growth-candidates",
-        "reason": "複数分野の学習計画で選択が改善するかを確認する。担当範囲だけで能力を評価したり、広さと深さの一方を常に優先したりしない。"
+        "reference": "docs/review-perspectives.md#learning-resource-allocation",
+        "reason": "学習対象・時間配分を決める依頼で、広さと深さ、三つの到達水準、配分可能資源・維持更新コスト・深掘りの機会費用を分けたかを意味レビューする。担当範囲だけの能力評価や常に片方を優先する規則、固定比率を持ち込まず、実践学習を保つ。文言一致だけを能力測定や学習効果の証拠にしない。"
       },
       "fingerprint": "a6d6a51ef3cb93a8a19f97563bc20000f7d80dcd69657a4d9a7b07fbaa2050a5",
-      "status": "open",
-      "outcome": null,
+      "status": "resolved",
+      "outcome": "learn-through-practiceのdescriptionと概要に学習対象・資源配分を加え、学習対象や時間配分を決める場合だけ既存guidanceの新節へ進むフローを追加した。技術領域の広さと専門性の深さを分け、扱える・設計判断・複雑な問題解決の水準、利用できる時間などの資源、維持更新コスト、深掘りの機会費用を比べる。担当範囲だけで技術力を評価せず、広さと深さの双方の価値と一般的な配分のトレードオフを保つ。従来の全体像から実践・調査へ進む手順、理解と暗記の区別、体系学習の価値は維持した。旧1出典を保持し1principleを追加、出典URLを現在の固定snapshotへ揃えた。意味は専用レビュー観点で確認し構造・参照・provenanceは既存CIを用いる。具体的な学習者の能力測定、配分試験や学習効果の実証を行ったとは扱わない。",
       "observedTree": "c903edfce2888705bdcf875ec24f1eb2d2e11374",
-      "history": []
+      "history": [],
+      "resolvedTree": "c903edfce2888705bdcf875ec24f1eb2d2e11374"
     },
     {
       "title": "他チームへの実装依頼で要件と方式決定の責任を分ける入口がない",
@@ -3455,6 +3474,7 @@
     "028bb998c78c9e74b3396ec96565a2006c7a62bf00ea5bd04eb9d1de393b3773",
     "09c77e7bb3707f0db9571d6810a95c98e9cd7f4eeab65afd462adc93df1a1aff",
     "a3c21962c5c677164f98261ac8b2cc4397d26190cefe45cacdd24d3d801f2319",
-    "96e06577a36c3c9b1428a50a026f243c1e42bed2a17edc66935151c51f2a0534"
+    "96e06577a36c3c9b1428a50a026f243c1e42bed2a17edc66935151c51f2a0534",
+    "aa489e65166b7aeacc001f45ef747dcbb35d113674a4a96fb83e570f6c8bbdd9"
   ]
 }
