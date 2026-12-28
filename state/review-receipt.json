@@ -1,55 +1,54 @@
 {
   "schemaVersion": 1,
-  "digest": "2c1eaa54b023b9c235b6ef51a681f300bcb1d9d244a8ccd9922c84e70e4a39a4",
+  "digest": "3f0a5f44bdaf3e4cecdbbfce47f963a464ba96196f295064933dc85f4a502842",
   "result": "pass",
   "independent": true,
-  "reviewer": "isolated-codex:01a2b9c3-7fef-7e32-8b49-af6966c9b27f",
-  "evidence": "公開対象81ファイルと引用中の現行principle83件を別プロセスのホストread-only・approval neverで全体レビューした。固定commitのGit blob/SHA-256/metadataとcapture前後のrepositoryDigestを照合した。開発支援環境での製品機能の重複禁止、既存ツールの代替・責務・保守価値・実行コードの必要性、原則Markdownと決定的な機械検証の区別、既存CIや保守スクリプトの一律削減へ広げない境界、出典・状態・未確認範囲を確認した。結果は.garden-cache/dec28-review-result.json、実行記録はdec28-review-events.jsonl、実物はdec28-review-input.json。判断基準の改修を具体的な製品実装の監査や重複機能の除去とは扱わない。",
-  "reviewedAt": "2026-12-27T23:09:56.537Z",
+  "reviewer": "isolated-codex:01a2bee7-b68c-7211-b004-4e61f883e237",
+  "evidence": "公開対象81ファイルと引用中の現行principle84件を別プロセスのホストread-only・approval neverで全体レビューした。固定commitのGit blob/SHA-256/metadataとcapture前後のrepositoryDigestを照合した。学習対象と時間配分を決める条件、技術領域の広さと専門性の深さ、三つの到達水準、資源・維持更新コスト・深掘りの機会費用、担当範囲だけで評価しない境界、既存実践学習の維持、出典・状態・未確認範囲を確認した。結果は.garden-cache/dec29-review-result.json、実行記録はdec29-review-events.jsonl、実物はdec29-review-input.json。判断基準の追加を能力測定・配分試験・学習効果の実証とは扱わない。",
+  "reviewedAt": "2026-12-28T23:07:22.755Z",
   "model": "gpt-6.3-astra",
   "reasoning": "high",
   "sandbox": "read-only",
   "approvalPolicy": "never",
   "coverage": [
-    "Reviewed the supplied 81-file repository bundle and 83 current principle bodies, including the three focal principles.",
-    "Confirmed that simplify-design conditionally routes development-support additions to the existing guidance document and preserves the prohibition against duplicating equivalent product functionality.",
-    "Confirmed all four pre-addition criteria, Markdown defaults, mechanical verification, existing-tool reuse, and preservation of necessary CI and maintenance guarantees.",
-    "Checked progressive disclosure, reference verbs, existing design criteria, adjacent Skill responsibilities, and operational authority boundaries.",
-    "Matched the three managed operations and their 14 principle references each against the supplied snapshot, final files, provenance, and diff.",
-    "Confirmed the selected report resolution, dedicated prevention anchor, 7 open and 14 resolved reports, null reviewedTree, and the two targeted policy evaluation updates.",
-    "Checked that the resolution distinguishes semantic guidance from product audits, script removal, and actual Skill execution acceptance."
+    "Reviewed the supplied 81 publishable files and 84 cited current principle bodies, including both learning principles at the fixed commit.",
+    "Confirmed conditional resource-allocation guidance distinguishes breadth, depth, three proficiency levels, available resources, maintenance costs and opportunity costs without imposing fixed ratios or universal assessment gates.",
+    "Confirmed preservation of practical learning, investigation, understanding versus memorization, and the distinct value of systematic and certification learning.",
+    "Checked progressive disclosure, reference verbs, source links, authority boundaries and the dedicated semantic prevention criterion.",
+    "Cross-checked the report plan, three managed-file operations, provenance, selected resolution, six remaining open reports, null reviewedTree and two refreshed policy evaluations. No material unrelated change identified."
   ],
   "limitations": [
-    "This was a tool-free static review. Repository and source hashes, capture stability, baseline identity, test execution, and Windows discovery results were supplied evidence and were not independently recomputed or executed.",
-    "The description identifies custom development-support functionality broadly. The conditional flow explicitly includes scripts. Actual runtime selection and definition consumption remain unverified.",
-    "Remote publication, current-head CI, merge, and post-merge synchronization remain pending. This review does not certify those operations or independently authenticate a subsequent receipt."
+    "This was a tool-free static review. Repository and source hashes, test results and local Skill recognition were supplied by the operator and were not independently recomputed or executed.",
+    "No learner assessment, allocation experiment, learning-effect evaluation or runtime Skill-definition consumption was established.",
+    "Remote publication, current-head CI, merge and post-merge synchronization remain pending."
   ],
   "verification": {
-    "install": "npm ci passed from unchanged lockfile",
+    "install": "npm ci passed from unchanged lockfile after normal-network retry",
+    "initialExecutionIssue": "Sandbox npm ci failed DNS; a prematurely concurrent test failed missing dependency. After installation completed, sequential checks and full tests passed; initial logs retained in excluded cache.",
     "tests": {
       "pass": 116,
       "fail": 0,
       "skip": 0
     },
     "testsAdded": 0,
-    "semanticPrevention": "docs/review-perspectives.md#development-support-boundary; meaning reviewed rather than asserted by string matching",
+    "semanticPrevention": "docs/review-perspectives.md#learning-resource-allocation; meaning reviewed rather than asserted by string matching",
     "structure": "pass:17 Skills,60 Markdown",
     "state": "pass:45 managed files,21 reports",
     "policy": "valid:18 targets; two affected evaluations refreshed and sixteen retained",
     "diff": "git diff --check passed",
     "localDiscovery": "16 shared Skills recognized by real Codex forceReload; registration/recognition only",
-    "concreteProductAudit": {
+    "learningEvaluation": {
       "performed": false,
-      "scope": "Criteria update only; no concrete product audit, duplicate feature deletion or CI/maintenance script removal"
+      "scope": "Criteria update only; no concrete capability measurement, allocation experiment or learning-effect evaluation"
     },
-    "fixedCurrentSources": "83 cited current principles verified; one newly cited globally; prior twelve simplify-design refs retained and two added,14 per changed file; bibliography aligned to fixed snapshot with original twelve source blobs unchanged"
+    "fixedCurrentSources": "84 cited current principles verified; one newly cited globally; previous learning source retained and one added,2 per changed file; bibliography aligned to fixed snapshot with original source blob unchanged"
   },
   "maintenance": {
     "kind": "report",
-    "reportId": "67810627f84a5e296d6d470bf650f8a3ab0aeda729efb1e9d3ee4cb018c422fe",
-    "remainingOpenReports": 7,
-    "resolvedReports": 14,
+    "reportId": "a6d6a51ef3cb93a8a19f97563bc20000f7d80dcd69657a4d9a7b07fbaa2050a5",
+    "remainingOpenReports": 6,
+    "resolvedReports": 15,
     "reviewedTree": null,
-    "scope": "simplify-designの条件付きフローと既存guidanceに開発支援環境の責務を統合。製品機能の重複、既存ツールの代替、保守価値、コードの必要性を確認する。原則Markdownと必要な機械検証を分け、既存CIや保守スクリプトの一律削減へ広げない。report一件のみ解決しsnapshot、他20report、他42管理ファイルを維持。"
+    "scope": "learn-through-practiceの条件付きフローと既存guidanceに学習対象・資源配分の判断基準を統合。広さ/深さと到達水準、時間などの資源・維持更新コスト・深掘りの機会費用を分けて選ぶ。担当範囲だけで能力を評価せず、既存の実践学習を保つ。report一件のみ解決しsnapshot、他20report、他42管理ファイルを維持。"
   }
 }
