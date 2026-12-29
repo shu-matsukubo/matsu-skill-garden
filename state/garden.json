@@ -3107,6 +3107,57 @@
           "digest": "d26906200b5fde5aa0a70d0ff8423107b6190bd08a1d5b2f6e9b039f376c7a43"
         }
       ]
+    },
+    "skills/prepare-implementation-request/SKILL.md": {
+      "digest": "906bdaf67a5d9e6f78e3417fbf8293a54eb758d7eedeab15ffa1871b80fb6c41",
+      "sources": [
+        {
+          "id": "k-25dd9353a7f5df2c",
+          "path": "knowledge/principles/development-process/k-25dd9353a7f5df2c.md",
+          "blob": "658fdacc3a28a511cb5517a979995ea422b48757",
+          "digest": "de24128cb96ef8652c99672213d1d670ce0e4cf56eee58d8325ae334d808323c"
+        },
+        {
+          "id": "k-18612ffa4bd0558c",
+          "path": "knowledge/principles/development-process/k-18612ffa4bd0558c.md",
+          "blob": "96dd8c13b1ebdbaf5111734df38777fdab588fa3",
+          "digest": "7d129dd1c4090634e455bef963cd78b15182fd2346869014709c682a3d56d99a"
+        }
+      ]
+    },
+    "skills/prepare-implementation-request/references/guidance.md": {
+      "digest": "ead9face39c4d986efa353cdb5e9491944372830de172b82c49b5f394259b96f",
+      "sources": [
+        {
+          "id": "k-25dd9353a7f5df2c",
+          "path": "knowledge/principles/development-process/k-25dd9353a7f5df2c.md",
+          "blob": "658fdacc3a28a511cb5517a979995ea422b48757",
+          "digest": "de24128cb96ef8652c99672213d1d670ce0e4cf56eee58d8325ae334d808323c"
+        },
+        {
+          "id": "k-18612ffa4bd0558c",
+          "path": "knowledge/principles/development-process/k-18612ffa4bd0558c.md",
+          "blob": "96dd8c13b1ebdbaf5111734df38777fdab588fa3",
+          "digest": "7d129dd1c4090634e455bef963cd78b15182fd2346869014709c682a3d56d99a"
+        }
+      ]
+    },
+    "skills/prepare-implementation-request/references/sources.md": {
+      "digest": "a92e363f1c730d289c4581ec03b64e746a4371bced06d528d4148e1805fdaa6e",
+      "sources": [
+        {
+          "id": "k-25dd9353a7f5df2c",
+          "path": "knowledge/principles/development-process/k-25dd9353a7f5df2c.md",
+          "blob": "658fdacc3a28a511cb5517a979995ea422b48757",
+          "digest": "de24128cb96ef8652c99672213d1d670ce0e4cf56eee58d8325ae334d808323c"
+        },
+        {
+          "id": "k-18612ffa4bd0558c",
+          "path": "knowledge/principles/development-process/k-18612ffa4bd0558c.md",
+          "blob": "96dd8c13b1ebdbaf5111734df38777fdab588fa3",
+          "digest": "7d129dd1c4090634e455bef963cd78b15182fd2346869014709c682a3d56d99a"
+        }
+      ]
     }
   },
   "reports": [
@@ -3356,14 +3407,15 @@
       "scope": "skills/",
       "prevention": {
         "kind": "review",
-        "reference": "docs/review-perspectives.md#skill-scope",
-        "reason": "依頼先が方式を選べる情報、要件の明確さ、選択した方式が要件を満たすことの確認を同時に保てるかをレビューする。AIへの委譲と他チームの所有責任を混同しない。"
+        "reference": "docs/review-perspectives.md#cross-team-implementation-request",
+        "reason": "他チームへの依頼文/受け入れ条件で要件と方式決定責任を分けたかを意味レビューする。必要な振る舞い・実行条件・制約・品質保証、運用上の制約、必要な方式指定と担当者の裁量、選択された方式の要件適合を確認する。親/Worker委譲と混同せず、文言一致を依頼送信・合意・実装試験の証拠にしない。"
       },
       "fingerprint": "6392a1284acb986ee98bbf42a113ef41592a10bd032a04c00e467ae9f2233e33",
-      "status": "open",
-      "outcome": null,
+      "status": "resolved",
+      "outcome": "他チームが管理する環境への実装依頼文と受け入れ条件を作成・レビューするprepare-implementation-requestを新設した。既存の文書更新/推敲への条件付き統合と比べ、要件整理と担当チームの方式決定責任という固有の用途・変更理由で分離した。必要な振る舞い、実行条件、制約、品質保証、組織/運用/担当範囲/移行計画を明確にし、方式指定が必要な制約と担当者が選べる範囲を分ける。方式選択を委ねても要件適合を確認し、親Agent/Workerの委譲と混同しない。送信・公開の実行手順は含めず現在の要求と権限に従う。意味は専用レビュー観点、構造・参照・provenanceは既存CIで確認する。具体的な他チームへの依頼送信、方式の合意、実装や受け入れ試験を実施したとは扱わない。",
       "observedTree": "c903edfce2888705bdcf875ec24f1eb2d2e11374",
-      "history": []
+      "history": [],
+      "resolvedTree": "c903edfce2888705bdcf875ec24f1eb2d2e11374"
     },
     {
       "title": "取得漏れを許容しない収集でも必要な保全条件が比較対象から外れる",
@@ -3475,6 +3527,7 @@
     "09c77e7bb3707f0db9571d6810a95c98e9cd7f4eeab65afd462adc93df1a1aff",
     "a3c21962c5c677164f98261ac8b2cc4397d26190cefe45cacdd24d3d801f2319",
     "96e06577a36c3c9b1428a50a026f243c1e42bed2a17edc66935151c51f2a0534",
-    "aa489e65166b7aeacc001f45ef747dcbb35d113674a4a96fb83e570f6c8bbdd9"
+    "aa489e65166b7aeacc001f45ef747dcbb35d113674a4a96fb83e570f6c8bbdd9",
+    "bfea10111a338532e24f99c85ed095b1aa0e1b06a7feeb6728f013a71e1494d4"
   ]
 }
