@@ -1,54 +1,61 @@
 {
   "schemaVersion": 1,
-  "digest": "3f0a5f44bdaf3e4cecdbbfce47f963a464ba96196f295064933dc85f4a502842",
+  "digest": "536a7825a7f509eb3f3ca74b104f923d9f82dc52d153f41306935388e27b0406",
   "result": "pass",
   "independent": true,
-  "reviewer": "isolated-codex:01a2bee7-b68c-7211-b004-4e61f883e237",
-  "evidence": "公開対象81ファイルと引用中の現行principle84件を別プロセスのホストread-only・approval neverで全体レビューした。固定commitのGit blob/SHA-256/metadataとcapture前後のrepositoryDigestを照合した。学習対象と時間配分を決める条件、技術領域の広さと専門性の深さ、三つの到達水準、資源・維持更新コスト・深掘りの機会費用、担当範囲だけで評価しない境界、既存実践学習の維持、出典・状態・未確認範囲を確認した。結果は.garden-cache/dec29-review-result.json、実行記録はdec29-review-events.jsonl、実物はdec29-review-input.json。判断基準の追加を能力測定・配分試験・学習効果の実証とは扱わない。",
-  "reviewedAt": "2026-12-28T23:07:22.755Z",
+  "reviewer": "isolated-codex:01a2c414-71f0-7632-9542-721ff316ec5e",
+  "evidence": "新設Skillを含む公開対象84ファイルと引用中の現行principle85件を別プロセスのホストread-only・approval neverで全体レビューした。固定commitのGit blob/SHA-256/metadataとcapture前後のrepositoryDigestを照合した。他チーム向け実装依頼文/受け入れ条件の固有用途、既存の文書推敲との統合/分離判断、必要な要件と運用制約、方式指定の必要性と担当者の裁量、選択された方式の要件適合、AI親/Worker委譲との責任差を確認した。出典・report・新一覧に対する全19対象の方針再評価も確認した。結果は.garden-cache/dec30-review-result.json、実行記録はdec30-review-events.jsonl、実物はdec30-review-input.json。静的判断を依頼送信・合意・実装試験の実施とは扱わない。",
+  "reviewedAt": "2026-12-29T23:14:35.112Z",
   "model": "gpt-6.3-astra",
   "reasoning": "high",
   "sandbox": "read-only",
   "approvalPolicy": "never",
   "coverage": [
-    "Reviewed the supplied 81 publishable files and 84 cited current principle bodies, including both learning principles at the fixed commit.",
-    "Confirmed conditional resource-allocation guidance distinguishes breadth, depth, three proficiency levels, available resources, maintenance costs and opportunity costs without imposing fixed ratios or universal assessment gates.",
-    "Confirmed preservation of practical learning, investigation, understanding versus memorization, and the distinct value of systematic and certification learning.",
-    "Checked progressive disclosure, reference verbs, source links, authority boundaries and the dedicated semantic prevention criterion.",
-    "Cross-checked the report plan, three managed-file operations, provenance, selected resolution, six remaining open reports, null reviewedTree and two refreshed policy evaluations. No material unrelated change identified."
+    "Reviewed the supplied 84-file bundle and 85 current principle bodies, including all three newly added Skill files.",
+    "R1 is resolved. Flow 2 explicitly covers implementation requests and standalone acceptance criteria. It permits determining that no method constraint is necessary, independently of any proposed solution.",
+    "The guidance preserves requirements clarity, operational constraints, implementation ownership and subsequent fitness verification. It distinguishes cross-team responsibility from AI delegation.",
+    "The independent Skill is justified by its distinct purpose and change reasons. Existing Skill responsibilities remain intact.",
+    "The entry structure, conditional references, reference verbs, fixed bibliography and dedicated semantic prevention perspective align with the supplied policies.",
+    "The report plan, three creation operations, two-source provenance per file and resulting state are consistent. The selected report alone is resolved, leaving five open and sixteen resolved, with reviewedTree null.",
+    "All 19 policy targets have refreshed assessments under the changed inventory scope. Two are updated and seventeen remain unchanged with specific reasons.",
+    "Existing validation, dynamic inventory, junction synchronization and discovery mechanisms accommodate the addition. No unrelated change, new approval gate, model pin or external action authority was identified."
   ],
   "limitations": [
-    "This was a tool-free static review. Repository and source hashes, test results and local Skill recognition were supplied by the operator and were not independently recomputed or executed.",
-    "No learner assessment, allocation experiment, learning-effect evaluation or runtime Skill-definition consumption was established.",
-    "Remote publication, current-head CI, merge and post-merge synchronization remain pending."
+    "This was a tool-free static review of the supplied bundle. Repository hashes, upstream blob verification, test execution and local discovery were not independently reproduced.",
+    "Registration and recognition do not establish actual Skill definition loading or runtime behavior. No cross-team transmission, agreement, implementation or acceptance testing was established.",
+    "Receipt recording, remote publication, current-head CI, expected-SHA merge and post-merge synchronization remain pending."
   ],
   "verification": {
-    "install": "npm ci passed from unchanged lockfile after normal-network retry",
-    "initialExecutionIssue": "Sandbox npm ci failed DNS; a prematurely concurrent test failed missing dependency. After installation completed, sequential checks and full tests passed; initial logs retained in excluded cache.",
+    "install": "npm ci passed from unchanged lockfile before tests",
     "tests": {
       "pass": 116,
       "fail": 0,
       "skip": 0
     },
     "testsAdded": 0,
-    "semanticPrevention": "docs/review-perspectives.md#learning-resource-allocation; meaning reviewed rather than asserted by string matching",
-    "structure": "pass:17 Skills,60 Markdown",
-    "state": "pass:45 managed files,21 reports",
-    "policy": "valid:18 targets; two affected evaluations refreshed and sixteen retained",
+    "semanticPrevention": "docs/review-perspectives.md#cross-team-implementation-request; meaning reviewed rather than asserted by string matching",
+    "structure": "pass:18 Skills,63 Markdown",
+    "state": "pass:48 managed files,21 reports",
+    "policy": "valid:19 targets reevaluated for new scope; 2 updated and 17 unchanged; policy definitions unchanged",
     "diff": "git diff --check passed",
-    "localDiscovery": "16 shared Skills recognized by real Codex forceReload; registration/recognition only",
-    "learningEvaluation": {
+    "localDiscovery": "17 shared Skills including prepare-implementation-request recognized by real Codex forceReload; registration/recognition only",
+    "crossTeamAcceptance": {
       "performed": false,
-      "scope": "Criteria update only; no concrete capability measurement, allocation experiment or learning-effect evaluation"
+      "scope": "No request sent, method agreement reached, implementation performed or acceptance test executed; new drafting/review criteria only"
     },
-    "fixedCurrentSources": "84 cited current principles verified; one newly cited globally; previous learning source retained and one added,2 per changed file; bibliography aligned to fixed snapshot with original source blob unchanged"
+    "fixedCurrentSources": "85 cited current principles verified; one newly cited globally; new three managed files cite2fixed current principles each; existing45managed files and their provenance preserved"
   },
   "maintenance": {
     "kind": "report",
-    "reportId": "a6d6a51ef3cb93a8a19f97563bc20000f7d80dcd69657a4d9a7b07fbaa2050a5",
-    "remainingOpenReports": 6,
-    "resolvedReports": 15,
+    "reportId": "6392a1284acb986ee98bbf42a113ef41592a10bd032a04c00e467ae9f2233e33",
+    "remainingOpenReports": 5,
+    "resolvedReports": 16,
     "reviewedTree": null,
-    "scope": "learn-through-practiceの条件付きフローと既存guidanceに学習対象・資源配分の判断基準を統合。広さ/深さと到達水準、時間などの資源・維持更新コスト・深掘りの機会費用を分けて選ぶ。担当範囲だけで能力を評価せず、既存の実践学習を保つ。report一件のみ解決しsnapshot、他20report、他42管理ファイルを維持。"
+    "scope": "prepare-implementation-requestを三ファイルで新設。文書更新/推敲への条件付き統合と比べ、他チームの要件整理と方式決定責任という固有用途で分離した。振る舞い・実行条件・制約・品質保証と運用上の制約を明確にし、必要な方式指定と担当者の裁量を分けて適合を確認する。送信手順や新承認は含めない。report一件のみ解決、snapshot/他20report/既存45管理ファイルを維持。"
+  },
+  "reviewHistory": {
+    "initialResult": ".garden-cache/dec30-v1-review-result.json",
+    "requiredFinding": "R1: implementation-choice guidance did not clearly route standalone acceptance-criteria reviews",
+    "resolution": "Flow2 now covers necessity and scope of method constraints in both implementation requests and acceptance criteria. Revised formal plan applied and affected policy evaluation refreshed before re-review."
   }
 }
