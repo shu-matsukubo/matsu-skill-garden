@@ -1,29 +1,28 @@
 {
   "schemaVersion": 1,
-  "digest": "536a7825a7f509eb3f3ca74b104f923d9f82dc52d153f41306935388e27b0406",
+  "digest": "77747879e5169e805749d8068146f7968ee1cd249716e714c279d9a5de83132b",
   "result": "pass",
   "independent": true,
-  "reviewer": "isolated-codex:01a2c414-71f0-7632-9542-721ff316ec5e",
-  "evidence": "新設Skillを含む公開対象84ファイルと引用中の現行principle85件を別プロセスのホストread-only・approval neverで全体レビューした。固定commitのGit blob/SHA-256/metadataとcapture前後のrepositoryDigestを照合した。他チーム向け実装依頼文/受け入れ条件の固有用途、既存の文書推敲との統合/分離判断、必要な要件と運用制約、方式指定の必要性と担当者の裁量、選択された方式の要件適合、AI親/Worker委譲との責任差を確認した。出典・report・新一覧に対する全19対象の方針再評価も確認した。結果は.garden-cache/dec30-review-result.json、実行記録はdec30-review-events.jsonl、実物はdec30-review-input.json。静的判断を依頼送信・合意・実装試験の実施とは扱わない。",
-  "reviewedAt": "2026-12-29T23:14:35.112Z",
+  "reviewer": "isolated-codex:01a2c936-2ccd-7e02-a34c-b4ca2e96d916",
+  "evidence": "公開対象84ファイルと引用中の現行principle85件を別プロセスのホストread-only・approval neverで全体レビューした。固定commitのGit blob/SHA-256/metadataとcapture前後のrepositoryDigestを照合した。取得漏れを許容する用途と許容しない用途で、価値抽出・安全保存・既存データ保全・後続接続・取得範囲と失敗状況・継続保守コストが共通条件となること、全情報の取得を必須としない緩和だけが条件付きであることを確認した。必要な完全性と現行の全件取り込み要求、既存の責務分担/入力評価、出典・状態・方針の境界を確認した。結果は.garden-cache/dec31-review-result.json、実行記録はdec31-review-events.jsonl、実物はdec31-review-input.json。静的判断を実収集処理の変更やデータ安全性/完全性・失敗時動作の試験とは扱わない。",
+  "reviewedAt": "2026-12-30T23:09:30.831Z",
   "model": "gpt-6.3-astra",
   "reasoning": "high",
   "sandbox": "read-only",
   "approvalPolicy": "never",
   "coverage": [
-    "Reviewed the supplied 84-file bundle and 85 current principle bodies, including all three newly added Skill files.",
-    "R1 is resolved. Flow 2 explicitly covers implementation requests and standalone acceptance criteria. It permits determining that no method constraint is necessary, independently of any proposed solution.",
-    "The guidance preserves requirements clarity, operational constraints, implementation ownership and subsequent fitness verification. It distinguishes cross-team responsibility from AI delegation.",
-    "The independent Skill is justified by its distinct purpose and change reasons. Existing Skill responsibilities remain intact.",
-    "The entry structure, conditional references, reference verbs, fixed bibliography and dedicated semantic prevention perspective align with the supplied policies.",
-    "The report plan, three creation operations, two-source provenance per file and resulting state are consistent. The selected report alone is resolved, leaving five open and sixteen resolved, with reviewedTree null.",
-    "All 19 policy targets have refreshed assessments under the changed inventory scope. Two are updated and seventeen remain unchanged with specific reasons.",
-    "Existing validation, dynamic inventory, junction synchronization and discovery mechanisms accommodate the addition. No unrelated change, new approval gate, model pin or external action authority was identified."
+    "Reviewed the supplied 84-file repository bundle, 85 cited current principle bodies, report plan, baseline report and diff.",
+    "Confirmed that both collection cases retain valuable extraction, safe storage, existing-data preservation, unchanged downstream integration, collection-scope and failure visibility, and ongoing maintenance-cost evaluation.",
+    "Confirmed that only omission-tolerant uses relax complete acquisition. Strict completeness and the workspace requirement to ingest all knowledge changes remain intact.",
+    "Checked the four retained principle references against the fixed snapshot and current bodies. Collection responsibilities, conversation evidence, uncertainty, malformed-input handling and external-action boundaries remain intact.",
+    "Verified consistency between the single generated-file operation, final guidance, managed digest, selected report resolution and dedicated semantic prevention reference.",
+    "Checked the resulting 17 resolved and 4 open reports, null reviewedTree, unchanged snapshot, and targeted refresh of two policy evaluations. No unrelated resolution or material regression was identified.",
+    "Reviewed policy expression, existing structural checks, publication safeguards and the distinction between Skill recognition and behavioral acceptance."
   ],
   "limitations": [
-    "This was a tool-free static review of the supplied bundle. Repository hashes, upstream blob verification, test execution and local discovery were not independently reproduced.",
-    "Registration and recognition do not establish actual Skill definition loading or runtime behavior. No cross-team transmission, agreement, implementation or acceptance testing was established.",
-    "Receipt recording, remote publication, current-head CI, expected-SHA merge and post-merge synchronization remain pending."
+    "This was a tool-free static review of the supplied evidence. Repository hashes, original upstream bytes, baseline equality and reported test results were not independently recomputed or executed.",
+    "The correction establishes guidance and semantic review criteria. Actual collector safety, completeness, failure handling and runtime definition consumption remain unverified.",
+    "Receipt recording, remote publication, current-head CI, squash merge and post-merge synchronization remain pending."
   ],
   "verification": {
     "install": "npm ci passed from unchanged lockfile before tests",
@@ -33,29 +32,24 @@
       "skip": 0
     },
     "testsAdded": 0,
-    "semanticPrevention": "docs/review-perspectives.md#cross-team-implementation-request; meaning reviewed rather than asserted by string matching",
+    "semanticPrevention": "docs/review-perspectives.md#collection-completeness-and-safety; meaning reviewed rather than asserted by string matching",
     "structure": "pass:18 Skills,63 Markdown",
     "state": "pass:48 managed files,21 reports",
-    "policy": "valid:19 targets reevaluated for new scope; 2 updated and 17 unchanged; policy definitions unchanged",
+    "policy": "valid:19 targets; 2 affected evaluations refreshed and other17 retained exactly; policy and scope unchanged",
     "diff": "git diff --check passed",
-    "localDiscovery": "17 shared Skills including prepare-implementation-request recognized by real Codex forceReload; registration/recognition only",
-    "crossTeamAcceptance": {
+    "localDiscovery": "17 shared Skills recognized by real Codex forceReload; registration/recognition only",
+    "collectionAcceptance": {
       "performed": false,
-      "scope": "No request sent, method agreement reached, implementation performed or acceptance test executed; new drafting/review criteria only"
+      "scope": "Guidance correction only; no collector implementation change, actual-data safety/completeness measurement or failure-mode execution test"
     },
-    "fixedCurrentSources": "85 cited current principles verified; one newly cited globally; new three managed files cite2fixed current principles each; existing45managed files and their provenance preserved"
+    "fixedCurrentSources": "85 cited current principles verified; no sources added/retargeted; all4 existing per-file provenance refs preserved; entry and bibliography unchanged"
   },
   "maintenance": {
     "kind": "report",
-    "reportId": "6392a1284acb986ee98bbf42a113ef41592a10bd032a04c00e467ae9f2233e33",
-    "remainingOpenReports": 5,
-    "resolvedReports": 16,
+    "reportId": "71ed5c27840384879bbf8422442d14ee98dfb0868a17ff7f246c165afd2ec0da",
+    "remainingOpenReports": 4,
+    "resolvedReports": 17,
     "reviewedTree": null,
-    "scope": "prepare-implementation-requestを三ファイルで新設。文書更新/推敲への条件付き統合と比べ、他チームの要件整理と方式決定責任という固有用途で分離した。振る舞い・実行条件・制約・品質保証と運用上の制約を明確にし、必要な方式指定と担当者の裁量を分けて適合を確認する。送信手順や新承認は含めない。report一件のみ解決、snapshot/他20report/既存45管理ファイルを維持。"
-  },
-  "reviewHistory": {
-    "initialResult": ".garden-cache/dec30-v1-review-result.json",
-    "requiredFinding": "R1: implementation-choice guidance did not clearly route standalone acceptance-criteria reviews",
-    "resolution": "Flow2 now covers necessity and scope of method constraints in both implementation requests and acceptance criteria. Revised formal plan applied and affected policy evaluation refreshed before re-review."
+    "scope": "design-knowledge-collectionの既存guidance一ファイルで、収集の共通比較条件と条件付きの完全性緩和を分ける。両方の用途で保全条件/継続コストを評価し必要な完全性を維持する。専用の意味レビュー観点を追加。report一件のみ解決しsnapshot/他20report/他47管理ファイルを維持。"
   }
 }

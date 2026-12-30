@@ -2201,7 +2201,7 @@
       ]
     },
     "skills/design-knowledge-collection/references/guidance.md": {
-      "digest": "41ca30b2d0269fbbfd18215511eba10af59750e5122953d6f664f8c2886f4139",
+      "digest": "7aef6c291f54192b6e2bb685d68e6b84ba494f940300b2497520ae9c070f03b7",
       "sources": [
         {
           "id": "k-49427121c3d37c04",
@@ -3423,14 +3423,15 @@
       "scope": "skills/design-knowledge-collection/references/guidance.md",
       "prevention": {
         "kind": "review",
-        "reference": "docs/review-perspectives.md#source-meaning",
-        "reason": "取得漏れを許容する用途と許容しない用途の両方で、共通条件と条件付きの判断が正しく適用されるかを確認する。"
+        "reference": "docs/review-perspectives.md#collection-completeness-and-safety",
+        "reason": "取得漏れを許容する用途と許容しない用途の両方で、価値抽出・安全保存・既存データ保全・後続接続・取得範囲/失敗状況・継続保守コストが比較条件に残るかを意味レビューする。完全性の緩和だけが条件付きで、必要な完全性や現行ワークスペースの全件取り込み要求を損なわないことを確認する。文言一致を実収集の安全性や完全性の証拠にしない。"
       },
       "fingerprint": "71ed5c27840384879bbf8422442d14ee98dfb0868a17ff7f246c165afd2ec0da",
-      "status": "open",
-      "outcome": null,
+      "status": "resolved",
+      "outcome": "design-knowledge-collectionの既存guidanceで、価値ある情報の抽出、安全な保存、既存データの保全、後続フローへの接続、取得範囲と失敗状況の把握を、取得漏れの許容範囲にかかわらない構成比較の条件へ直した。継続的な管理・保守コストも両方の用途で評価し、用途に必要な完全性と共通条件を満たす構成を選ぶ。全情報の取得を必須としない緩和は取得漏れを許容できる用途だけに置き、許容しない用途の完全性を維持した。入口・出典一覧・provenanceの四principleと他の判断は変更しない。意味は専用レビュー観点、構造・参照・provenanceは既存CIで確認する。具体的な収集処理の変更、実データの安全性・完全性の実測、失敗時の動作試験を実施したとは扱わない。",
       "observedTree": "c903edfce2888705bdcf875ec24f1eb2d2e11374",
-      "history": []
+      "history": [],
+      "resolvedTree": "c903edfce2888705bdcf875ec24f1eb2d2e11374"
     },
     {
       "title": "文書の正確性と読みやすさを分ける条件が変更規模に置き換わっている",
@@ -3528,6 +3529,7 @@
     "a3c21962c5c677164f98261ac8b2cc4397d26190cefe45cacdd24d3d801f2319",
     "96e06577a36c3c9b1428a50a026f243c1e42bed2a17edc66935151c51f2a0534",
     "aa489e65166b7aeacc001f45ef747dcbb35d113674a4a96fb83e570f6c8bbdd9",
-    "bfea10111a338532e24f99c85ed095b1aa0e1b06a7feeb6728f013a71e1494d4"
+    "bfea10111a338532e24f99c85ed095b1aa0e1b06a7feeb6728f013a71e1494d4",
+    "715ded53508bb80dbd1537958a5733f02c19a1690f10aebd6637e91fb804d523"
   ]
 }
