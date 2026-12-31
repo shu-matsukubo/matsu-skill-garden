@@ -2415,7 +2415,7 @@
       ]
     },
     "skills/maintain-document-meaning/references/guidance.md": {
-      "digest": "2af45eb69062e23a39b1cd4c2a5a608aeea869d826fcb2e45023e37012e954ca",
+      "digest": "524e1c4daccba4f7ac4f81195f16b72e1e21bfae2b46187278a8a1c3d223fe8d",
       "sources": [
         {
           "id": "k-59ebcac46c07180e",
@@ -3439,14 +3439,15 @@
       "scope": "skills/maintain-document-meaning/references/guidance.md",
       "prevention": {
         "kind": "review",
-        "reference": "docs/review-perspectives.md#source-meaning",
-        "reason": "変更の大小にかかわらず、仕様更新と表現改善の目的が明示されるかを確認する。原文にない規模条件を再導入しない。"
+        "reference": "docs/review-perspectives.md#document-accuracy-and-readability",
+        "reason": "変更の大小にかかわらず、通常開発での正確性/最新性と読みやすさの独立した定期保守を目的・時点で区別するかを意味レビューする。推敲の意味/仕様/条件/不確実性を保ち、利用者が両方を依頼した場合の実施を妨げない。規模条件や共通Skill内の定期登録を持ち込まず、文言一致を意味保持・実運用の効果の証拠にしない。"
       },
       "fingerprint": "c9029b1963e0e093bd72efd196d4c0447c7f6400a3e4417f04c3779964624ba4",
-      "status": "open",
-      "outcome": null,
+      "status": "resolved",
+      "outcome": "maintain-document-meaningの既存guidanceで、内容の正確性と文章の読みやすさを異なる品質軸として明示した。通常開発で実装との整合・情報の最新性・手順/判断条件の正確性を維持し、読みやすさは独立した定期メンテナンスで改善する。推敲で意味/仕様と条件・不確実性を保ち、矛盾は仕様判断として切り出す従来条件を維持した。原文にない改善規模の条件を外し、小さな変更でも目的と時点を区別する。利用者が両方を依頼した場合は依頼範囲で両方を実施でき、仕様変更と表現変更を分ける。入口・出典一覧・四principleのprovenanceと他の判断は変更しない。意味は専用レビュー観点、構造・参照・provenanceは既存CIで確認する。定期処理の登録、外部文書の編集、具体的な文書保守の効果測定やAgent実行試験を行ったとは扱わない。",
       "observedTree": "c903edfce2888705bdcf875ec24f1eb2d2e11374",
-      "history": []
+      "history": [],
+      "resolvedTree": "c903edfce2888705bdcf875ec24f1eb2d2e11374"
     },
     {
       "title": "使われなくなった自動化の終了判断が整理候補の提示に留まっている",
@@ -3530,6 +3531,7 @@
     "96e06577a36c3c9b1428a50a026f243c1e42bed2a17edc66935151c51f2a0534",
     "aa489e65166b7aeacc001f45ef747dcbb35d113674a4a96fb83e570f6c8bbdd9",
     "bfea10111a338532e24f99c85ed095b1aa0e1b06a7feeb6728f013a71e1494d4",
-    "715ded53508bb80dbd1537958a5733f02c19a1690f10aebd6637e91fb804d523"
+    "715ded53508bb80dbd1537958a5733f02c19a1690f10aebd6637e91fb804d523",
+    "07c296e84c4145c72760db16b171802b318f344a679912703cc5a29310cb4956"
   ]
 }

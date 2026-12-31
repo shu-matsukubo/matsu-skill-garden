@@ -1,28 +1,29 @@
 {
   "schemaVersion": 1,
-  "digest": "77747879e5169e805749d8068146f7968ee1cd249716e714c279d9a5de83132b",
+  "digest": "20bccf9baf529e2312ff9d3be7aa62c2c8bd0a73cf04131bd20a111da29c676d",
   "result": "pass",
   "independent": true,
-  "reviewer": "isolated-codex:01a2c936-2ccd-7e02-a34c-b4ca2e96d916",
-  "evidence": "公開対象84ファイルと引用中の現行principle85件を別プロセスのホストread-only・approval neverで全体レビューした。固定commitのGit blob/SHA-256/metadataとcapture前後のrepositoryDigestを照合した。取得漏れを許容する用途と許容しない用途で、価値抽出・安全保存・既存データ保全・後続接続・取得範囲と失敗状況・継続保守コストが共通条件となること、全情報の取得を必須としない緩和だけが条件付きであることを確認した。必要な完全性と現行の全件取り込み要求、既存の責務分担/入力評価、出典・状態・方針の境界を確認した。結果は.garden-cache/dec31-review-result.json、実行記録はdec31-review-events.jsonl、実物はdec31-review-input.json。静的判断を実収集処理の変更やデータ安全性/完全性・失敗時動作の試験とは扱わない。",
-  "reviewedAt": "2026-12-30T23:09:30.831Z",
+  "reviewer": "isolated-codex:01a2ce5f-3eaf-7820-bce7-5985b8c5cd44",
+  "evidence": "公開対象84ファイルと引用中の現行principle85件を別プロセスのホストread-only・approval neverで全体レビューした。固定commitのGit blob/SHA-256/metadataとcapture前後のrepositoryDigestを照合した。正確性と読みやすさを異なる品質軸として通常開発/独立した定期保守へ分け、変更規模の条件を外すこと、推敲で意味/仕様/条件/不確実性を保つこと、利用者が両方を依頼した場合に依頼範囲で実施できることを確認した。定期登録・外部編集の権限、既存の文書責務/参照構造、出典・report・方針境界も確認した。結果は.garden-cache/jan01-review-result.json、実行記録はjan01-review-events.jsonl、実物はjan01-review-input.json。静的判断を外部文書保守・定期登録・意味保持や効果の実測とは扱わない。",
+  "reviewedAt": "2026-12-31T23:12:22.487Z",
   "model": "gpt-6.3-astra",
   "reasoning": "high",
   "sandbox": "read-only",
   "approvalPolicy": "never",
   "coverage": [
-    "Reviewed the supplied 84-file repository bundle, 85 cited current principle bodies, report plan, baseline report and diff.",
-    "Confirmed that both collection cases retain valuable extraction, safe storage, existing-data preservation, unchanged downstream integration, collection-scope and failure visibility, and ongoing maintenance-cost evaluation.",
-    "Confirmed that only omission-tolerant uses relax complete acquisition. Strict completeness and the workspace requirement to ingest all knowledge changes remain intact.",
-    "Checked the four retained principle references against the fixed snapshot and current bodies. Collection responsibilities, conversation evidence, uncertainty, malformed-input handling and external-action boundaries remain intact.",
-    "Verified consistency between the single generated-file operation, final guidance, managed digest, selected report resolution and dedicated semantic prevention reference.",
-    "Checked the resulting 17 resolved and 4 open reports, null reviewedTree, unchanged snapshot, and targeted refresh of two policy evaluations. No unrelated resolution or material regression was identified.",
-    "Reviewed policy expression, existing structural checks, publication safeguards and the distinction between Skill recognition and behavioral acceptance."
+    "Reviewed the supplied 84 publishable files and 85 current principle bodies, with detailed comparison of all four principles supporting the changed guidance.",
+    "R1 is resolved. Normal development explicitly maintains consistency with implementation and specifications, information freshness, and accurate procedures and decision conditions.",
+    "Small and large changes follow the same purpose-based and timing-based distinction. Explicit combined requests remain supported within their authorized scope.",
+    "Proofreading preserves meaning, specifications, conditions, subjects, exceptions, obligation levels, timing and uncertainty. Contradictions requiring specification decisions remain separate.",
+    "Current-artifact explanations, historical context boundaries, AI-document responsibilities, canonical references and policy links are preserved.",
+    "The dedicated semantic review perspective addresses recurrence without introducing a size threshold, unconditional waiting requirement, scheduler registration or expanded permissions.",
+    "The report plan, single generated update, four retained provenance references, selected report resolution and two refreshed policy evaluations are consistent with the supplied diff and final state. Three reports remain open, eighteen are resolved and reviewedTree remains null.",
+    "Existing structural, reference and provenance checks remain applicable. No unsupported behavioral or measured-effect guarantees were introduced."
   ],
   "limitations": [
-    "This was a tool-free static review of the supplied evidence. Repository hashes, original upstream bytes, baseline equality and reported test results were not independently recomputed or executed.",
-    "The correction establishes guidance and semantic review criteria. Actual collector safety, completeness, failure handling and runtime definition consumption remain unverified.",
-    "Receipt recording, remote publication, current-head CI, squash merge and post-merge synchronization remain pending."
+    "This was a tool-free static review of the supplied bundle. Repository and source hashes, baseline identity, test execution and local recognition results were not independently recomputed or rerun.",
+    "Skill recognition does not establish definition consumption, proofreading behavior or maintenance effectiveness.",
+    "Remote publication, current-head CI, expected-SHA merge and post-merge synchronization remain pending. This review does not establish receipt authenticity or completion of those operations."
   ],
   "verification": {
     "install": "npm ci passed from unchanged lockfile before tests",
@@ -32,24 +33,29 @@
       "skip": 0
     },
     "testsAdded": 0,
-    "semanticPrevention": "docs/review-perspectives.md#collection-completeness-and-safety; meaning reviewed rather than asserted by string matching",
+    "semanticPrevention": "docs/review-perspectives.md#document-accuracy-and-readability; meaning reviewed rather than asserted by string matching",
     "structure": "pass:18 Skills,63 Markdown",
     "state": "pass:48 managed files,21 reports",
     "policy": "valid:19 targets; 2 affected evaluations refreshed and other17 retained exactly; policy and scope unchanged",
     "diff": "git diff --check passed",
     "localDiscovery": "17 shared Skills recognized by real Codex forceReload; registration/recognition only",
-    "collectionAcceptance": {
+    "documentMaintenanceAcceptance": {
       "performed": false,
-      "scope": "Guidance correction only; no collector implementation change, actual-data safety/completeness measurement or failure-mode execution test"
+      "scope": "Guidance correction only; no external document editing, scheduler registration, Agent behavioral trial or measured proofreading/maintenance effect"
     },
-    "fixedCurrentSources": "85 cited current principles verified; no sources added/retargeted; all4 existing per-file provenance refs preserved; entry and bibliography unchanged"
+    "fixedCurrentSources": "85 cited current principles verified; no sources added/retargeted; all4existing per-file provenance refs preserved; entry and bibliography unchanged"
   },
   "maintenance": {
     "kind": "report",
-    "reportId": "71ed5c27840384879bbf8422442d14ee98dfb0868a17ff7f246c165afd2ec0da",
-    "remainingOpenReports": 4,
-    "resolvedReports": 17,
+    "reportId": "c9029b1963e0e093bd72efd196d4c0447c7f6400a3e4417f04c3779964624ba4",
+    "remainingOpenReports": 3,
+    "resolvedReports": 18,
     "reviewedTree": null,
-    "scope": "design-knowledge-collectionの既存guidance一ファイルで、収集の共通比較条件と条件付きの完全性緩和を分ける。両方の用途で保全条件/継続コストを評価し必要な完全性を維持する。専用の意味レビュー観点を追加。report一件のみ解決しsnapshot/他20report/他47管理ファイルを維持。"
+    "scope": "maintain-document-meaningの既存guidance一ファイルで正確性と読みやすさを異なる品質軸として目的・時点で分ける。変更規模の条件を外し、推敲の意味保持と両方を依頼された範囲での実施を維持する。専用の意味レビュー観点を追加。report一件のみ解決しsnapshot/他20report/他47管理ファイルを維持。"
+  },
+  "reviewHistory": {
+    "initialResult": ".garden-cache/jan01-v1-review-result.json",
+    "finding": "R1: normal-development accuracy did not explicitly cover specification consistency and procedure accuracy",
+    "resolution": "Normal-development guidance now explicitly covers implementation and specification consistency, freshness, and accuracy of procedures and decision conditions. Revised formal report plan and affected policy assessment were applied before re-review."
   }
 }
