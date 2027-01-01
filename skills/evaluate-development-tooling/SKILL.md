@@ -1,6 +1,6 @@
 ---
 name: evaluate-development-tooling
-description: 開発ツール・SkillやAI実装を前提としたフレームワーク・開発技術の選定、grepツールや定期自動化の試用・導入・継続を判断するとき、具体的な改善効果、標準機能の発見しやすさ、利用環境の境界、検索性能、実際の運用と認知負担を確認する。
+description: 開発ツール・SkillやAI実装を前提としたフレームワーク・開発技術の選定、grepツールの試用・導入・継続、定期自動化の試用・導入・継続・終了を判断するとき、具体的な改善効果、標準機能の発見しやすさ、利用環境の境界、検索性能、実際の運用と認知負担を確認する。
 ---
 
 ## 概要
@@ -21,5 +21,5 @@ description: 開発ツール・SkillやAI実装を前提としたフレームワ
 3. grepツールを選ぶときは[検索ツールの方針](references/guidance.md#grepツールの選択)に従う。
 4. GUIとCLIを選ぶときは[操作方法の方針](references/guidance.md#guiとcliの選択)に従う。
 5. Skillの導入や再利用を判断するときは[導入範囲の方針](references/guidance.md#skillの導入範囲)に従う。
-6. 定期自動化の導入・継続を判断するときは[自動化の価値の方針](references/guidance.md#自動化の価値)と[起動方法の方針](references/guidance.md#起動方法の継続)に従う。
+6. 定期自動化の導入・継続・終了を判断するときは[自動化の価値の方針](references/guidance.md#自動化の価値)と[起動方法の方針](references/guidance.md#起動方法の継続)に従う。
 7. 根拠の確認が必要なときは[出典](references/sources.md)を確認する。

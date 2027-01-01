@@ -1761,7 +1761,7 @@
       ]
     },
     "skills/evaluate-development-tooling/SKILL.md": {
-      "digest": "9fc99dbe51d6677176943f12989b637269a1529b84be3c85b161b6facaf55a39",
+      "digest": "e05fde48f1a9940350579089fd0a0c636b3bbcb9b20349ed28ab2d355220b158",
       "sources": [
         {
           "id": "k-392e524a7ce400e8",
@@ -2259,7 +2259,7 @@
       ]
     },
     "skills/evaluate-development-tooling/references/guidance.md": {
-      "digest": "1de4320c957a21d459ab26b5024063dc3846fb775dd2860c478bc4e64a10785d",
+      "digest": "893d76f1ae25633461ecee9a6491d791b161a1864bd8dc97e129ae5a0f2a0b7c",
       "sources": [
         {
           "id": "k-392e524a7ce400e8",
@@ -3455,14 +3455,15 @@
       "scope": "skills/evaluate-development-tooling/references/guidance.md",
       "prevention": {
         "kind": "review",
-        "reference": "docs/review-perspectives.md#execution-boundary",
-        "reason": "廃止の判断を明確にしつつ、共通Workflowの削除や未承認のスケジュール変更を促さないことを確認する。"
+        "reference": "docs/review-perspectives.md#automation-retirement",
+        "reason": "利用実績と必要性から継続/終了を判断し、利用しなくなった場合の終了を整理候補の提示だけに留めないかを意味レビューする。不要な起動方法だけを廃止し共通Workflowを維持する判断と、環境の権限・手順に従う実行を分ける。停止中/低頻度/未確認を未使用と同一視せず、文言一致を特定の自動化の終了や運用負担削減の証拠にしない。"
       },
       "fingerprint": "168f5119721612c0f455b0826f11e65bf2714a6e2f07d2596c45d76fac77a18a",
-      "status": "open",
-      "outcome": null,
+      "status": "resolved",
+      "outcome": "evaluate-development-toolingのdescriptionと定期自動化の条件付きフローへ終了判断を加え、既存guidanceで利用実績と必要性に基づく継続・終了を明示した。継続利用がなくなった場合は終了と判断し、共通Workflowを維持して不要な起動方法だけを廃止する方針とする。解除・削除の実行は対象ワークスペースの権限と手順に委ね、共通Skillから未承認のスケジュール変更や外部操作を指示しない。試用/採用、運用負担、AI技術選定、会社Skillの境界、出典/既存provenanceを維持した。意味は専用レビュー観点、構造・参照・provenanceは既存CIで確認する。今回は特定の自動化の利用実績の調査、終了決定、スケジュール解除・削除や共通Workflowの変更を実施したとは扱わない。",
       "observedTree": "c903edfce2888705bdcf875ec24f1eb2d2e11374",
-      "history": []
+      "history": [],
+      "resolvedTree": "c903edfce2888705bdcf875ec24f1eb2d2e11374"
     },
     {
       "title": "全体評価で未引用の候補を調べる入力経路が明確でない",
@@ -3532,6 +3533,7 @@
     "aa489e65166b7aeacc001f45ef747dcbb35d113674a4a96fb83e570f6c8bbdd9",
     "bfea10111a338532e24f99c85ed095b1aa0e1b06a7feeb6728f013a71e1494d4",
     "715ded53508bb80dbd1537958a5733f02c19a1690f10aebd6637e91fb804d523",
-    "07c296e84c4145c72760db16b171802b318f344a679912703cc5a29310cb4956"
+    "07c296e84c4145c72760db16b171802b318f344a679912703cc5a29310cb4956",
+    "40ce3ff30c21dbb5691ae085a2589b53b28307e920cc760d12fc3f2bdbfc097e"
   ]
 }
